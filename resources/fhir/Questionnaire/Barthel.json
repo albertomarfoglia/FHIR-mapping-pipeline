@@ -1,0 +1,41 @@
+{
+  "resourceType": "Questionnaire",
+  "id": "Barthel",
+  "name": "Barthel",
+  "title": "Barthel",
+  "status": "active",
+  "subjectType": ["Patient"],
+  "item": [
+    {
+      "linkId": "1.1",
+      "text": "Hygiene",
+      "type": "integer"
+    },
+    {
+      "linkId": "1.2",
+      "text": "Wash",
+      "type": "integer"
+    },
+    { "linkId": "1.3", "text": "Nutrition", "type": "integer" },
+    { "linkId": "1.4", "text": "Dress", "type": "integer" },
+    {
+      "linkId": "1.5",
+      "text": "Intestinalincont",
+      "type": "integer"
+    },
+    {
+      "linkId": "1.6",
+      "text": "Urinaryincont",
+      "type": "integer"
+    },
+    { "linkId": "1.7", "text": "Toilet", "type": "integer" },
+    { "linkId": "1.8", "text": "Transfer", "type": "integer" },
+    { "linkId": "1.9", "text": "Walk", "type": "integer" },
+    { "linkId": "1.10", "text": "Stairs", "type": "integer" },
+    {
+      "linkId": "1.11",
+      "text": "Wheelchair",
+      "type": "integer"
+    }
+  ]
+}

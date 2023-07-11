@@ -1,0 +1,45 @@
+{
+  "resourceType": "Motu",
+  "barthelAdmission": {
+    "date": "1970-01-01",
+    "hygiene": 2,
+    "wash": 1,
+    "nutrition": 1,
+    "dress": 1,
+    "intestinalIncontinence": 1,
+    "urinaryIncontinence": 1,
+    "toilet": 3,
+    "transfer": 2,
+    "walk": 1,
+    "stairs": 1,
+    "wheelchair": 1
+  },
+  "barthelMid": {
+    "date": "2000-01-01",
+    "hygiene": 2,
+    "wash": 1,
+    "nutrition": 1,
+    "dress": 1,
+    "intestinalIncontinence": 4,
+    "urinaryIncontinence": 5,
+    "toilet": 3,
+    "transfer": 5,
+    "walk": 3,
+    "stairs": 2,
+    "wheelchair": 4
+  },
+  "barthelDischarge": {
+    "date": "2020-01-01",
+    "hygiene": 3,
+    "wash": 1,
+    "nutrition": 1,
+    "dress": 1,
+    "intestinalIncontinence": 4,
+    "urinaryIncontinence": 5,
+    "toilet": 3,
+    "transfer": 5,
+    "walk": 3,
+    "stairs": 2,
+    "wheelchair": 4
+  }
+}

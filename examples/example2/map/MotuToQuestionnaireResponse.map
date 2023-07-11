@@ -1,0 +1,44 @@
+map "http://ahdbservices.it/fhir/StructureMap/MotuToQuestionnaireResponse" = "MotuToQuestionnaireResponse"
+
+uses "http://ahdbservices.it/fhir/StructureDefinition/Barthel" alias Barthel as source
+uses "http://hl7.org/fhir/StructureDefinition/Motu" alias Motu as source
+uses "http://hl7.org/fhir/StructureDefinition/Bundle" alias Bundle as target
+uses "http://hl7.org/fhir/StructureDefinition/QuestionnaireResponse" alias QuestionnaireResponse as target
+
+group main(source motu : Motu, target bundle : Bundle) { 
+    motu.barthelAdmission as a ->
+        bundle.entry as e,
+        e.resource = create('QuestionnaireResponse') as qr,
+        qr.id = uuid() as uuid,
+        e.fullUrl = append('urn:uuid:', uuid) 
+        then barthelToQuestionnaireResponse(a, qr) "test";
+
+    motu.barthelMid as m ->
+        bundle.entry as e,
+        e.resource = create('QuestionnaireResponse') as qr,
+        qr.id = uuid() as uuid,
+        e.fullUrl = append('urn:uuid:', uuid) 
+        then barthelToQuestionnaireResponse(m, qr) "test";
+}
+
+
+group barthelToQuestionnaireResponse(
+    source barthel : Barthel,
+    target qr : QuestionnaireResponse
+) {
+    barthel -> qr.status = 'completed' "questionnaire status";
+    barthel.date as date -> qr.authored = date "questionnaire date";
+    barthel -> qr.questionnaire = "http://ahdbservices.it/fhir/Questionnaire/Barthel" "questionnaire uri";
+
+    barthel.hygiene as r -> qr.item as i, i.linkId = "1.1", i.answer as a, a.value = r "barthel hygiene response";
+    barthel.wash as r -> qr.item as i, i.linkId = "1.2", i.answer as a, a.value = r "barthel wash response";
+    barthel.nutrition as r -> qr.item as i, i.linkId = "1.3", i.answer as a, a.value = r "barthel nutrition response";
+    barthel.dress as r -> qr.item as i, i.linkId = "1.4", i.answer as a, a.value = r "barthel dress response";
+    barthel.intestinalIncontinence as r -> qr.item as i, i.linkId = "1.5", i.answer as a, a.value = r "barthel intestinal incontinence response";
+    barthel.urinaryIncontinence as r -> qr.item as i, i.linkId = "1.6", i.answer as a, a.value = r "barthel Urinary Incontinence response";
+    barthel.toilet as r -> qr.item as i, i.linkId = "1.7", i.answer as a, a.value = r "barthel toilet response";
+    barthel.transfer as r -> qr.item as i, i.linkId = "1.8", i.answer as a, a.value = r "barthel transfer response";
+    barthel.transfer as r -> qr.item as i, i.linkId = "1.9", i.answer as a, a.value = r "barthel walk response";
+    barthel.transfer as r -> qr.item as i, i.linkId = "1.10", i.answer as a, a.value = r "barthel stairs response";
+    barthel.transfer as r -> qr.item as i, i.linkId = "1.11", i.answer as a, a.value = r "barthel wheelchair response";
+}

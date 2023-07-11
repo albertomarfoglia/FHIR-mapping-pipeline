@@ -1,0 +1,12 @@
+/// url = 'http://hl7.org/fhir/StructureMap/example1b'
+/// name = 'example1b'
+/// title = 'Example 1b'
+
+map "http://hl7.org/fhir/StructureMap/example1b" = "Example 1b"
+
+uses "http://hl7.org/fhir/StructureDefinition/tutorial-left1" alias TLeft1 as source
+uses "http://hl7.org/fhir/StructureDefinition/tutorial-right1" alias TRight1 as target
+
+group tutorial(source src : TLeft1, target tgt : TRight1) {
+    src.a -> tgt.a "rule_a_short";
+}

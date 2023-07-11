@@ -1,0 +1,71 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "Motu",
+  "extension": [
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/elementdefinition-namespace",
+      "valueUri": "http://hl7.org/fhir/tutorial"
+    }
+  ],
+  "url": "http://hl7.org/fhir/StructureDefinition/Motu",
+  "name": "Motu",
+  "status": "draft",
+  "fhirVersion": "4.0.1",
+  "kind": "logical",
+  "abstract": true,
+  "type": "Motu",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Element",
+  "derivation": "specialization",
+  "differential": {
+    "element": [
+      {
+        "id": "Motu.BarthelAdmissionDate",
+        "path": "Motu.BarthelAdmissionDate",
+        "definition": "Motu BarthelAdmissionDate",
+        "min": 1,
+        "max": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "Motu.BarthelAdmissionWash",
+        "path": "Motu.BarthelAdmissionWash",
+        "definition": "Motu BarthelAdmissionWash",
+        "min": 1,
+        "max": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "Motu.BarthelMidDate",
+        "path": "Motu.BarthelMidDate",
+        "definition": "Motu BarthelMidDate",
+        "min": 1,
+        "max": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "Motu.BarthelMidWash",
+        "path": "Motu.BarthelMidWash",
+        "definition": "Motu BarthelMidWash",
+        "min": 1,
+        "max": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      }
+    ]
+  }
+}
