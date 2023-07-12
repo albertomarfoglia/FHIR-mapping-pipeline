@@ -1,0 +1,16 @@
+@baseUrl = http://localhost:5000
+
+### Convert Flat JSON to Nested JSON ###
+
+POST {{baseUrl}}/convert HTTP/1.1
+Content-Type: application/json
+
+{
+  "barthelAdmission.date": "01-01-1990",
+  "barthelAdmission.x": 1,
+  "barthelAdmission.y": 2,
+  "barthelRelease.date": "01-01-2000",
+  "barthelRelease.x": 3,
+  "barthelRelease.y": 5,
+  "some.other.deeper.nested.structure": 5
+}
