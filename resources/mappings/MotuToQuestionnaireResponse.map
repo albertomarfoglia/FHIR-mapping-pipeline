@@ -15,84 +15,21 @@ group main(source motu : Motu, target bundle : Bundle) {
         e.resource = create('QuestionnaireResponse') as qr,
         qr.id = uuid() as uuid,
         e.fullUrl = append('urn:uuid:', uuid) 
-        then barthelToQuestionnaireResponse(a, qr) "test";
+        then barthelToQuestionnaireResponse(a, qr) "barthelAdmissionToQR";
 
     motu.barthelMid as m ->
         bundle.entry as e,
         e.resource = create('QuestionnaireResponse') as qr,
         qr.id = uuid() as uuid,
         e.fullUrl = append('urn:uuid:', uuid) 
-        then barthelToQuestionnaireResponse(m, qr) "test";
+        then barthelToQuestionnaireResponse(m, qr) "barthelMidToQR";
 
-    motu.barthelDischarge as d ->
+    motu.barthelDischarge as m ->
         bundle.entry as e,
         e.resource = create('QuestionnaireResponse') as qr,
         qr.id = uuid() as uuid,
         e.fullUrl = append('urn:uuid:', uuid) 
-        then barthelToQuestionnaireResponse(d, qr) "test";
-
-    motu.rermultifAdmission as a ->
-        bundle.entry as e,
-        e.resource = create('QuestionnaireResponse') as qr,
-        qr.id = uuid() as uuid,
-        e.fullUrl = append('urn:uuid:', uuid) 
-        then rermultifToQuestionnaireResponse(a, qr) "test";
-    
-    motu.rermultifDischarge as d ->
-        bundle.entry as e,
-        e.resource = create('QuestionnaireResponse') as qr,
-        qr.id = uuid() as uuid,
-        e.fullUrl = append('urn:uuid:', uuid) 
-        then rermultifToQuestionnaireResponse(d, qr) "test";
-    
-    motu.morseAdmission as a ->
-        bundle.entry as e,
-        e.resource = create('QuestionnaireResponse') as qr,
-        qr.id = uuid() as uuid,
-        e.fullUrl = append('urn:uuid:', uuid) 
-        then morseToQuestionnaireResponse(a, qr) "test";
-
-    motu.morseDischarge as d ->
-        bundle.entry as e,
-        e.resource = create('QuestionnaireResponse') as qr,
-        qr.id = uuid() as uuid,
-        e.fullUrl = append('urn:uuid:', uuid) 
-        then morseToQuestionnaireResponse(d, qr) "test";
-
-    motu.morseChange as c ->
-        bundle.entry as e,
-        e.resource = create('QuestionnaireResponse') as qr,
-        qr.id = uuid() as uuid,
-        e.fullUrl = append('urn:uuid:', uuid) 
-        then morseToQuestionnaireResponse(c, qr) "test";
-
-    motu.ampAdmission as a ->
-        bundle.entry as e,
-        e.resource = create('QuestionnaireResponse') as qr,
-        qr.id = uuid() as uuid,
-        e.fullUrl = append('urn:uuid:', uuid) 
-        then ampToQuestionnaireResponse(a, qr) "test";
-    
-    motu.ampDischarge as d ->
-        bundle.entry as e,
-        e.resource = create('QuestionnaireResponse') as qr,
-        qr.id = uuid() as uuid,
-        e.fullUrl = append('urn:uuid:', uuid) 
-        then ampToQuestionnaireResponse(d, qr) "test";
-
-    motu.lciInitial as i ->
-        bundle.entry as e,
-        e.resource = create('QuestionnaireResponse') as qr,
-        qr.id = uuid() as uuid,
-        e.fullUrl = append('urn:uuid:', uuid) 
-        then lciToQuestionnaireResponse(i, qr) "test";
-    
-    motu.lciDischarge as d ->
-        bundle.entry as e,
-        e.resource = create('QuestionnaireResponse') as qr,
-        qr.id = uuid() as uuid,
-        e.fullUrl = append('urn:uuid:', uuid) 
-        then lciToQuestionnaireResponse(d, qr) "test";
+        then barthelToQuestionnaireResponse(m, qr) "barthelDischargeToQR";
 }
 
 
@@ -112,26 +49,9 @@ group barthelToQuestionnaireResponse(
     barthel.urinaryIncontinence as r -> qr.item as i, i.linkId = "1.6", i.answer as a, a.value = r "barthel Urinary Incontinence response";
     barthel.toilet as r -> qr.item as i, i.linkId = "1.7", i.answer as a, a.value = r "barthel toilet response";
     barthel.transfer as r -> qr.item as i, i.linkId = "1.8", i.answer as a, a.value = r "barthel transfer response";
-    barthel.transfer as r -> qr.item as i, i.linkId = "1.9", i.answer as a, a.value = r "barthel walk response";
-    barthel.transfer as r -> qr.item as i, i.linkId = "1.10", i.answer as a, a.value = r "barthel stairs response";
-    barthel.transfer as r -> qr.item as i, i.linkId = "1.11", i.answer as a, a.value = r "barthel wheelchair response";
-}
-
-group rermultifToQuestionnaireResponse(
-    source rer : RERMultif,
-    target qr : QuestionnaireResponse
-) {
-    rer -> qr.status = 'completed' "questionnaire status";
-    rer.date as date -> qr.authored = date "questionnaire date";
-    rer -> qr.questionnaire = "http://ahdbservices.it/fhir/Questionnaire/RERMultif" "questionnaire uri";
-
-    rer.hfall as r -> qr.item as i, i.linkId = "1.1", i.answer as a, a.value = r "RERMultif HFall response";
-    rer.fof as r -> qr.item as i, i.linkId = "1.2", i.answer as a, a.value = r "RERMultif FoF response";
-    rer.drugCardio as r -> qr.item as i, i.linkId = "1.3", i.answer as a, a.value = r "RERMultif DrugCardio response";
-    rer.drugPsyco as r -> qr.item as i, i.linkId = "1.4", i.answer as a, a.value = r "RERMultif DrugPysco response";
-    rer.drugOtherThree as r -> qr.item as i, i.linkId = "1.5", i.answer as a, a.value = r "RERMultif DrugOtherThree response";
-    rer.diabetes as r -> qr.item as i, i.linkId = "1.6", i.answer as a, a.value = r "RERMultif Diabetes response";
-    rer.cognitiveImpl as r -> qr.item as i, i.linkId = "1.7", i.answer as a, a.value = r "RERMultif CognitiveImpl response";
+    barthel.walk as r -> qr.item as i, i.linkId = "1.9", i.answer as a, a.value = r "barthel walk response";
+    barthel.stairs as r -> qr.item as i, i.linkId = "1.10", i.answer as a, a.value = r "barthel stairs response";
+    barthel.wheelchair as r -> qr.item as i, i.linkId = "1.11", i.answer as a, a.value = r "barthel wheelchair response";
 }
 
 group morseToQuestionnaireResponse(
