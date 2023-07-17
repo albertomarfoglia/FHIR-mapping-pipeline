@@ -61,5 +61,32 @@
     "drugOtherThree": 10,
     "diabetes": 50,
     "cognitiveImpl": 40
-  }	
+  },
+  "morseAdmission": {
+    "date": "1972-02-01",
+    "hfall": 10,
+    "pathologies": 11,
+    "mobility": 13,
+    "endovenous": 14,
+    "transfer": 15,
+    "mental": 18
+  },
+  "morseDischarge": {
+    "date": "1972-05-02",
+    "hfall": 10,
+    "pathologies": 11,
+    "mobility": 13,
+    "endovenous": 14,
+    "transfer": 15,
+    "mental": 18
+  },
+  "morseChange": {
+    "date": "1972-08-02",
+    "hfall": 10,
+    "pathologies": 11,
+    "mobility": 13,
+    "endovenous": 14,
+    "transfer": 15,
+    "mental": 18
+  }
 }

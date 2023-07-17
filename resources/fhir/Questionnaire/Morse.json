@@ -1,0 +1,32 @@
+{
+  "resourceType": "Questionnaire",
+  "id": "Morse",
+  "name": "Morse",
+  "title": "Morse",
+  "status": "active",
+  "subjectType": ["Patient"],
+  "item": [
+    {
+      "linkId": "1.1",
+      "text": "HFall",
+      "type": "integer"
+    },
+    {
+      "linkId": "1.2",
+      "text": "pathologies",
+      "type": "integer"
+    },
+    { "linkId": "1.3", "text": "Mobility", "type": "integer" },
+    { "linkId": "1.4", "text": "Endovenous", "type": "integer" },
+    {
+      "linkId": "1.5",
+      "text": "Transfer",
+      "type": "integer"
+    },
+    {
+      "linkId": "1.6",
+      "text": "Mental",
+      "type": "integer"
+    }
+  ]
+}

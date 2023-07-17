@@ -2,6 +2,7 @@ map "http://ahdbservices.it/fhir/StructureMap/MotuToQuestionnaireResponse" = "Mo
 
 uses "http://ahdbservices.it/fhir/StructureDefinition/Barthel" alias Barthel as source
 uses "http://ahdbservices.it/fhir/StructureDefinition/RERMultif" alias RERMultif as source
+uses "http://ahdbservices.it/fhir/StructureDefinition/Morse" alias Morse as source
 uses "http://hl7.org/fhir/StructureDefinition/Motu" alias Motu as source
 uses "http://hl7.org/fhir/StructureDefinition/Bundle" alias Bundle as target
 uses "http://hl7.org/fhir/StructureDefinition/QuestionnaireResponse" alias QuestionnaireResponse as target
@@ -41,6 +42,27 @@ group main(source motu : Motu, target bundle : Bundle) {
         qr.id = uuid() as uuid,
         e.fullUrl = append('urn:uuid:', uuid) 
         then rermultifToQuestionnaireResponse(d, qr) "test";
+    
+    motu.morseAdmission as a ->
+        bundle.entry as e,
+        e.resource = create('QuestionnaireResponse') as qr,
+        qr.id = uuid() as uuid,
+        e.fullUrl = append('urn:uuid:', uuid) 
+        then morseToQuestionnaireResponse(a, qr) "test";
+
+    motu.morseDischarge as d ->
+        bundle.entry as e,
+        e.resource = create('QuestionnaireResponse') as qr,
+        qr.id = uuid() as uuid,
+        e.fullUrl = append('urn:uuid:', uuid) 
+        then morseToQuestionnaireResponse(d, qr) "test";
+
+    motu.morseChange as c ->
+        bundle.entry as e,
+        e.resource = create('QuestionnaireResponse') as qr,
+        qr.id = uuid() as uuid,
+        e.fullUrl = append('urn:uuid:', uuid) 
+        then morseToQuestionnaireResponse(c, qr) "test";
 }
 
 
@@ -80,6 +102,22 @@ group rermultifToQuestionnaireResponse(
     rer.drugOtherThree as r -> qr.item as i, i.linkId = "1.5", i.answer as a, a.value = r "RERMultif DrugOtherThree response";
     rer.diabetes as r -> qr.item as i, i.linkId = "1.6", i.answer as a, a.value = r "RERMultif Diabetes response";
     rer.cognitiveImpl as r -> qr.item as i, i.linkId = "1.7", i.answer as a, a.value = r "RERMultif CognitiveImpl response";
+}
+
+group morseToQuestionnaireResponse(
+    source mor : Morse,
+    target qr : QuestionnaireResponse
+) {
+    mor -> qr.status = 'completed' "questionnaire status";
+    mor.date as date -> qr.authored = date "questionnaire date";
+    mor -> qr.questionnaire = "http://ahdbservices.it/fhir/Questionnaire/Morse" "questionnaire uri";
+
+    mor.hfall as r -> qr.item as i, i.linkId = "1.1", i.answer as a, a.value = r "Morse HFall response";
+    mor.pathologies as r -> qr.item as i, i.linkId = "1.2", i.answer as a, a.value = r "Morse Pathologies response";
+    mor.mobility as r -> qr.item as i, i.linkId = "1.3", i.answer as a, a.value = r "Morse Mobility response";
+    mor.endovenous as r -> qr.item as i, i.linkId = "1.4", i.answer as a, a.value = r "Morse Endovenous response";
+    mor.transfer as r -> qr.item as i, i.linkId = "1.5", i.answer as a, a.value = r "Morse Transfer response";
+    mor.mental as r -> qr.item as i, i.linkId = "1.6", i.answer as a, a.value = r "Morse Mental response";
 }
 
 group barthel_admission(
