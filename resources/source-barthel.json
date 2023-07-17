@@ -1,0 +1,15 @@
+{
+  "resourceType": "Barthel",
+  "date": "1970-01-01",
+  "hygiene": 2,
+  "wash": 1,
+  "nutrition": 1,
+  "dress": 1,
+  "intestinalIncontinence": 1,
+  "urinaryIncontinence": 1,
+  "toilet": 3,
+  "transfer": 2,
+  "walk": 1,
+  "stairs": 1,
+  "wheelchair": 1
+}

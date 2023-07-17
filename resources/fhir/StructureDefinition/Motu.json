@@ -1,0 +1,86 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "Motu",
+  "url": "http://hl7.org/fhir/StructureDefinition/Motu",
+  "name": "Motu",
+  "status": "draft",
+  "fhirVersion": "4.0.1",
+  "kind": "logical",
+  "abstract": true,
+  "type": "Motu",
+  "extension": [{
+    "url": "http://hl7.org/fhir/StructureDefinition/elementdefinition-namespace",
+    "valueUri": "http://ahdbservices.it/fhir"
+  }],
+  "snapshot": {
+    "element": [
+      {
+        "id": "Motu",
+        "path": "Motu",
+        "definition": "Motu definition",
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "Motu.barthelAdmission",
+        "path": "Motu.barthelAdmission",
+        "definition": "Motu barthelAdmission",
+        "min": 1,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/Barthel"
+          }
+        ]
+      },
+      {
+        "id": "Motu.barthelMid",
+        "path": "Motu.barthelMid",
+        "definition": "Motu barthelMid",
+        "min": 1,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/Barthel"
+          }
+        ]
+      },
+      {
+        "id": "Motu.barthelDischarge",
+        "path": "Motu.barthelDischarge",
+        "definition": "Motu barthelDischarge",
+        "min": 1,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/Barthel"
+          }
+        ]
+      },
+      {
+        "id": "Motu.rermultifAdmission",
+        "path": "Motu.rermultifAdmission",
+        "definition": "Motu RER Multif Admission",
+        "min": 1,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/RERMultif"
+          }
+        ]
+      },
+      {
+        "id": "Motu.rermultifDischarge",
+        "path": "Motu.rermultifDischarge",
+        "definition": "Motu RER Multif Discharge",
+        "min": 1,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/RERMultif"
+          }
+        ]
+      }
+    ]
+  }
+}

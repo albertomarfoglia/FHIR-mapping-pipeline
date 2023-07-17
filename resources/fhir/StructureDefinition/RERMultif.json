@@ -1,0 +1,118 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "RERMultif",
+  "url": "http://ahdbservices.it/fhir/StructureDefinition/RERMultif",
+  "name": "RERMultif",
+  "status": "draft",
+  "fhirVersion": "4.0.1",
+  "kind": "logical",
+  "abstract": true,
+  "type": "RERMultif",
+  "snapshot": {
+    "element": [
+      {
+        "id": "RERMultif",
+        "path": "RERMultif",
+        "definition": "RERMultif definition",
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "RERMultif.date",
+        "path": "RERMultif.date",
+        "definition": "RERMultif Date",
+        "min": 1,
+        "max": 1,
+        "type": [
+          {
+            "code": "date"
+          }
+        ]
+      },
+      {
+        "id": "RERMultif.hfall",
+        "path": "RERMultif.hfall",
+        "definition": "RERMultif HFall",
+        "min": 1,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "RERMultif.fof",
+        "path": "RERMultif.fof",
+        "definition": "RERMultif FoF",
+        "min": 1,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "RERMultif.drugCardio",
+        "path": "RERMultif.drugCardio",
+        "definition": "RERMultif Drug Cardio",
+        "min": 1,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "RERMultif.drugPsyco",
+        "path": "RERMultif.drugPsyco",
+        "definition": "RERMultif Drug Psyco",
+        "min": 1,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "RERMultif.drugOtherThree",
+        "path": "RERMultif.drugOtherThree",
+        "definition": "RERMultif Drug other Three",
+        "min": 1,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "RERMultif.diabetes",
+        "path": "RERMultif.diabetes",
+        "definition": "RERMultif Diabetes",
+        "min": 1,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "RERMultif.cognitiveImpl",
+        "path": "RERMultif.cognitiveImpl",
+        "definition": "RERMultif Cognitive Impl",
+        "min": 1,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      }
+    ]
+  }
+}

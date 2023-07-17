@@ -41,5 +41,25 @@
     "walk": 3,
     "stairs": 2,
     "wheelchair": 4
-  }
+  },
+  "rermultifAdmission": {
+    "date": "1970-01-01",
+    "hfall": 3,
+    "fof": 2,
+    "drugCardio": 200,
+    "drugPsyco": 100,
+    "drugOtherThree": 10,
+    "diabetes": 50,
+    "cognitiveImpl": 40
+  },
+  "rermultifDischarge": {
+    "date": "1970-02-01",
+    "hfall": 3,
+    "fof": 2,
+    "drugCardio": 200,
+    "drugPsyco": 100,
+    "drugOtherThree": 10,
+    "diabetes": 50,
+    "cognitiveImpl": 40
+  }	
 }
