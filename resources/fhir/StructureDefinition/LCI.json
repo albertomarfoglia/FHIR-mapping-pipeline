@@ -1,0 +1,47 @@
+{
+    "resourceType": "StructureDefinition",
+    "id": "LCI",
+    "url": "http://ahdbservices.it/fhir/StructureDefinition/LCI",
+    "name": "LCI",
+    "status": "draft",
+    "fhirVersion": "4.0.1",
+    "kind": "logical",
+    "abstract": true,
+    "type": "LCI",
+    "snapshot": {
+      "element": [
+        {
+          "id": "LCI",
+          "path": "LCI",
+          "definition": "LCI definition",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "id": "LCI.date",
+          "path": "LCI.date",
+          "definition": "LCI Date",
+          "min": 1,
+          "max": 1,
+          "type": [
+            {
+              "code": "date"
+            }
+          ]
+        },
+        {
+          "id": "LCI.score",
+          "path": "LCI.score",
+          "definition": "LCI score",
+          "min": 1,
+          "max": 1,
+          "type": [
+            {
+              "code": "integer"
+            }
+          ]
+        }
+      ]
+    }
+  }
+  

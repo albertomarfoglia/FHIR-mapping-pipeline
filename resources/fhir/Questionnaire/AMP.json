@@ -8,14 +8,9 @@
   "item": [
     {
       "linkId": "1.1",
-      "text": "Date",
-      "type": "integer"
-    },
-    {
-      "linkId": "1.2",
       "text": "ProNopro",
       "type": "boolean"
     },
-    { "linkId": "1.3", "text": "Score", "type": "integer" }
+    { "linkId": "1.2", "text": "Score", "type": "integer" }
   ]
 }

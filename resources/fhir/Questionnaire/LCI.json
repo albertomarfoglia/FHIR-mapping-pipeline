@@ -1,0 +1,12 @@
+{
+    "resourceType": "Questionnaire",
+    "id": "LCI",
+    "name": "LCI",
+    "title": "LCI",
+    "status": "active",
+    "subjectType": ["Patient"],
+    "item": [
+      { "linkId": "1.1", "text": "Score", "type": "integer" }
+    ]
+  }
+  

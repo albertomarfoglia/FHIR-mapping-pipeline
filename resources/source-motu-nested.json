@@ -92,11 +92,19 @@
   "ampAdmission": {
     "date": "1972-10-02",
     "proNopro": "PRO",
-    "score": 11
+    "score": 15
   },
   "ampDischarge": {
     "date": "1972-11-02",
     "proNopro": "noPRO",
     "score": 11
+  },
+  "lciInitial": {
+    "date": "1972-11-02",
+    "score": 120
+  },
+  "lciDischarge": {
+    "date": "1972-11-02",
+    "score": 130
   }
 }
