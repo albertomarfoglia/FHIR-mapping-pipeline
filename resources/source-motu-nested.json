@@ -88,5 +88,15 @@
     "endovenous": 14,
     "transfer": 15,
     "mental": 18
+  },
+  "ampAdmission": {
+    "date": "1972-10-02",
+    "proNopro": "PRO",
+    "score": 11
+  },
+  "ampDischarge": {
+    "date": "1972-11-02",
+    "proNopro": "noPRO",
+    "score": 11
   }
 }

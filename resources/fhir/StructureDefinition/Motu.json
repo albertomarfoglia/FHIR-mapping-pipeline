@@ -116,6 +116,30 @@
             "code": "http://ahdbservices.it/fhir/StructureDefinition/Morse"
           }
         ]
+      },
+      {
+        "id": "Motu.ampAdmission",
+        "path": "Motu.ampAdmission",
+        "definition": "Motu AMP Admission",
+        "min": 1,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/AMP"
+          }
+        ]
+      },
+      {
+        "id": "Motu.ampDischarge",
+        "path": "Motu.ampDischarge",
+        "definition": "Motu AMP Change",
+        "min": 1,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/AMP"
+          }
+        ]
       }
     ]
   }
