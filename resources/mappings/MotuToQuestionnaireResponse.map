@@ -167,7 +167,7 @@ group lciToQuestionnaireResponse(
     target qr : QuestionnaireResponse
 ) {
     lci -> qr.status = 'completed' "questionnaire status";
-    lci.date as date -> qr.authored = date "questionnaire date";
+    lci.date as date where(lci.date != "NA") -> qr.authored = date "questionnaire date";
     lci -> qr.questionnaire = "http://ahdbservices.it/fhir/Questionnaire/LCI" "questionnaire uri";
 
     lci.score as r -> qr.item as i, i.linkId = "1.1", i.answer as a, a.value = r "LCI Score response";
