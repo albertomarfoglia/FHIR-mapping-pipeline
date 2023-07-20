@@ -1,0 +1,22 @@
+map "http://ahdbservices.it/fhir/StructureMap/AMPToQuestionnaireResponse" = "AMPToQuestionnaireResponse"
+
+uses "http://hl7.org/fhir/StructureDefinition/Patient" alias Patient as target
+uses "http://hl7.org/fhir/StructureDefinition/QuestionnaireResponse" alias QuestionnaireResponse as target
+uses "http://ahdbservices.it/fhir/StructureDefinition/AMP" alias AMP as source
+
+group AMPToQuestionnaireResponse(
+    source amp : AMP,
+    source patient : Patient,
+    target qr : QuestionnaireResponse
+) {
+    amp -> qr.status = 'completed' "questionnaire status";
+    amp.date as date -> qr.authored = date "questionnaire date";
+    amp -> qr.questionnaire = "http://ahdbservices.it/fhir/Questionnaire/AMP" "questionnaire uri";
+
+    patient -> qr.source = create('Reference') as r then {
+        patient -> r.reference = reference(patient) "reference";
+    } "questionnaire source";
+
+    amp.proNopro as r -> qr.item as i, i.linkId = "1.1", i.answer as a, a.value = (r = "PRO") "AMP PropNopro response";
+    amp.score as r -> qr.item as i, i.linkId = "1.2", i.answer as a, a.value = r "AMP Score response";
+}

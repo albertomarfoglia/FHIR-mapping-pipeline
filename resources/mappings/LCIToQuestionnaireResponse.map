@@ -1,0 +1,21 @@
+map "http://ahdbservices.it/fhir/StructureMap/LCIToQuestionnaireResponse" = "LCIToQuestionnaireResponse"
+
+uses "http://hl7.org/fhir/StructureDefinition/Patient" alias Patient as target
+uses "http://hl7.org/fhir/StructureDefinition/QuestionnaireResponse" alias QuestionnaireResponse as target
+uses "http://ahdbservices.it/fhir/StructureDefinition/LCI" alias LCI as source
+
+group LCIToQuestionnaireResponse(
+    source lci : LCI,
+    source patient : Patient,
+    target qr : QuestionnaireResponse
+) {
+    lci -> qr.status = 'completed' "questionnaire status";
+    lci.date as date where(lci.date != "NA") -> qr.authored = date "questionnaire date";
+    lci -> qr.questionnaire = "http://ahdbservices.it/fhir/Questionnaire/LCI" "questionnaire uri";
+
+    patient -> qr.source = create('Reference') as r then {
+        patient -> r.reference = reference(patient) "reference";
+    } "questionnaire source";
+
+    lci.score as r -> qr.item as i, i.linkId = "1.1", i.answer as a, a.value = r "LCI Score response";
+}

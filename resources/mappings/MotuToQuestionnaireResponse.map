@@ -1,94 +1,108 @@
 map "http://ahdbservices.it/fhir/StructureMap/MotuToQuestionnaireResponse" = "MotuToQuestionnaireResponse"
 
-uses "http://ahdbservices.it/fhir/StructureDefinition/Barthel" alias Barthel as source
-uses "http://ahdbservices.it/fhir/StructureDefinition/LCI" alias LCI as source
-uses "http://ahdbservices.it/fhir/StructureDefinition/RERMultif" alias RERMultif as source
-uses "http://ahdbservices.it/fhir/StructureDefinition/AMP" alias AMP as source
-uses "http://ahdbservices.it/fhir/StructureDefinition/Morse" alias Morse as source
 uses "http://hl7.org/fhir/StructureDefinition/Motu" alias Motu as source
 uses "http://hl7.org/fhir/StructureDefinition/Bundle" alias Bundle as target
-uses "http://hl7.org/fhir/StructureDefinition/QuestionnaireResponse" alias QuestionnaireResponse as target
+
+imports "http://ahdbservices.it/fhir/StructureMap/LCIToQuestionnaireResponse"
+imports "http://ahdbservices.it/fhir/StructureMap/BarthelToQuestionnaireResponse"
+imports "http://ahdbservices.it/fhir/StructureMap/MorseToQuestionnaireResponse"
+imports "http://ahdbservices.it/fhir/StructureMap/RERMultifToQuestionnaireResponse"
+imports "http://ahdbservices.it/fhir/StructureMap/AMPToQuestionnaireResponse"
+
 
 group main(source motu : Motu, target bundle : Bundle) { 
-    motu.barthelAdmission as a ->
-        bundle.entry as e,
-        e.resource = create('QuestionnaireResponse') as qr,
-        qr.id = uuid() as uuid,
-        e.fullUrl = append('urn:uuid:', uuid) 
-        then barthelToQuestionnaireResponse(a, qr) "barthelAdmissionToQR";
+    motu.anonymousId as patientId then {
+            patientId ->
+                bundle.entry as e,
+                e.resource = create('Patient') as p,
+                p.id = uuid() as uuid,
+                p.identifier as i, 
+                i.value = patientId,
+                e.fullUrl = append('urn:uuid:', uuid) then {
 
-    motu.barthelMid as m ->
-        bundle.entry as e,
-        e.resource = create('QuestionnaireResponse') as qr,
-        qr.id = uuid() as uuid,
-        e.fullUrl = append('urn:uuid:', uuid) 
-        then barthelToQuestionnaireResponse(m, qr) "barthelMidToQR";
+                    motu.barthelAdmission as a ->
+                        bundle.entry as e,
+                        e.resource = create('QuestionnaireResponse') as qr,
+                        qr.id = uuid() as uuid,
+                        e.fullUrl = append('urn:uuid:', uuid)
+                        then BarthelToQuestionnaireResponse(a, p, qr) "barthelAdmission";
 
-    motu.barthelDischarge as m ->
-        bundle.entry as e,
-        e.resource = create('QuestionnaireResponse') as qr,
-        qr.id = uuid() as uuid,
-        e.fullUrl = append('urn:uuid:', uuid) 
-        then barthelToQuestionnaireResponse(m, qr) "barthelDischargeToQR";
-}
+                    motu.barthelMid as m ->
+                        bundle.entry as e,
+                        e.resource = create('QuestionnaireResponse') as qr,
+                        qr.id = uuid() as uuid,
+                        e.fullUrl = append('urn:uuid:', uuid) 
+                        then BarthelToQuestionnaireResponse(m, p, qr) "barthelMid";
 
+                    motu.barthelDischarge as d ->
+                        bundle.entry as e,
+                        e.resource = create('QuestionnaireResponse') as qr,
+                        qr.id = uuid() as uuid,
+                        e.fullUrl = append('urn:uuid:', uuid) 
+                        then BarthelToQuestionnaireResponse(d, p, qr) "barthelDischarge";
 
-group barthelToQuestionnaireResponse(
-    source barthel : Barthel,
-    target qr : QuestionnaireResponse
-) {
-    barthel -> qr.status = 'completed' "questionnaire status";
-    barthel.date as date -> qr.authored = date "questionnaire date";
-    barthel -> qr.questionnaire = "http://ahdbservices.it/fhir/Questionnaire/Barthel" "questionnaire uri";
+                    motu.rermultifAdmission as a ->
+                        bundle.entry as e,
+                        e.resource = create('QuestionnaireResponse') as qr,
+                        qr.id = uuid() as uuid,
+                        e.fullUrl = append('urn:uuid:', uuid) 
+                        then RERMultifToQuestionnaireResponse(a, p, qr) "rermultifAdmission";
+                    
+                    motu.rermultifDischarge as d ->
+                        bundle.entry as e,
+                        e.resource = create('QuestionnaireResponse') as qr,
+                        qr.id = uuid() as uuid,
+                        e.fullUrl = append('urn:uuid:', uuid) 
+                        then RERMultifToQuestionnaireResponse(d, p, qr) "rermultifDischarge";
+                    
+                    motu.morseAdmission as a ->
+                        bundle.entry as e,
+                        e.resource = create('QuestionnaireResponse') as qr,
+                        qr.id = uuid() as uuid,
+                        e.fullUrl = append('urn:uuid:', uuid) 
+                        then MorseToQuestionnaireResponse(a, p, qr) "morseAdmission";
 
-    barthel.hygiene as r -> qr.item as i, i.linkId = "1.1", i.answer as a, a.value = r "barthel hygiene response";
-    barthel.wash as r -> qr.item as i, i.linkId = "1.2", i.answer as a, a.value = r "barthel wash response";
-    barthel.nutrition as r -> qr.item as i, i.linkId = "1.3", i.answer as a, a.value = r "barthel nutrition response";
-    barthel.dress as r -> qr.item as i, i.linkId = "1.4", i.answer as a, a.value = r "barthel dress response";
-    barthel.intestinalIncontinence as r -> qr.item as i, i.linkId = "1.5", i.answer as a, a.value = r "barthel intestinal incontinence response";
-    barthel.urinaryIncontinence as r -> qr.item as i, i.linkId = "1.6", i.answer as a, a.value = r "barthel Urinary Incontinence response";
-    barthel.toilet as r -> qr.item as i, i.linkId = "1.7", i.answer as a, a.value = r "barthel toilet response";
-    barthel.transfer as r -> qr.item as i, i.linkId = "1.8", i.answer as a, a.value = r "barthel transfer response";
-    barthel.walk as r -> qr.item as i, i.linkId = "1.9", i.answer as a, a.value = r "barthel walk response";
-    barthel.stairs as r -> qr.item as i, i.linkId = "1.10", i.answer as a, a.value = r "barthel stairs response";
-    barthel.wheelchair as r -> qr.item as i, i.linkId = "1.11", i.answer as a, a.value = r "barthel wheelchair response";
-}
+                    motu.morseDischarge as d ->
+                        bundle.entry as e,
+                        e.resource = create('QuestionnaireResponse') as qr,
+                        qr.id = uuid() as uuid,
+                        e.fullUrl = append('urn:uuid:', uuid) 
+                        then MorseToQuestionnaireResponse(d, p, qr) "morseDischarge";
 
-group morseToQuestionnaireResponse(
-    source mor : Morse,
-    target qr : QuestionnaireResponse
-) {
-    mor -> qr.status = 'completed' "questionnaire status";
-    mor.date as date -> qr.authored = date "questionnaire date";
-    mor -> qr.questionnaire = "http://ahdbservices.it/fhir/Questionnaire/Morse" "questionnaire uri";
+                    motu.morseChange as c ->
+                        bundle.entry as e,
+                        e.resource = create('QuestionnaireResponse') as qr,
+                        qr.id = uuid() as uuid,
+                        e.fullUrl = append('urn:uuid:', uuid) 
+                        then MorseToQuestionnaireResponse(c, p, qr) "morseChange";
 
-    mor.hfall as r -> qr.item as i, i.linkId = "1.1", i.answer as a, a.value = r "Morse HFall response";
-    mor.pathologies as r -> qr.item as i, i.linkId = "1.2", i.answer as a, a.value = r "Morse Pathologies response";
-    mor.mobility as r -> qr.item as i, i.linkId = "1.3", i.answer as a, a.value = r "Morse Mobility response";
-    mor.endovenous as r -> qr.item as i, i.linkId = "1.4", i.answer as a, a.value = r "Morse Endovenous response";
-    mor.transfer as r -> qr.item as i, i.linkId = "1.5", i.answer as a, a.value = r "Morse Transfer response";
-    mor.mental as r -> qr.item as i, i.linkId = "1.6", i.answer as a, a.value = r "Morse Mental response";
-}
+                    motu.ampAdmission as a ->
+                        bundle.entry as e,
+                        e.resource = create('QuestionnaireResponse') as qr,
+                        qr.id = uuid() as uuid,
+                        e.fullUrl = append('urn:uuid:', uuid) 
+                        then AMPToQuestionnaireResponse(a, p, qr) "ampAdmission";
+                    
+                    motu.ampDischarge as d ->
+                        bundle.entry as e,
+                        e.resource = create('QuestionnaireResponse') as qr,
+                        qr.id = uuid() as uuid,
+                        e.fullUrl = append('urn:uuid:', uuid) 
+                        then AMPToQuestionnaireResponse(d, p, qr) "ampDischarge";
 
-group ampToQuestionnaireResponse(
-    source amp : AMP,
-    target qr : QuestionnaireResponse
-) {
-    amp -> qr.status = 'completed' "questionnaire status";
-    amp.date as date -> qr.authored = date "questionnaire date";
-    amp -> qr.questionnaire = "http://ahdbservices.it/fhir/Questionnaire/AMP" "questionnaire uri";
-
-    amp.proNopro as r -> qr.item as i, i.linkId = "1.1", i.answer as a, a.value = (r = "PRO") "AMP PropNopro response";
-    amp.score as r -> qr.item as i, i.linkId = "1.2", i.answer as a, a.value = r "AMP Score response";
-}
-
-group lciToQuestionnaireResponse(
-    source lci : LCI,
-    target qr : QuestionnaireResponse
-) {
-    lci -> qr.status = 'completed' "questionnaire status";
-    lci.date as date where(lci.date != "NA") -> qr.authored = date "questionnaire date";
-    lci -> qr.questionnaire = "http://ahdbservices.it/fhir/Questionnaire/LCI" "questionnaire uri";
-
-    lci.score as r -> qr.item as i, i.linkId = "1.1", i.answer as a, a.value = r "LCI Score response";
+                    motu.lciInitial as i ->
+                        bundle.entry as e,
+                        e.resource = create('QuestionnaireResponse') as qr,
+                        qr.id = uuid() as uuid,
+                        e.fullUrl = append('urn:uuid:', uuid) 
+                        then LCIToQuestionnaireResponse(i, p, qr) "lciInitial";
+                    
+                    motu.lciDischarge as d ->
+                        bundle.entry as e,
+                        e.resource = create('QuestionnaireResponse') as qr,
+                        qr.id = uuid() as uuid,
+                        e.fullUrl = append('urn:uuid:', uuid) 
+                        then LCIToQuestionnaireResponse(d, p, qr) "lciDischarge";
+            } "patient fullurl";
+    } "anonymousId";
 }

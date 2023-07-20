@@ -1,5 +1,6 @@
 {
   "resourceType": "Motu",
+  "barthelAdmission.date": "1970-01-01",
   "barthelAdmission": {
     "date": "1970-01-01",
     "hygiene": 2,
@@ -106,5 +107,6 @@
   "lciDischarge": {
     "date": "NA",
     "score": 130
-  }
+  },
+  "anonymousId": "MRFLRT98T25G479F"
 }

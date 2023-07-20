@@ -1,0 +1,27 @@
+map "http://ahdbservices.it/fhir/StructureMap/RERMultifToQuestionnaireResponse" = "RERMultifToQuestionnaireResponse"
+
+uses "http://hl7.org/fhir/StructureDefinition/Patient" alias Patient as target
+uses "http://hl7.org/fhir/StructureDefinition/QuestionnaireResponse" alias QuestionnaireResponse as target
+uses "http://ahdbservices.it/fhir/StructureDefinition/RERMultif" alias RERMultif as source
+
+group RERMultifToQuestionnaireResponse(
+    source rer : RERMultif,
+    source patient : Patient,
+    target qr : QuestionnaireResponse
+) {
+    rer -> qr.status = 'completed' "questionnaire status";
+    rer.date as date -> qr.authored = date "questionnaire date";
+    rer -> qr.questionnaire = "http://ahdbservices.it/fhir/Questionnaire/RERMultif" "questionnaire uri";
+
+    patient -> qr.source = create('Reference') as r then {
+        patient -> r.reference = reference(patient) "reference";
+    } "questionnaire source";
+
+    rer.hfall as r -> qr.item as i, i.linkId = "1.1", i.answer as a, a.value = r "RERMultif HFall response";
+    rer.fof as r -> qr.item as i, i.linkId = "1.2", i.answer as a, a.value = r "RERMultif FoF response";
+    rer.drugCardio as r -> qr.item as i, i.linkId = "1.3", i.answer as a, a.value = r "RERMultif DrugCardio response";
+    rer.drugPsyco as r -> qr.item as i, i.linkId = "1.4", i.answer as a, a.value = r "RERMultif DrugPysco response";
+    rer.drugOtherThree as r -> qr.item as i, i.linkId = "1.5", i.answer as a, a.value = r "RERMultif DrugOtherThree response";
+    rer.diabetes as r -> qr.item as i, i.linkId = "1.6", i.answer as a, a.value = r "RERMultif Diabetes response";
+    rer.cognitiveImpl as r -> qr.item as i, i.linkId = "1.7", i.answer as a, a.value = r "RERMultif CognitiveImpl response";
+}
