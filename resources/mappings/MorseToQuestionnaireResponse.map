@@ -14,7 +14,7 @@ group MorseToQuestionnaireResponse(
     mor -> qr.questionnaire = "http://ahdbservices.it/fhir/Questionnaire/Morse" "questionnaire uri";
 
     patient -> qr.source = create('Reference') as r then {
-        patient -> r.reference = reference(patient) "reference";
+        patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
     } "questionnaire source";
 
     mor.hfall as r -> qr.item as i, i.linkId = "1.1", i.answer as a, a.value = r "Morse HFall response";

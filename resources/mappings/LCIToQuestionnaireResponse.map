@@ -14,7 +14,7 @@ group LCIToQuestionnaireResponse(
     lci -> qr.questionnaire = "http://ahdbservices.it/fhir/Questionnaire/LCI" "questionnaire uri";
 
     patient -> qr.source = create('Reference') as r then {
-        patient -> r.reference = reference(patient) "reference";
+        patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
     } "questionnaire source";
 
     lci.score as r -> qr.item as i, i.linkId = "1.1", i.answer as a, a.value = r "LCI Score response";
