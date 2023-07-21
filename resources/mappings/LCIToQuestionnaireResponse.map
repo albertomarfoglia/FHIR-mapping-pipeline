@@ -10,7 +10,7 @@ group LCIToQuestionnaireResponse(
     target qr : QuestionnaireResponse
 ) {
     lci -> qr.status = 'completed' "questionnaire status";
-    lci.date as date where(lci.date != "NA") -> qr.authored = date "questionnaire date";
+    lci.date as date -> qr.authored = date "questionnaire date";
     lci -> qr.questionnaire = "http://ahdbservices.it/fhir/Questionnaire/LCI" "questionnaire uri";
 
     patient -> qr.source = create('Reference') as r then {
