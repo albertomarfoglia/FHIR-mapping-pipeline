@@ -1,6 +1,6 @@
-map "http://ahdbservices.it/fhir/StructureMap/MotuToQuestionnaireResponse" = "MotuToQuestionnaireResponse"
+map "http://ahdbservices.it/fhir/StructureMap/MotuHospitalStayToBundle" = "MotuHospitalStayToBundle"
 
-uses "http://hl7.org/fhir/StructureDefinition/Motu" alias Motu as source
+uses "http://hl7.org/fhir/StructureDefinition/MotuHospitalStay" alias MotuHospitalStay as source
 uses "http://hl7.org/fhir/StructureDefinition/Bundle" alias Bundle as target
 
 imports "http://ahdbservices.it/fhir/StructureMap/LCIToQuestionnaireResponse"
@@ -10,8 +10,8 @@ imports "http://ahdbservices.it/fhir/StructureMap/RERMultifToQuestionnaireRespon
 imports "http://ahdbservices.it/fhir/StructureMap/AMPToQuestionnaireResponse"
 
 
-group main(source motu : Motu, target bundle : Bundle) { 
-    motu.anonymousId as patientId then {
+group main(source motuhs : MotuHospitalStay, target bundle : Bundle) { 
+    motuhs.anonymousId as patientId then {
             patientId ->
                 bundle.type = 'transaction',
                 bundle.entry as e,
@@ -24,7 +24,7 @@ group main(source motu : Motu, target bundle : Bundle) {
                 req.url = append('Patient?identifier=', patientId),
                 e.fullUrl = append('urn:uuid:', uuid) then {
 
-                    motu.barthelAdmission as a ->
+                    motuhs.barthelAdmission as a ->
                         bundle.entry as e,
                         e.request = create('BackboneElement') as req,
                         req.method = 'POST',
@@ -34,7 +34,7 @@ group main(source motu : Motu, target bundle : Bundle) {
                         e.fullUrl = append('urn:uuid:', uuid)
                         then BarthelToQuestionnaireResponse(a, p, qr) "barthelAdmission";
 
-                    motu.barthelMid as m ->
+                    motuhs.barthelMid as m ->
                         bundle.entry as e,
                         e.request = create('BackboneElement') as req,
                         req.method = 'POST',
@@ -44,7 +44,7 @@ group main(source motu : Motu, target bundle : Bundle) {
                         e.fullUrl = append('urn:uuid:', uuid) 
                         then BarthelToQuestionnaireResponse(m, p, qr) "barthelMid";
 
-                    motu.barthelDischarge as d ->
+                    motuhs.barthelDischarge as d ->
                         bundle.entry as e,
                         e.request = create('BackboneElement') as req,
                         req.method = 'POST',
@@ -54,7 +54,7 @@ group main(source motu : Motu, target bundle : Bundle) {
                         e.fullUrl = append('urn:uuid:', uuid) 
                         then BarthelToQuestionnaireResponse(d, p, qr) "barthelDischarge";
 
-                    motu.rermultifAdmission as a ->
+                    motuhs.rermultifAdmission as a ->
                         bundle.entry as e,
                         e.request = create('BackboneElement') as req,
                         req.method = 'POST',
@@ -64,7 +64,7 @@ group main(source motu : Motu, target bundle : Bundle) {
                         e.fullUrl = append('urn:uuid:', uuid) 
                         then RERMultifToQuestionnaireResponse(a, p, qr) "rermultifAdmission";
                     
-                    motu.rermultifDischarge as d ->
+                    motuhs.rermultifDischarge as d ->
                         bundle.entry as e,
                         e.request = create('BackboneElement') as req,
                         req.method = 'POST',
@@ -74,7 +74,7 @@ group main(source motu : Motu, target bundle : Bundle) {
                         e.fullUrl = append('urn:uuid:', uuid) 
                         then RERMultifToQuestionnaireResponse(d, p, qr) "rermultifDischarge";
                     
-                    motu.morseAdmission as a ->
+                    motuhs.morseAdmission as a ->
                         bundle.entry as e,
                         e.request = create('BackboneElement') as req,
                         req.method = 'POST',
@@ -84,7 +84,7 @@ group main(source motu : Motu, target bundle : Bundle) {
                         e.fullUrl = append('urn:uuid:', uuid) 
                         then MorseToQuestionnaireResponse(a, p, qr) "morseAdmission";
 
-                    motu.morseDischarge as d ->
+                    motuhs.morseDischarge as d ->
                         bundle.entry as e,
                         e.request = create('BackboneElement') as req,
                         req.method = 'POST',
@@ -94,7 +94,7 @@ group main(source motu : Motu, target bundle : Bundle) {
                         e.fullUrl = append('urn:uuid:', uuid) 
                         then MorseToQuestionnaireResponse(d, p, qr) "morseDischarge";
 
-                    motu.morseChange as c ->
+                    motuhs.morseChange as c ->
                         bundle.entry as e,
                         e.request = create('BackboneElement') as req,
                         req.method = 'POST',
@@ -104,7 +104,7 @@ group main(source motu : Motu, target bundle : Bundle) {
                         e.fullUrl = append('urn:uuid:', uuid) 
                         then MorseToQuestionnaireResponse(c, p, qr) "morseChange";
 
-                    motu.ampAdmission as a ->
+                    motuhs.ampAdmission as a ->
                         bundle.entry as e,
                         e.request = create('BackboneElement') as req,
                         req.method = 'POST',
@@ -114,7 +114,7 @@ group main(source motu : Motu, target bundle : Bundle) {
                         e.fullUrl = append('urn:uuid:', uuid) 
                         then AMPToQuestionnaireResponse(a, p, qr) "ampAdmission";
                     
-                    motu.ampDischarge as d ->
+                    motuhs.ampDischarge as d ->
                         bundle.entry as e,
                         e.request = create('BackboneElement') as req,
                         req.method = 'POST',
@@ -124,7 +124,7 @@ group main(source motu : Motu, target bundle : Bundle) {
                         e.fullUrl = append('urn:uuid:', uuid) 
                         then AMPToQuestionnaireResponse(d, p, qr) "ampDischarge";
 
-                    motu.lciInitial as i ->
+                    motuhs.lciInitial as i ->
                         bundle.entry as e,
                         e.request = create('BackboneElement') as req,
                         req.method = 'POST',
@@ -134,7 +134,7 @@ group main(source motu : Motu, target bundle : Bundle) {
                         e.fullUrl = append('urn:uuid:', uuid) 
                         then LCIToQuestionnaireResponse(i, p, qr) "lciInitial";
                     
-                    motu.lciDischarge as d ->
+                    motuhs.lciDischarge as d ->
                         bundle.entry as e,
                         e.request = create('BackboneElement') as req,
                         req.method = 'POST',

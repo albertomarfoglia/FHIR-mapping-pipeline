@@ -1,13 +1,13 @@
 {
   "resourceType": "StructureDefinition",
-  "id": "Motu",
-  "url": "http://hl7.org/fhir/StructureDefinition/Motu",
-  "name": "Motu",
+  "id": "MotuHospitalStay",
+  "url": "http://hl7.org/fhir/StructureDefinition/MotuHospitalStay",
+  "name": "MotuHospitalStayPatient",
   "status": "draft",
   "fhirVersion": "4.0.1",
   "kind": "logical",
   "abstract": true,
-  "type": "Motu",
+  "type": "MotuHospitalStay",
   "extension": [{
     "url": "http://hl7.org/fhir/StructureDefinition/elementdefinition-namespace",
     "valueUri": "http://ahdbservices.it/fhir"
@@ -15,16 +15,16 @@
   "snapshot": {
     "element": [
       {
-        "id": "Motu",
-        "path": "Motu",
-        "definition": "Motu definition",
+        "id": "MotuHospitalStay",
+        "path": "MotuHospitalStay",
+        "definition": "MotuHospitalStay definition",
         "min": 1,
         "max": 1
       },
       {
-        "id": "Motu.barthelAdmission",
-        "path": "Motu.barthelAdmission",
-        "definition": "Motu barthelAdmission",
+        "id": "MotuHospitalStay.barthelAdmission",
+        "path": "MotuHospitalStay.barthelAdmission",
+        "definition": "MotuHospitalStay barthelAdmission",
         "min": 1,
         "max": 1,
         "type": [
@@ -34,9 +34,9 @@
         ]
       },
       {
-        "id": "Motu.barthelMid",
-        "path": "Motu.barthelMid",
-        "definition": "Motu barthelMid",
+        "id": "MotuHospitalStay.barthelMid",
+        "path": "MotuHospitalStay.barthelMid",
+        "definition": "MotuHospitalStay barthelMid",
         "min": 1,
         "max": 1,
         "type": [
@@ -46,9 +46,9 @@
         ]
       },
       {
-        "id": "Motu.barthelDischarge",
-        "path": "Motu.barthelDischarge",
-        "definition": "Motu barthelDischarge",
+        "id": "MotuHospitalStay.barthelDischarge",
+        "path": "MotuHospitalStay.barthelDischarge",
+        "definition": "MotuHospitalStay barthelDischarge",
         "min": 1,
         "max": 1,
         "type": [
@@ -58,9 +58,9 @@
         ]
       },
       {
-        "id": "Motu.rermultifAdmission",
-        "path": "Motu.rermultifAdmission",
-        "definition": "Motu RER Multif Admission",
+        "id": "MotuHospitalStay.rermultifAdmission",
+        "path": "MotuHospitalStay.rermultifAdmission",
+        "definition": "MotuHospitalStay RER Multif Admission",
         "min": 1,
         "max": 1,
         "type": [
@@ -70,9 +70,9 @@
         ]
       },
       {
-        "id": "Motu.rermultifDischarge",
-        "path": "Motu.rermultifDischarge",
-        "definition": "Motu RER Multif Discharge",
+        "id": "MotuHospitalStay.rermultifDischarge",
+        "path": "MotuHospitalStay.rermultifDischarge",
+        "definition": "MotuHospitalStay RER Multif Discharge",
         "min": 1,
         "max": 1,
         "type": [
@@ -82,9 +82,9 @@
         ]
       },
       {
-        "id": "Motu.morseAdmission",
-        "path": "Motu.morseAdmission",
-        "definition": "Motu Morse Admission",
+        "id": "MotuHospitalStay.morseAdmission",
+        "path": "MotuHospitalStay.morseAdmission",
+        "definition": "MotuHospitalStay Morse Admission",
         "min": 1,
         "max": 1,
         "type": [
@@ -94,9 +94,9 @@
         ]
       },
       {
-        "id": "Motu.morseDischarge",
-        "path": "Motu.morseDischarge",
-        "definition": "Motu Morse Discharge",
+        "id": "MotuHospitalStay.morseDischarge",
+        "path": "MotuHospitalStay.morseDischarge",
+        "definition": "MotuHospitalStay Morse Discharge",
         "min": 1,
         "max": 1,
         "type": [
@@ -106,9 +106,9 @@
         ]
       },
       {
-        "id": "Motu.morseChange",
-        "path": "Motu.morseChange",
-        "definition": "Motu Morse Change",
+        "id": "MotuHospitalStay.morseChange",
+        "path": "MotuHospitalStay.morseChange",
+        "definition": "MotuHospitalStay Morse Change",
         "min": 1,
         "max": 1,
         "type": [
@@ -118,9 +118,9 @@
         ]
       },
       {
-        "id": "Motu.ampAdmission",
-        "path": "Motu.ampAdmission",
-        "definition": "Motu AMP Admission",
+        "id": "MotuHospitalStay.ampAdmission",
+        "path": "MotuHospitalStay.ampAdmission",
+        "definition": "MotuHospitalStay AMP Admission",
         "min": 1,
         "max": 1,
         "type": [
@@ -130,9 +130,9 @@
         ]
       },
       {
-        "id": "Motu.ampDischarge",
-        "path": "Motu.ampDischarge",
-        "definition": "Motu AMP Discharge",
+        "id": "MotuHospitalStay.ampDischarge",
+        "path": "MotuHospitalStay.ampDischarge",
+        "definition": "MotuHospitalStay AMP Discharge",
         "min": 1,
         "max": 1,
         "type": [
@@ -142,9 +142,9 @@
         ]
       },
       {
-        "id": "Motu.lciInitial",
-        "path": "Motu.lciInitial",
-        "definition": "Motu LCI Initial",
+        "id": "MotuHospitalStay.lciInitial",
+        "path": "MotuHospitalStay.lciInitial",
+        "definition": "MotuHospitalStay LCI Initial",
         "min": 1,
         "max": 1,
         "type": [
@@ -154,9 +154,9 @@
         ]
       },
       {
-        "id": "Motu.lciDischarge",
-        "path": "Motu.lciDischarge",
-        "definition": "Motu LCI Discharge",
+        "id": "MotuHospitalStay.lciDischarge",
+        "path": "MotuHospitalStay.lciDischarge",
+        "definition": "MotuHospitalStay LCI Discharge",
         "min": 1,
         "max": 1,
         "type": [
@@ -166,9 +166,9 @@
         ]
       },
       {
-        "id": "Motu.anonymousId",
-        "path": "Motu.anonymousId",
-        "definition": "Motu Patient Anonymous Id",
+        "id": "MotuHospitalStay.anonymousId",
+        "path": "MotuHospitalStay.anonymousId",
+        "definition": "MotuHospitalStay Patient Anonymous Id",
         "min": 1,
         "max": 1,
         "type": [
