@@ -1,0 +1,31 @@
+map "http://ahdbservices.it/fhir/StructureMap/MotuPatientToBundle" = "MotuPatientToBundle"
+
+// conceptmap "gendermap" {
+//     prefix s = "http://ahdbservices.it/fhir/concepts/sex"
+//     prefix t = "http://hl7.org/fhir/ValueSet/administrative-gender"
+  
+//     s:"M" == t:"male"
+//     s:"F" == t:"female"
+// }
+
+uses "http://hl7.org/fhir/StructureDefinition/MotuPatient" alias MotuPatient as source
+uses "http://hl7.org/fhir/StructureDefinition/Bundle" alias Bundle as target
+
+group main(source motu : MotuPatient, target bundle : Bundle) { 
+    motu.anonymousId as patientId -> 
+        bundle.type = 'transaction',
+        bundle.entry as e,
+        e.resource = create('Patient') as p,
+        p.id = uuid() as uuid,
+        p.identifier as i, 
+        i.value = patientId,
+        e.request = create('BackboneElement') as req,
+        req.method = 'PUT',
+        req.url = append('Patient?identifier=', patientId),
+        e.fullUrl = append('urn:uuid:', uuid) then {
+            motu.sex as s where $this = 'M' -> p.gender = 'male' "male patient";
+            motu.sex as s where $this = 'F' -> p.gender = 'female' "female patient";
+            motu.birthday as bd -> p.birthDate = bd "patient birthday";
+            // motu.sex as s -> p.gender = translate(s, '#gendermap', 'code') "WP";
+        } "patient creation";
+}
