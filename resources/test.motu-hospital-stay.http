@@ -40,6 +40,13 @@ POST {{host}}/matchboxv3/fhir/StructureDefinition HTTP/1.1
 Accept: application/fhir+json;fhirVersion=4.0
 Content-Type: application/fhir+json;fhirVersion=4.0
 
+< ./fhir/StructureDefinition/MotuPain.json
+
+### Add Logical Model if not knwon FHIR Tutorial send StructureDefinition TLeft11
+POST {{host}}/matchboxv3/fhir/StructureDefinition HTTP/1.1
+Accept: application/fhir+json;fhirVersion=4.0
+Content-Type: application/fhir+json;fhirVersion=4.0
+
 < ./fhir/StructureDefinition/MotuHospitalStay.json
 
 

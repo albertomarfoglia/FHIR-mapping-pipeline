@@ -1,6 +1,7 @@
 map "http://ahdbservices.it/fhir/StructureMap/MotuHospitalStayToBundle" = "MotuHospitalStayToBundle"
 
 uses "http://hl7.org/fhir/StructureDefinition/MotuHospitalStay" alias MotuHospitalStay as source
+uses "http://ahdbservices.it/fhir/StructureDefinition/MotuPain" alias MotuPain as source
 uses "http://hl7.org/fhir/StructureDefinition/Bundle" alias Bundle as target
 
 imports "http://ahdbservices.it/fhir/StructureMap/LCIToQuestionnaireResponse"
@@ -148,6 +149,80 @@ group main(source motuhs : MotuHospitalStay, target bundle : Bundle) {
                         qr.id = uuid() as uuid,
                         e.fullUrl = append('urn:uuid:', uuid) 
                         then LCIToQuestionnaireResponse(d, p, qr) "lciDischarge";
+                    
+                    motuhs.pain as d ->
+                        bundle.entry as e,
+                        e.request = create('BackboneElement') as req,
+                        req.method = 'POST',
+                        req.url = 'Observation',
+                        e.resource = create('Observation') as o,
+                        o.id = uuid() as uuid,
+                        e.fullUrl = append('urn:uuid:', uuid) 
+                        then MotuPainToObservaiton(d, p, o) "lciDischarge";
             } "patient fullurl";
     } "anonymousId";
+}
+
+group MotuPainToObservaiton(
+    source mp : MotuPain,
+    source patient : Patient,
+    target obs : Observation,
+) {
+
+    mp -> obs.status = "registerd" "Observation status";
+    mp -> 
+        obs.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "72514-3",
+        coding.system = "http://loinc.org/",
+        coding.display = "Pain severity 0-10 Score Reported" "Pain LOINC code";
+
+    patient -> obs.subject = create('Reference') as r then {
+        patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
+    } "Observation subject";
+    
+    mp.back as pb ->
+        obs.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "77568009",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Structure of back of trunk",
+        oc.value = pb "Back SNOMED-CT code";
+
+    mp.contralateralLimb as pb ->
+        obs.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "66019005",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Limb structure (body structure)",
+        oc.value = pb "Limb SNOMED-CT code";
+
+    mp.contralateralKnee as pb ->
+        obs.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "72696002",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Knee region structure (body structure)",
+        oc.value = pb "Knee SNOMED-CT code";
+
+    mp.stump as pb ->
+        obs.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "38033009",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Stump",
+        oc.value = pb "Stump SNOMED-CT code";
+
+    mp.phantomLimb as pb ->
+        obs.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "193114000",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Phantom limb (disorder)",
+        oc.value = pb "Phantom Limb SNOMED-CT code";
 }

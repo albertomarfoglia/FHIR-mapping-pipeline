@@ -37,7 +37,7 @@
           "max": 1,
           "type": [
             {
-              "code": "string"
+              "code": "code"
             }
           ]
         },
@@ -45,6 +45,18 @@
           "id": "AMP.score",
           "path": "AMP.score",
           "definition": "AMP score",
+          "min": 1,
+          "max": 1,
+          "type": [
+            {
+              "code": "integer"
+            }
+          ]
+        },
+        {
+          "id": "AMP.kLevel",
+          "path": "AMP.kLevel",
+          "definition": "AMP K Level",
           "min": 1,
           "max": 1,
           "type": [

@@ -93,12 +93,14 @@
   "ampAdmission": {
     "date": "1972-10-02",
     "proNopro": "PRO",
-    "score": 15
+    "score": 15,
+    "kLevel": 3
   },
   "ampDischarge": {
     "date": "1972-11-02",
     "proNopro": "noPRO",
-    "score": 11
+    "score": 11,
+    "kLevel": null
   },
   "lciInitial": {
     "date": "1972-11-02",
@@ -108,5 +110,12 @@
     "date": null,
     "score": 130
   },
-  "anonymousId": "XXYYZZ"
+  "anonymousId": "XXYYZZ",
+  "pain": {
+    "contralateralLimb": 0,
+    "contralateralKnee": 1,
+    "back": 2,
+    "stump": 3,
+    "phantomLimb": 4
+  }
 }

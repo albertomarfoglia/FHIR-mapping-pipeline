@@ -19,4 +19,5 @@ group AMPToQuestionnaireResponse(
 
     amp.proNopro as r -> qr.item as i, i.linkId = "1.1", i.answer as a, a.value = (r = "PRO") "AMP PropNopro response";
     amp.score as r -> qr.item as i, i.linkId = "1.2", i.answer as a, a.value = r "AMP Score response";
+    amp.kLevel as r where ($this > 0) and ($this <= 4)-> qr.item as i, i.linkId = "1.3", i.answer as a, a.value = r "AMP K Level response";
 }
