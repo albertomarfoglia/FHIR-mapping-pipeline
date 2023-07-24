@@ -3,7 +3,9 @@ map "http://ahdbservices.it/fhir/StructureMap/MotuHospitalStayToBundle" = "MotuH
 uses "http://hl7.org/fhir/StructureDefinition/MotuHospitalStay" alias MotuHospitalStay as source
 uses "http://ahdbservices.it/fhir/StructureDefinition/MotuPain" alias MotuPain as source
 uses "http://ahdbservices.it/fhir/StructureDefinition/MotuHospitalization" alias MotuHospitalization as source
+uses "http://ahdbservices.it/fhir/StructureDefinition/MotuAmputation" alias MotuAmputation as source
 uses "http://hl7.org/fhir/StructureDefinition/Bundle" alias Bundle as target
+uses "http://hl7.org/fhir/StructureDefinition/Condition" alias Condition as target
 uses "http://hl7.org/fhir/StructureDefinition/Encounter" alias Encounter as target
 
 
@@ -163,7 +165,7 @@ group main(source motuhs : MotuHospitalStay, target bundle : Bundle) {
                         e.fullUrl = append('urn:uuid:', uuid) 
                         then MotuPainToObservation(d, p, o) "pain";
                     
-                    motuhs.hospitalization as d ->
+                    motuhs.hospitalization as h ->
                         bundle.entry as e,
                         e.request = create('BackboneElement') as req,
                         req.method = 'POST',
@@ -171,7 +173,17 @@ group main(source motuhs : MotuHospitalStay, target bundle : Bundle) {
                         e.resource = create('Encounter') as enc,
                         enc.id = uuid() as uuid,
                         e.fullUrl = append('urn:uuid:', uuid) 
-                        then MotuHospitalizationToEncounter(d, p, enc) "hospitalization";
+                        then MotuHospitalizationToEncounter(h, p, enc) "hospitalization";
+
+                    motuhs.amputation as a ->
+                        bundle.entry as e,
+                        e.request = create('BackboneElement') as req,
+                        req.method = 'POST',
+                        req.url = 'Condition',
+                        e.resource = create('Condition') as con,
+                        con.id = uuid() as uuid,
+                        e.fullUrl = append('urn:uuid:', uuid) 
+                        then MotuAmputationToCondition(a, p, con) "amputation";
             } "patient fullurl";
     } "anonymousId";
 }
@@ -247,12 +259,20 @@ group MotuHospitalizationToEncounter(
 ) {
 
     mh -> enc.status = "completed" "Encounter status";
+
     mh.admissionDate as ad then {
         mh.dischargeDate as dd -> 
             enc.period = create('Period') as p,
             p.start = ad,
             p.end = dd "Create Period";
     } "Encounter Period";
+
+    mh -> 
+        enc.type as t,
+        t.coding as coding,
+        coding.code = "C25179",
+        coding.system = "http://ncithesaurus-stage.nci.nih.gov",
+        coding.display = "Hospitalization" "Encounter NCIT code";
 
     mh.lengthOfStay as los ->
         enc.length = create('Duration') as l,
@@ -272,4 +292,40 @@ group MotuHospitalizationToEncounter(
     patient -> enc.subject = create('Reference') as r then {
         patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
     } "Encounter subject";
+}
+
+group MotuAmputationToCondition(
+    source ma : MotuAmputation,
+    source patient : Patient,
+    target con : Condition,
+) {
+
+    ma -> con.clinicalStatus = "unknown" "Amputation status";
+    ma.date as d -> con.onset = d "Amputation date";
+
+    ma.side as s where $this = "L" -> 
+        con.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "7771000",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Left side" "Left side amputation";
+
+    ma.side as s where $this = "R" -> 
+        con.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "24028007",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Dextro" "Right side amputation";
+    
+    // ma.cause as c ->
+        // infectious
+        // traumatic
+        // vascular
+        // traumatic
+        // congenital
+        // cancer
+
+    patient -> con.subject = create('Reference') as r then {
+        patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
+    } "Condition subject";
 }

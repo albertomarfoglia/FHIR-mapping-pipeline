@@ -200,6 +200,18 @@
             "code": "http://ahdbservices.it/fhir/StructureDefinition/MotuHospitalization"
           }
         ]
+      },
+      {
+        "id": "MotuHospitalStay.amputation",
+        "path": "MotuHospitalStay.amputation",
+        "definition": "MotuHospitalStay Amputation",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/MotuAmputation"
+          }
+        ]
       }
     ]
   }
