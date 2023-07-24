@@ -2,7 +2,10 @@ map "http://ahdbservices.it/fhir/StructureMap/MotuHospitalStayToBundle" = "MotuH
 
 uses "http://hl7.org/fhir/StructureDefinition/MotuHospitalStay" alias MotuHospitalStay as source
 uses "http://ahdbservices.it/fhir/StructureDefinition/MotuPain" alias MotuPain as source
+uses "http://ahdbservices.it/fhir/StructureDefinition/MotuHospitalization" alias MotuHospitalization as source
 uses "http://hl7.org/fhir/StructureDefinition/Bundle" alias Bundle as target
+uses "http://hl7.org/fhir/StructureDefinition/Encounter" alias Encounter as target
+
 
 imports "http://ahdbservices.it/fhir/StructureMap/LCIToQuestionnaireResponse"
 imports "http://ahdbservices.it/fhir/StructureMap/BarthelToQuestionnaireResponse"
@@ -158,12 +161,22 @@ group main(source motuhs : MotuHospitalStay, target bundle : Bundle) {
                         e.resource = create('Observation') as o,
                         o.id = uuid() as uuid,
                         e.fullUrl = append('urn:uuid:', uuid) 
-                        then MotuPainToObservaiton(d, p, o) "lciDischarge";
+                        then MotuPainToObservation(d, p, o) "pain";
+                    
+                    motuhs.hospitalization as d ->
+                        bundle.entry as e,
+                        e.request = create('BackboneElement') as req,
+                        req.method = 'POST',
+                        req.url = 'Encounter',
+                        e.resource = create('Encounter') as enc,
+                        enc.id = uuid() as uuid,
+                        e.fullUrl = append('urn:uuid:', uuid) 
+                        then MotuHospitalizationToEncounter(d, p, enc) "hospitalization";
             } "patient fullurl";
     } "anonymousId";
 }
 
-group MotuPainToObservaiton(
+group MotuPainToObservation(
     source mp : MotuPain,
     source patient : Patient,
     target obs : Observation,
@@ -225,4 +238,38 @@ group MotuPainToObservaiton(
         coding.system = "http://snomed.info/sct",
         coding.display = "Phantom limb (disorder)",
         oc.value = pb "Phantom Limb SNOMED-CT code";
+}
+
+group MotuHospitalizationToEncounter(
+    source mh : MotuHospitalization,
+    source patient : Patient,
+    target enc : Encounter,
+) {
+
+    mh -> enc.status = "completed" "Encounter status";
+    mh.admissionDate as ad then {
+        mh.dischargeDate as dd -> 
+            enc.period = create('Period') as p,
+            p.start = ad,
+            p.end = dd "Create Period";
+    } "Encounter Period";
+
+    mh.lengthOfStay as los ->
+        enc.length = create('Duration') as l,
+        l.value = los,
+        l.unit = "day",
+        l.system = "http://unitsofmeasure.org",
+        l.code = "d" "Encounter length of stay";
+    
+    mh.reason as r ->
+        enc.reasonCode = create('CodeableConcept') as cc,
+        cc.text = r "Encounter Reason";
+
+    // mh.admissionDate as ad -> enc.plannedStartDate = ad "Admission date";
+    // mh.dischargeDate as dd -> enc.plannedEndDate = dd "Discharge date";
+    // mh.lengthOfStay as los -> enc.length = los "Length of stay";
+
+    patient -> enc.subject = create('Reference') as r then {
+        patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
+    } "Encounter subject";
 }

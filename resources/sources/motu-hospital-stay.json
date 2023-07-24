@@ -117,5 +117,11 @@
     "back": 2,
     "stump": 3,
     "phantomLimb": 4
+  },
+  "hospitalization": {
+    "admissionDate": "1972-11-02",
+    "dischargeDate": "1972-11-04",
+    "lengthOfStay": 2,
+    "reason": "Prima fornitura protesi in esiti amputazione transfemorale sn"
   }
 }
