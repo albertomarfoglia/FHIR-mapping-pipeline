@@ -5,8 +5,14 @@
     "title": "LCI",
     "status": "active",
     "subjectType": ["Patient"],
+    "description": "Locomotor Capabilities Index (LCI) computes the global, basic, and advanced locomotor skills of the lower limb amputee with the prosthesis and assesses level of independence",
     "item": [
-      { "linkId": "1.1", "text": "Score", "type": "integer" }
+      { 
+        "linkId": "1.1",
+        "text": "Score",
+        "type": "integer",
+        "definition": "https://www.physio-pedia.com/Locomotor_Capabilities_Index-5"
+      }
     ]
   }
   

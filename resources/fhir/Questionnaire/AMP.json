@@ -5,13 +5,25 @@
   "title": "AMP",
   "status": "active",
   "subjectType": ["Patient"],
+  "description": "Amputee mobility predictor (AMP) is a quick and easily administered assessment tool designed to measure the functional status of lower-limb amputees with (AMPPRO) and without (AMPnoPRO) the use of a prosthesis.",
   "item": [
     {
       "linkId": "1.1",
-      "text": "Pro",
+      "text": "PRO",
       "type": "boolean"
     },
     { "linkId": "1.2", "text": "Score", "type": "integer" },
-    { "linkId": "1.3", "text": "K Level", "type": "integer" }
+    { 
+      "linkId": "1.3", 
+      "text": "K-Level", 
+      "type": "integer", 
+      "answerOption": [
+        {"valueInteger": 0 }, 
+        {"valueInteger": 1 },
+        {"valueInteger": 2 },
+        {"valueInteger": 3 },
+        {"valueInteger": 4 }
+      ]
+    }
   ]
 }
