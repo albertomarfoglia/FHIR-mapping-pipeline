@@ -142,15 +142,15 @@
         { 
           "valueCoding": {
             "system": "http://ncithesaurus-stage.nci.nih.gov",
-            "code": "C164309",
-            "display": "Needs Help Controlling Bowels"
+            "code": "C131926",
+            "display": "Fecal Incontinence or Requires Enema"
           }
         },
         { 
           "valueCoding": {
             "system": "http://ncithesaurus-stage.nci.nih.gov",
-            "code": "C159467",
-            "display": "Occasional Fecal Incontinence"
+            "code": "C131927",
+            "display": "Occasional Fecal Accident, Once per Week"
           }
         },
         { 
@@ -288,8 +288,8 @@
         { 
           "valueCoding": {
             "system": "http://ncithesaurus-stage.nci.nih.gov",
-            "code": "C164305",
-            "display": "Needs Help to Walk on Level Surface"
+            "code": "C131946",
+            "display": "Walks with Help of One Person"
           }
         },
         { 

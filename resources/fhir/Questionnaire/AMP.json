@@ -18,11 +18,11 @@
       "text": "K-Level", 
       "type": "integer", 
       "answerOption": [
-        {"valueInteger": 0 }, 
-        {"valueInteger": 1 },
-        {"valueInteger": 2 },
-        {"valueInteger": 3 },
-        {"valueInteger": 4 }
+        { "valueInteger": 0 }, 
+        { "valueInteger": 1 },
+        { "valueInteger": 2 },
+        { "valueInteger": 3 },
+        { "valueInteger": 4 }
       ]
     }
   ]

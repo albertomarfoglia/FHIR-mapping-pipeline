@@ -179,11 +179,31 @@ group main(source motuhs : MotuHospitalStay, target bundle : Bundle) {
                         bundle.entry as e,
                         e.request = create('BackboneElement') as req,
                         req.method = 'POST',
-                        req.url = 'Condition',
-                        e.resource = create('Condition') as con,
+                        req.url = 'Procedure',
+                        e.resource = create('Procedure') as con,
                         con.id = uuid() as uuid,
                         e.fullUrl = append('urn:uuid:', uuid) 
-                        then MotuAmputationToCondition(a, p, con) "amputation";
+                        then MotuAmputationToProcedure(a, p, con) "amputation";
+
+                    motuhs.twtInitial as t ->
+                        bundle.entry as e,
+                        e.request = create('BackboneElement') as req,
+                        req.method = 'POST',
+                        req.url = 'Observation',
+                        e.resource = create('Observation') as con,
+                        con.id = uuid() as uuid,
+                        e.fullUrl = append('urn:uuid:', uuid) 
+                        then MotuTwtToObservation(t, p, con) "TWT initial";
+
+                    motuhs.twtDischarge as t ->
+                        bundle.entry as e,
+                        e.request = create('BackboneElement') as req,
+                        req.method = 'POST',
+                        req.url = 'Observation',
+                        e.resource = create('Observation') as con,
+                        con.id = uuid() as uuid,
+                        e.fullUrl = append('urn:uuid:', uuid) 
+                        then MotuTwtToObservation(t, p, con) "TWT discharge";
             } "patient fullurl";
     } "anonymousId";
 }
@@ -285,6 +305,7 @@ group MotuHospitalizationToEncounter(
         enc.reasonCode = create('CodeableConcept') as cc,
         cc.text = r "Encounter Reason";
 
+    // Encounter v5.0
     // mh.admissionDate as ad -> enc.plannedStartDate = ad "Admission date";
     // mh.dischargeDate as dd -> enc.plannedEndDate = dd "Discharge date";
     // mh.lengthOfStay as los -> enc.length = los "Length of stay";
@@ -294,38 +315,113 @@ group MotuHospitalizationToEncounter(
     } "Encounter subject";
 }
 
-group MotuAmputationToCondition(
+group MotuAmputationToProcedure(
     source ma : MotuAmputation,
     source patient : Patient,
-    target con : Condition,
+    target pro : Procedure,
 ) {
 
-    ma -> con.clinicalStatus = "unknown" "Amputation status";
-    ma.date as d -> con.onset = d "Amputation date";
+    ma -> 
+        pro.status = "completed",
+        pro.code as cd,
+        cd.coding as coding,    
+        coding.code = "81723002",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Amputation (Procedure)" "Amputation definition";
+        
+    ma.date as d -> pro.performed = d "Amputation date";
 
     ma.side as s where $this = "L" -> 
-        con.bodySite as bs,
+        pro.bodySite as bs,
         bs.coding as coding,    
         coding.code = "7771000",
         coding.system = "http://snomed.info/sct",
         coding.display = "Left side" "Left side amputation";
 
-    ma.side as s where $this = "R" -> 
-        con.bodySite as bs,
+    ma.side as s where $this = "R" ->
+        pro.bodySite as bs,
         bs.coding as coding,    
         coding.code = "24028007",
         coding.system = "http://snomed.info/sct",
         coding.display = "Dextro" "Right side amputation";
-    
-    // ma.cause as c ->
-        // infectious
-        // traumatic
-        // vascular
-        // traumatic
-        // congenital
-        // cancer
 
-    patient -> con.subject = create('Reference') as r then {
+    ma.cause as cs -> 
+        pro.reasonCode as cd,
+        cd.coding as coding   
+        then AmputationCauseToCode(cs, coding) "Amputation code";
+
+    patient -> pro.subject = create('Reference') as r then {
+        patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
+    } "Procedure subject";
+}
+
+group AmputationCauseToCode(
+    source cause : String,
+    target cc : CodeableConcept,
+) {
+    cause where $this = 'infectious' -> 
+        cc.system = "http://snomed.info/sct",
+        cc.code = "40733004",
+        cc.display = "Infectious Disease" "Amputation reason infection";
+
+    cause where $this = 'traumatic' -> 
+        cc.system = "http://snomed.info/sct",
+        cc.code = "417746004",
+        cc.display = "Injury" "Amputation reason traumatic injury";
+    
+    cause where $this = 'vascular' -> 
+        cc.system = "http://snomed.info/sct",
+        cc.code = " 57662003",
+        cc.display = "Infectious Disease" "Amputation reason vascular injury";
+    
+    cause where $this = 'congenital' -> 
+        cc.system = "http://snomed.info/sct",
+        cc.code = "66091009",
+        cc.display = "Infectious Disease" "Amputation reason congenital";
+    
+    cause where $this = 'cancer' -> 
+        cc.system = "http://snomed.info/sct",
+        cc.code = "363346000",
+        cc.display = "Malignant neoplastic disease" "Amputation reason cancer";
+}
+
+group MotuTwtToObservation(
+    source mt : MotuTWT,
+    source patient : Patient,
+    target obs : Observation,
+) {
+
+    mt -> obs.status = "registered" "Observation status";
+    mt -> 
+        obs.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "http://snomed.info/sct",
+        coding.system = "http://loinc.org/",
+        coding.display = "Walking exercise test" "TWT SNOMED-CT code";
+
+    mt.time as t ->
+        obs.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "55411-3",
+        coding.system = "http://loinc.org",
+        coding.display = "Exercise duration",
+        oc.value = create('Quantity') as q,
+        q.value = t,
+        q.system = "http://unitsofmeasure.org",
+        q.code = "s",
+        q.unit = "second" "Exercise duration LOINC code";
+
+    mt.steps as s ->
+        obs.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "55423-8",
+        coding.system = "http://loinc.org",
+        coding.display = "Number of steps",
+        oc.value = s "Number of steps LOINC code";
+
+    patient -> obs.subject = create('Reference') as r then {
         patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
     } "Condition subject";
 }

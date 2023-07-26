@@ -1,47 +1,46 @@
 {
   "resourceType": "MotuHospitalStay",
-  "barthelAdmission.date": "1970-01-01",
   "barthelAdmission": {
     "date": "1970-01-01",
-    "hygiene": 2,
-    "wash": 1,
-    "nutrition": 1,
-    "dress": 1,
-    "intestinalIncontinence": 1,
-    "urinaryIncontinence": 1,
-    "toilet": 3,
-    "transfer": 2,
-    "walk": 1,
-    "stairs": 1,
-    "wheelchair": 1
+    "hygiene": 0,
+    "wash": 5,
+    "nutrition": 0,
+    "dress": 5,
+    "intestinalIncontinence": 5,
+    "urinaryIncontinence": 10,
+    "toilet": 10,
+    "transfer": 0,
+    "walk": 5,
+    "stairs": 10,
+    "wheelchair": 0
   },
   "barthelMid": {
     "date": "2000-01-01",
-    "hygiene": 2,
-    "wash": 1,
-    "nutrition": 1,
-    "dress": 1,
-    "intestinalIncontinence": 4,
-    "urinaryIncontinence": 5,
-    "toilet": 3,
-    "transfer": 5,
-    "walk": 3,
-    "stairs": 2,
-    "wheelchair": 4
+    "hygiene": 0,
+    "wash": 5,
+    "nutrition": 0,
+    "dress": 5,
+    "intestinalIncontinence": 5,
+    "urinaryIncontinence": 10,
+    "toilet": 10,
+    "transfer": 0,
+    "walk": 5,
+    "stairs": 10,
+    "wheelchair": 0
   },
   "barthelDischarge": {
-    "date": "2020-01-01",
-    "hygiene": 3,
-    "wash": 1,
-    "nutrition": 1,
-    "dress": 1,
-    "intestinalIncontinence": 4,
-    "urinaryIncontinence": 5,
-    "toilet": 3,
-    "transfer": 5,
-    "walk": 3,
-    "stairs": 2,
-    "wheelchair": 4
+    "date": "2000-01-01",
+    "hygiene": 0,
+    "wash": 5,
+    "nutrition": 0,
+    "dress": 5,
+    "intestinalIncontinence": 5,
+    "urinaryIncontinence": 10,
+    "toilet": 10,
+    "transfer": 0,
+    "walk": 5,
+    "stairs": 10,
+    "wheelchair": 0
   },
   "rermultifAdmission": {
     "date": "1970-01-01",
@@ -65,30 +64,30 @@
   },
   "morseAdmission": {
     "date": "1972-02-01",
-    "hfall": 10,
-    "pathologies": 11,
-    "mobility": 13,
-    "endovenous": 14,
-    "transfer": 15,
-    "mental": 18
+    "hfall": 0,
+    "pathologies": 15,
+    "mobility": 30,
+    "endovenous": 20,
+    "transfer": 20,
+    "mental": 0
   },
   "morseDischarge": {
     "date": "1972-05-02",
-    "hfall": 10,
-    "pathologies": 11,
-    "mobility": 13,
-    "endovenous": 14,
-    "transfer": 15,
-    "mental": 18
+    "hfall": 25,
+    "pathologies": 0,
+    "mobility": 15,
+    "endovenous": 0,
+    "transfer": 0,
+    "mental": 15
   },
   "morseChange": {
     "date": "1972-08-02",
     "hfall": 10,
-    "pathologies": 11,
-    "mobility": 13,
-    "endovenous": 14,
-    "transfer": 15,
-    "mental": 18
+    "pathologies": 15,
+    "mobility": 30,
+    "endovenous": 0,
+    "transfer": 10,
+    "mental": 0
   },
   "ampAdmission": {
     "date": "1972-10-02",
@@ -127,6 +126,16 @@
   "amputation": {
     "date": "1972-11-02",
     "side": "R",
-    "cause": "traumatic"
+    "cause": "cancer"
+  },
+  "twtInitial": {
+    "date": "2018-12-29",
+    "time": 12.085,
+    "steps": 19
+  },
+  "twtDischarge": {
+    "date": "2011-01-25",
+    "time": 21.81,
+    "steps": 25.5
   }
 }

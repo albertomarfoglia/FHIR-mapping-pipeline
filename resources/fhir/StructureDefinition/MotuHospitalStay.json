@@ -212,6 +212,30 @@
             "code": "http://ahdbservices.it/fhir/StructureDefinition/MotuAmputation"
           }
         ]
+      },
+      {
+        "id": "MotuHospitalStay.twtInitial",
+        "path": "MotuHospitalStay.twtInitial",
+        "definition": "MotuHospitalStay TWT Initial",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/MotuTWT"
+          }
+        ]
+      },
+      {
+        "id": "MotuHospitalStay.twtDischarge",
+        "path": "MotuHospitalStay.twtDischarge",
+        "definition": "MotuHospitalStay TWT Discharge",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/MotuTWT"
+          }
+        ]
       }
     ]
   }
