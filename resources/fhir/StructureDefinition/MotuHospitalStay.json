@@ -236,6 +236,54 @@
             "code": "http://ahdbservices.it/fhir/StructureDefinition/MotuTWT"
           }
         ]
+      },
+      {
+        "id": "MotuHospitalStay.weight",
+        "path": "MotuHospitalStay.weight",
+        "definition": "MotuHospitalStay Weight",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "MotuHospitalStay.height",
+        "path": "MotuHospitalStay.height",
+        "definition": "MotuHospitalStay Height",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "MotuHospitalStay.diabetes",
+        "path": "MotuHospitalStay.diabetes",
+        "definition": "MotuHospitalStay Diabetes Condition",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "boolean"
+          }
+        ]
+      },
+      {
+        "id": "MotuHospitalStay.rehab",
+        "path": "MotuHospitalStay.rehab",
+        "definition": "MotuHospitalStay Rehabilitation",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/MotuRehab"
+          }
+        ]
       }
     ]
   }

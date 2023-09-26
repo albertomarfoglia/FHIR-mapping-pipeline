@@ -2,6 +2,7 @@ map "http://ahdbservices.it/fhir/StructureMap/MotuHospitalStayToBundle" = "MotuH
 
 uses "http://hl7.org/fhir/StructureDefinition/MotuHospitalStay" alias MotuHospitalStay as source
 uses "http://ahdbservices.it/fhir/StructureDefinition/MotuPain" alias MotuPain as source
+uses "http://ahdbservices.it/fhir/StructureDefinition/MotuRehab" alias MotuRehab as source
 uses "http://ahdbservices.it/fhir/StructureDefinition/MotuHospitalization" alias MotuHospitalization as source
 uses "http://ahdbservices.it/fhir/StructureDefinition/MotuAmputation" alias MotuAmputation as source
 uses "http://hl7.org/fhir/StructureDefinition/Bundle" alias Bundle as target
@@ -204,6 +205,46 @@ group main(source motuhs : MotuHospitalStay, target bundle : Bundle) {
                         con.id = uuid() as uuid,
                         e.fullUrl = append('urn:uuid:', uuid) 
                         then MotuTwtToObservation(t, p, con) "TWT discharge";
+                    
+                    motuhs.weight as w ->
+                        bundle.entry as e,
+                        e.request = create('BackboneElement') as req,
+                        req.method = 'POST',
+                        req.url = 'Observation',
+                        e.resource = create('Observation') as con,
+                        con.id = uuid() as uuid,
+                        e.fullUrl = append('urn:uuid:', uuid) 
+                        then MotuWeightToObservation(w, p, con) "Patient Weight";
+
+                    motuhs.height as h ->
+                        bundle.entry as e,
+                        e.request = create('BackboneElement') as req,
+                        req.method = 'POST',
+                        req.url = 'Observation',
+                        e.resource = create('Observation') as con,
+                        con.id = uuid() as uuid,
+                        e.fullUrl = append('urn:uuid:', uuid) 
+                        then MotuHeightToObservation(h, p, con) "Patient Height";
+
+                    motuhs.diabetes as d where $this = true ->
+                        bundle.entry as e,
+                        e.request = create('BackboneElement') as req,
+                        req.method = 'POST',
+                        req.url = 'Condition',
+                        e.resource = create('Condition') as con,
+                        con.id = uuid() as uuid,
+                        e.fullUrl = append('urn:uuid:', uuid) 
+                        then MotuDiabetesToCondition(d, p, con) "Patient Diabetes"; 
+                    
+                    motuhs.rehab as r ->
+                        bundle.entry as e,
+                        e.request = create('BackboneElement') as req,
+                        req.method = 'POST',
+                        req.url = 'Goal',
+                        e.resource = create('Goal') as g,
+                        g.id = uuid() as uuid,
+                        e.fullUrl = append('urn:uuid:', uuid) 
+                        then MotuRehabToGoal(r, p, g) "Patient Rehab Goal";
             } "patient fullurl";
     } "anonymousId";
 }
@@ -287,6 +328,14 @@ group MotuHospitalizationToEncounter(
             p.end = dd "Create Period";
     } "Encounter Period";
 
+    mh.firstDeliveryRenewal where $this = "Renewal" ->
+        enc.hospitalization = create('BackboneElement') as be,
+        be.reAdmission = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "R",
+        coding.system = "http://terminology.hl7.org/CodeSystem/v2-0092",
+        coding.display = "Re-admission" "Encounter admission";
+
     mh -> 
         enc.type as t,
         t.coding as coding,
@@ -303,6 +352,10 @@ group MotuHospitalizationToEncounter(
     
     mh.reason as r ->
         enc.reasonCode = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "77000007",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Post-amputation rehabilitation",
         cc.text = r "Encounter Reason";
 
     // Encounter v5.0
@@ -395,8 +448,8 @@ group MotuTwtToObservation(
     mt -> 
         obs.code = create('CodeableConcept') as cc,
         cc.coding as coding,
-        coding.code = "http://snomed.info/sct",
-        coding.system = "http://loinc.org/",
+        coding.code = "252478000",
+        coding.system = "http://snomed.info/sct",
         coding.display = "Walking exercise test" "TWT SNOMED-CT code";
 
     mt.time as t ->
@@ -423,5 +476,128 @@ group MotuTwtToObservation(
 
     patient -> obs.subject = create('Reference') as r then {
         patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
-    } "Condition subject";
+    } "TWT Observation subject";
+}
+
+group MotuHeightToObservation(
+    source h : Decimal,
+    source patient : Patient,
+    target obs : Observation,
+) {
+
+    h -> obs.status = "registered" "Observation status";
+
+    h -> obs.category = create('CodeableConcept') as cc,
+        cc.text = "Vital Signs",
+        cc.coding = create('Coding') as coding,
+        coding.code = "vital-signs",
+        coding.system = "http://terminology.hl7.org/CodeSystem/observation-category",
+        coding.display = "Vital Signs" "Patient Height Category";
+
+    h -> obs.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "8302-2",
+        coding.system = "http://loinc.org",
+        coding.display = "Body height",
+        oc.value = create('Quantity') as q,
+        q.value = (h * 100),
+        q.system = "http://unitsofmeasure.org",
+        q.code = "cm",
+        q.unit = "centimeter" "Patient Height";
+
+    patient -> obs.subject = create('Reference') as r then {
+        patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
+    } "Observation Height subject";
+}
+
+group MotuWeightToObservation(
+    source w : Decimal,
+    source patient : Patient,
+    target obs : Observation,
+) {
+
+    w -> obs.status = "registered" "Observation status";
+
+    w -> obs.category = create('CodeableConcept') as cc,
+        cc.text = "Vital Signs",
+        cc.coding = create('Coding') as coding,
+        coding.code = "vital-signs",
+        coding.system = "http://terminology.hl7.org/CodeSystem/observation-category",
+        coding.display = "Vital Signs" "Patient Weight Category";
+
+    w -> obs.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "29463-7",
+        coding.system = "http://loinc.org",
+        coding.display = "Body weight",
+        oc.value = create('Quantity') as q,
+        q.value = w,
+        q.system = "http://unitsofmeasure.org",
+        q.code = "/kg",
+        q.unit = "per kilogram" "Patient Weight";
+
+    patient -> obs.subject = create('Reference') as r then {
+        patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
+    } "Observation Weight subject";
+}
+
+
+group MotuDiabetesToCondition(
+    source d : Boolean,
+    source patient : Patient,
+    target cond : Condition,
+) {
+    d -> 
+        cond.clinicalStatus = create('CodeableConcept') as cc,
+        cc.coding = create('Coding') as coding,
+        coding.code = "active",
+        coding.system = "http://terminology.hl7.org/CodeSystem/condition-clinical",
+        coding.display = "Active",
+
+        cond.code = create('CodeableConcept') as cc,
+        cc.coding = create('Coding') as coding,
+        coding.code = "33248-6",
+        coding.system = "http://loinc.org",
+        coding.display = "Diabetes status" "Diabetes status";
+
+        patient -> cond.subject = create('Reference') as r then {
+            patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
+        } "Diabetes Condition subject";
+}
+
+group MotuRehabToGoal(
+    source mr : MotuRehab,
+    source patient : Patient,
+    target g : Goal,
+) {
+    mr.status where $this = 'S' -> 
+        g.achievementStatus = create('CodeableConcept') as cc,
+        cc.coding = create('Coding') as coding,
+        coding.code = "achieved",
+        coding.system = "http://hl7.org/fhir/ValueSet/goal-achievement",
+        coding.display = "Achieved" "Goal is achieved";
+
+    mr.status where $this = 'N' -> 
+        g.achievementStatus = create('CodeableConcept') as cc,
+        cc.coding = create('Coding') as coding,
+        coding.code = "not-achieved",
+        coding.system = "http://hl7.org/fhir/ValueSet/goal-achievement",
+        coding.display = "Not Achieved" "Goal is not achieved";
+
+    mr.status where $this = 'null' -> 
+        g.achievementStatus = create('CodeableConcept') as cc,
+        cc.coding = create('Coding') as coding,
+        coding.code = "in-progress",
+        coding.system = "http://hl7.org/fhir/ValueSet/goal-achievement",
+        coding.display = "In Progress" "Goal is in progress";
+
+    mr.goal as go -> 
+        g.outcomeCode = create('CodeableConcept') as cc,
+        cc.text = go "Goal outcome";
+
+    patient -> g.subject = create('Reference') as r then {
+        patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
+    } "Diabetes Condition subject";
 }
