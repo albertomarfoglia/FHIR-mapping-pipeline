@@ -76,6 +76,18 @@
               "code": "string"
             }
           ]
+        },
+        {
+          "id": "MotuHospitalization.payer",
+          "path": "MotuHospitalization.payer",
+          "definition": "MotuHospitalization Payer",
+          "min": 0,
+          "max": 1,
+          "type": [
+            {
+              "code": "string"
+            }
+          ]
         }
       ]
     }

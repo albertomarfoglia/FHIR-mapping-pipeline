@@ -165,16 +165,37 @@ group main(source motuhs : MotuHospitalStay, target bundle : Bundle) {
                         o.id = uuid() as uuid,
                         e.fullUrl = append('urn:uuid:', uuid) 
                         then MotuPainToObservation(d, p, o) "pain";
-                    
-                    motuhs.hospitalization as h ->
-                        bundle.entry as e,
-                        e.request = create('BackboneElement') as req,
-                        req.method = 'POST',
-                        req.url = 'Encounter',
-                        e.resource = create('Encounter') as enc,
-                        enc.id = uuid() as uuid,
-                        e.fullUrl = append('urn:uuid:', uuid) 
-                        then MotuHospitalizationToEncounter(h, p, enc) "hospitalization";
+
+                        motuhs.hospitalization as h ->
+                            bundle.entry as e2,
+                            e2.request = create('BackboneElement') as req2,
+                            req2.method = 'POST',
+                            req2.url = 'Account',
+                            e2.resource = create('Account') as acc,
+                            acc.id = uuid() as uuid2,
+                            e2.fullUrl = append('urn:uuid:', uuid2),
+
+                            bundle.entry as e1,
+                            e1.request = create('BackboneElement') as req1,
+                            req1.method = 'POST',
+                            req1.url = 'Encounter',
+                            e1.resource = create('Encounter') as enc,
+                            enc.id = uuid() as uuid1,
+                            e1.fullUrl = append('urn:uuid:', uuid1),
+
+                            bundle.entry as e3,
+                            e3.request = create('BackboneElement') as req3,
+                            req3.method = 'POST',
+                            req3.url = 'Coverage',
+                            e3.resource = create('Coverage') as cov,
+                            cov.id = uuid() as uuid3,
+                            e3.fullUrl = append('urn:uuid:', uuid3)
+
+                            then {
+                                h then MotuHospitalizationToEncounter(h, p, acc, enc) "Hospitalization Encounter";
+                                h then MotuHospitalizationToAccount(h, p, cov, acc) "Hospitalization Account";
+                                h then MotuHospitalizationToCoverage(h, p, cov) "Hospitalization Coverage";
+                            } "Hospitalization";
 
                     motuhs.amputation as a ->
                         bundle.entry as e,
@@ -313,9 +334,51 @@ group MotuPainToObservation(
         oc.value = pb "Phantom Limb SNOMED-CT code";
 }
 
+group MotuHospitalizationToCoverage(
+    source mh : MotuHospitalization,
+    source patient : Patient,
+    target cv : Coverage,
+) {
+    mh.payer -> cv.status = "active" "Coverage status";
+
+    patient -> cv.beneficiary = create('Reference') as r then {
+        patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
+    } "Coverage beneficiary";
+
+    mh.payer as py where $this = 'ASL' -> 
+        cv.payor = create('Reference') as r then {
+            mh -> r.reference = "http://ahdbservices.it/fhir/Organization/ASL" "reference";
+        } "Coverage ASL payor";
+
+    mh.payer as py where $this = 'INAIL' -> 
+        cv.payor = create('Reference') as r then {
+            mh -> r.reference = "http://ahdbservices.it/fhir/Organization/INAIL" "reference";
+        } "Coverage ASL payor";
+}
+
+group MotuHospitalizationToAccount(
+    source mh : MotuHospitalization,
+    source patient : Patient,
+    source cv : Coverage,
+    target acc : Account,
+) {
+    mh.payer -> acc.status = "inactive" "Account status";
+
+    mh.payer -> 
+        acc.coverage = create('BackboneElement') as be,
+        be.coverage = create('Reference') as r then {
+            cv.id as cv_id -> r.reference = append("urn:uuid:", cv_id) "reference";
+        } "Account coverage";
+
+    patient -> acc.subject = create('Reference') as r then {
+        patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
+    } "Account subject";
+}
+
 group MotuHospitalizationToEncounter(
     source mh : MotuHospitalization,
     source patient : Patient,
+    source acc : Account,
     target enc : Encounter,
 ) {
 
@@ -357,6 +420,11 @@ group MotuHospitalizationToEncounter(
         coding.system = "http://snomed.info/sct",
         coding.display = "Post-amputation rehabilitation",
         cc.text = r "Encounter Reason";
+
+    mh -> 
+        enc.account = create('Reference') as r then {
+            acc.id as a_id -> r.reference = append("urn:uuid:", a_id) "reference";
+        } "Encounter account"; 
 
     // Encounter v5.0
     // mh.admissionDate as ad -> enc.plannedStartDate = ad "Admission date";
@@ -572,6 +640,14 @@ group MotuRehabToGoal(
     source patient : Patient,
     target g : Goal,
 ) {
+
+    mr.status where $this = 'U' -> 
+        g.achievementStatus = create('CodeableConcept') as cc,
+        cc.coding = create('Coding') as coding,
+        coding.code = "in-progress",
+        coding.system = "http://hl7.org/fhir/ValueSet/goal-achievement",
+        coding.display = "In Progress" "Goal is in progress";
+
     mr.status where $this = 'S' -> 
         g.achievementStatus = create('CodeableConcept') as cc,
         cc.coding = create('Coding') as coding,
@@ -585,13 +661,6 @@ group MotuRehabToGoal(
         coding.code = "not-achieved",
         coding.system = "http://hl7.org/fhir/ValueSet/goal-achievement",
         coding.display = "Not Achieved" "Goal is not achieved";
-
-    mr.status where $this = 'null' -> 
-        g.achievementStatus = create('CodeableConcept') as cc,
-        cc.coding = create('Coding') as coding,
-        coding.code = "in-progress",
-        coding.system = "http://hl7.org/fhir/ValueSet/goal-achievement",
-        coding.display = "In Progress" "Goal is in progress";
 
     mr.goal as go -> 
         g.outcomeCode = create('CodeableConcept') as cc,

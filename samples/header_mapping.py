@@ -109,5 +109,6 @@ header_mapping = {
     "Weight": "weight",
     "RehabGoal": "rehab.goal",
     "FLG_RAG_OBI": "rehab.status",
+    "ThirdPayer": "hospitalization.payer"
 
 }
