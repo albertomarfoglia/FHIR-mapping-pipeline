@@ -662,9 +662,33 @@ group MotuRehabToGoal(
         coding.system = "http://hl7.org/fhir/ValueSet/goal-achievement",
         coding.display = "Not Achieved" "Goal is not achieved";
 
-    mr.goal as go -> 
+    mr.goal where $this = 'aid1' -> 
         g.outcomeCode = create('CodeableConcept') as cc,
-        cc.text = go "Goal outcome";
+        cc.coding = create('Coding') as coding,
+        coding.code = "443392007",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Uses single crutch for walking" "Aid 1";
+
+    mr.goal where $this = 'aid2' -> 
+        g.outcomeCode = create('CodeableConcept') as cc,
+        cc.coding = create('Coding') as coding,
+        coding.code = "443663000",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Uses two crutches for walking" "Aid 2";
+
+    mr.goal where $this = 'free_walk' -> 
+        g.outcomeCode = create('CodeableConcept') as cc,
+        cc.coding = create('Coding') as coding,
+        coding.code = "165252001",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "No aid for walking" "Aid 0";
+
+    mr.goal where $this = 'walker' -> 
+        g.outcomeCode = create('CodeableConcept') as cc,
+        cc.coding = create('Coding') as coding,
+        coding.code = "895488007",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Does mobilize using walker" "Aid walker";
 
     patient -> g.subject = create('Reference') as r then {
         patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
