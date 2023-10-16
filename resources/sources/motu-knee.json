@@ -1,0 +1,18 @@
+{
+  "prostheticKnee": "JUPA 3L11-34R",
+  "manufacturer": "Ottobock",
+  "manualLock": false,
+  "polycentric": true,
+  "hydraulicPneumaticControl": false,
+  "mpk": false,
+  "active": true,
+  "weight": 3,
+  "patientMaximumWeight": null,
+  "patientActivityLevel": null,
+  "waterResistant": true,
+  "firstYearOnMarket": 2050,
+  "link": "https://professionals.ottobockus.com/Prosthetics/Lower-Limb-Prosthetics/Knees--Mechanical/J-PA-Knee-Shin-Component/p/3P23; https://professionals.ottobockus.com/Prosthetics/Lower-Limb-Prosthetics/Knees--Mechanical/Knee-Shin-Component/p/3P4; https://professionals.ottobockus.com/Prosthetics/Lower-Limb-Prosthetics/Knees--Mechanical/Knee-Shin-Component/p/3P19",
+  "notes": "I think the correct link is the first one but I am not sure",
+  "quality": "AMK",
+  "resourceType": "MotuKnee"
+}

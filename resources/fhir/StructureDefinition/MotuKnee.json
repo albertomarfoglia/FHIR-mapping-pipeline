@@ -1,0 +1,215 @@
+{
+    "resourceType": "StructureDefinition",
+    "id": "MotuKnee",
+    "url": "http://hl7.org/fhir/StructureDefinition/MotuKnee",
+    "name": "MotuKnee",
+    "status": "draft",
+    "fhirVersion": "4.0.1",
+    "kind": "logical",
+    "abstract": true,
+    "type": "MotuKnee",
+    "snapshot": {
+      "element": [
+        {
+          "id": "MotuKnee",
+          "path": "MotuKnee",
+          "definition": "MotuKnee definition",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "id": "MotuKnee.anonymousId",
+          "path": "MotuKnee.anonymousId",
+          "definition": "MotuKnee anonymousId",
+          "min": 1,
+          "max": 1,
+          "type": [
+            {
+              "code": "string"
+            }
+          ]
+        },
+        {
+          "id": "MotuKnee.prostheticKnee",
+          "path": "MotuKnee.prostheticKnee",
+          "definition": "MotuKnee Display Name",
+          "min": 1,
+          "max": 1,
+          "type": [
+            {
+              "code": "string"
+            }
+          ]
+        },
+        {
+          "id": "MotuKnee.manufacturer",
+          "path": "MotuKnee.manufacturer",
+          "definition": "MotuKnee Manufacturer",
+          "min": 1,
+          "max": 1,
+          "type": [
+            {
+              "code": "string"
+            }
+          ]
+        },
+        {
+          "id": "MotuKnee.manualLock",
+          "path": "MotuKnee.manualLock",
+          "definition": "MotuKnee Manual Lock",
+          "min": 1,
+          "max": 1,
+          "type": [
+            {
+              "code": "boolean"
+            }
+          ]
+        },
+        {
+          "id": "MotuKnee.polycentric",
+          "path": "MotuKnee.polycentric",
+          "definition": "MotuKnee Polycentric",
+          "min": 1,
+          "max": 1,
+          "type": [
+            {
+              "code": "boolean"
+            }
+          ]
+        },
+        {
+          "id": "MotuKnee.hydraulicPneumaticControl",
+          "path": "MotuKnee.hydraulicPneumaticControl",
+          "definition": "MotuKnee Hydraulic Pneumatic Control",
+          "min": 1,
+          "max": 1,
+          "type": [
+            {
+              "code": "boolean"
+            }
+          ]
+        },
+        {
+          "id": "MotuKnee.mpk",
+          "path": "MotuKnee.mpl",
+          "definition": "MotuKnee MPK",
+          "min": 1,
+          "max": 1,
+          "type": [
+            {
+              "code": "boolean"
+            }
+          ]
+        },
+        {
+          "id": "MotuKnee.active",
+          "path": "MotuKnee.active",
+          "definition": "MotuKnee Active",
+          "min": 1,
+          "max": 1,
+          "type": [
+            {
+              "code": "boolean"
+            }
+          ]
+        },
+        {
+          "id": "MotuKnee.weight",
+          "path": "MotuKnee.weight",
+          "definition": "MotuKnee Weight",
+          "min": 1,
+          "max": 1,
+          "type": [
+            {
+              "code": "decimal"
+            }
+          ]
+        },
+        {
+          "id": "MotuKnee.patientMaximumWeight",
+          "path": "MotuKnee.patientMaximumWeight",
+          "definition": "MotuKnee Patient Maximum Weight",
+          "min": 1,
+          "max": 1,
+          "type": [
+            {
+              "code": "decimal"
+            }
+          ]
+        },
+        {
+          "id": "MotuKnee.patientActivityLevel",
+          "path": "MotuKnee.patientActivityLevel",
+          "definition": "MotuKnee Patient Activity Level",
+          "min": 1,
+          "max": 1,
+          "type": [
+            {
+              "code": "boolean"
+            }
+          ]
+        },
+        {
+          "id": "MotuKnee.waterResistant",
+          "path": "MotuKnee.waterResistant",
+          "definition": "MotuKnee Water Resistant",
+          "min": 1,
+          "max": 1,
+          "type": [
+            {
+              "code": "boolean"
+            }
+          ]
+        },
+        {
+          "id": "MotuKnee.firstYearOnMarket",
+          "path": "MotuKnee.firstYearOnMarket",
+          "definition": "MotuKnee First Year On Market",
+          "min": 1,
+          "max": 1,
+          "type": [
+            {
+              "code": "date"
+            }
+          ]
+        },
+        {
+          "id": "MotuKnee.link",
+          "path": "MotuKnee.link",
+          "definition": "MotuKnee Link",
+          "min": 1,
+          "max": 1,
+          "type": [
+            {
+              "code": "string"
+            }
+          ]
+        },
+        {
+          "id": "MotuKnee.notes",
+          "path": "MotuKnee.notes",
+          "definition": "MotuKnee Notes",
+          "min": 1,
+          "max": 1,
+          "type": [
+            {
+              "code": "string"
+            }
+          ]
+        },
+        {
+          "id": "MotuKnee.quality",
+          "path": "MotuKnee.quality",
+          "definition": "MotuKnee Quality",
+          "min": 1,
+          "max": 1,
+          "type": [
+            {
+              "code": "string"
+            }
+          ]
+        }
+      ]
+    }
+  }
+  

@@ -1,0 +1,73 @@
+map "http://ahdbservices.it/fhir/StructureMap/MotuFallToBundle" = "MotuFallToBundle"
+
+uses "http://hl7.org/fhir/StructureDefinition/MotuFall" alias MotuFall as source
+uses "http://hl7.org/fhir/StructureDefinition/Encounter" alias Encounter as source
+uses "http://hl7.org/fhir/StructureDefinition/Bundle" alias Bundle as target
+uses "http://hl7.org/fhir/StructureDefinition/AdverseEvent" alias AdverseEvent as target
+
+group main(source motuf : MotuFall, target bundle : Bundle) { 
+    motuf.anonymousId as patientId then {
+        motuf.admissionDate as ad ->
+            bundle.type = 'transaction',
+
+            bundle.entry as e,
+            e.resource = create('Patient') as p,
+            p.id = uuid() as uuid,
+            p.identifier as i, 
+            i.value = patientId,
+            i.type = create('CodeableConcept') as cc,
+            cc.coding as coding,
+            coding.code = "ANON",
+            coding.system = "http://terminology.hl7.org/CodeSystem/v2-0203",
+            e.request = create('BackboneElement') as req,
+            req.method = 'PUT',
+            req.url = append('Patient?identifier=', patientId),
+            e.fullUrl = append('urn:uuid:', uuid),
+
+            bundle.entry as e3,
+            e3.resource = create('Encounter') as en,
+            en.id = uuid() as uuid,
+            e3.request = create('BackboneElement') as req,
+            req.method = 'POST',
+            req.url = append('Encounter?subject.identifier=', patientId, "&date=", ad), 
+            e3.fullUrl = append('urn:uuid:', uuid),
+
+            bundle.entry as e2,
+            e2.resource = create('AdverseEvent') as ae,
+            ae.id = uuid() as uuid2,
+            e2.request = create('BackboneElement') as req,
+            req.method = 'POST',
+            req.url = append('AdverseEvent'),
+            e2.fullUrl = append('urn:uuid:', uuid2) then MotuFallToAdverseEvent(motuf, p, en, ae) "patient fullurl";
+    } "anonymousId";
+}
+
+group MotuFallToAdverseEvent(
+    source mf : MotuFall,
+    source patient : Patient,
+    source encounter: Encounter,
+    target ae : AdverseEvent,
+) {
+
+    mf.fallDate as fs -> ae.recordedDate = fs "Fall date";
+
+    // // ae.note as note1,
+    // // note1.text = m.fallActivity,
+    // // ae.note as note2,
+    // // note2.text = m.injury,
+    // // ae.note as note3,
+    // // note3.text = m.notes 
+
+    // mf.wearingProsthesis where $this = 1 -> 
+    //     ae.contributor = create('Reference') as r then {
+    //         // patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference"; 
+    //     } "AdverseEvent contributor";
+
+    patient -> ae.subject = create('Reference') as r then {
+        patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
+    } "AdverseEvent subject";
+
+    encounter -> ae.encounter = create('Reference') as r then {
+        encounter.id as e_id -> r.reference = append("urn:uuid:", e_id) "reference";
+    } "AdverseEvent encounter";
+}

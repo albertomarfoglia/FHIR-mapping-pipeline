@@ -1,4 +1,4 @@
-header_mapping = {
+headers_mapping = [{
     "AdmissionDate": "hospitalization.admissionDate",
     "AMPAdmissionDate": "ampAdmission.date",
     "AMPAdmissionProNopro": "ampAdmission.proNopro",
@@ -49,6 +49,7 @@ header_mapping = {
     "Diabetes": "diabetes",
     "DischargeDate": "hospitalization.dischargeDate",
     "FirstdeliveryRenewal": "hospitalization.firstDeliveryRenewal",
+    "FLG_RAG_OBI": "rehab.status",
     "Height": "height",
     "KlevelAdmission": "ampAdmission.kLevel",
     "KlevelDischarge": "ampDischarge.kLevel",
@@ -84,6 +85,7 @@ header_mapping = {
     "PainPhantomLimb": "pain.phantomLimb",
     "PainStump": "pain.stump",
     "ReasonHospitalization": "hospitalization.reason",
+    "RehabGoal": "rehab.goal",
     "RERMultiDischargefDrugCardio": "rermultifDischarge.drugCardio",
     "RERMultifAdmissionCognitiveImp": "rermultifAdmission.cognitiveImpl",
     "RERMultifAdmissionDate": "rermultifAdmission.date",
@@ -100,6 +102,7 @@ header_mapping = {
     "RERMultifDischargeDrugPsyco": "rermultifDischarge.drugPsyco",
     "RERMultifDischargeFoF": "rermultifDischarge.fof",
     "RERMultifDischargeHFall": "rermultifDischarge.hfall",
+    "ThirdPayer": "hospitalization.payer",
     "TWTDischargeDate": "twtDischarge.date",
     "TWTDischargeSteps_m": "twtDischarge.steps",
     "TWTDischargeTime_m": "twtDischarge.time",
@@ -107,8 +110,33 @@ header_mapping = {
     "TWTInitialSteps_m": "twtInitial.steps",
     "TWTInitialTime_m": "twtInitial.time",
     "Weight": "weight",
-    "RehabGoal": "rehab.goal",
-    "FLG_RAG_OBI": "rehab.status",
-    "ThirdPayer": "hospitalization.payer"
-
-}
+}, {
+    "AnonymousID": "anonymousId",
+    "AdmissionDate": "admissionDate",
+    "FallDate": "fallDate",
+    "WearingProsthesis": "wearingProsthesis", 
+    "FallActivity": "fallActivity",
+    "Injury": "injury",
+    "Notes": "notes",
+}, {
+    "Manufacturer": "manufacturer",
+    "ProstheticKnee": "prostheticKnee",
+    "ManualLock": "manualLock",
+    "Polycentric": "polycentric",
+    "HydraulicPneumaticControl": "hydraulicPneumaticControl",
+    "MPK": "mpk",
+    "Active": "active",
+    "Weight": "weight",
+    "PatientMaximumWeight": "patientMaximumWeight",
+    "PatientActivityLevel": "patientActivityLevel",
+    "WaterResistant": "waterResistant",
+    "FirstYearOnMarket": "firstYearOnMarket",
+    "Link": "link",
+    "Notes": "notes",
+    "Quality": "quality",
+}, 
+{
+    "AnonymousID": "anonymousId",
+    "AdmissionDate": "admissionDate",
+    "ATC": "atc",
+}]

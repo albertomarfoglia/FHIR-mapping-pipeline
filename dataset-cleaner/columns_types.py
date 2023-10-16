@@ -1,5 +1,5 @@
 import pandas as pd
-columns_types = {
+columns_types = [{
   "BarthelAdmissionDress": pd.Int64Dtype(),
   "BarthelAdmissionHygiene": pd.Int64Dtype(),
   "BarthelAdmissionIntestinalincont": pd.Int64Dtype(),
@@ -69,4 +69,12 @@ columns_types = {
   "RERMultifDischargeDrugPsyco": pd.Int64Dtype(),
   "RERMultifDischargeFoF": pd.Int64Dtype(),
   "RERMultifDischargeHFall": pd.Int64Dtype(),
-}
+}, {}, {
+  # "ManualLock": pd.Int64Dtype(),
+  "Polycentric": pd.BooleanDtype(),
+  "HydraulicPneumaticControl": pd.BooleanDtype(),
+  "MPK": pd.BooleanDtype(),
+  "Active": pd.BooleanDtype(),
+  # "PatientMaximumWeight": pd.Int64Dtype(),
+  "WaterResistant": pd.BooleanDtype(),
+}, {}]

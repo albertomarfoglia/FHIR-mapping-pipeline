@@ -1,0 +1,124 @@
+map "http://ahdbservices.it/fhir/StructureMap/MotuKneeToBundle" = "MotuKneeToBundle"
+
+uses "http://hl7.org/fhir/StructureDefinition/MotuKnee" alias MotuKnee as source
+uses "http://hl7.org/fhir/StructureDefinition/Bundle" alias Bundle as target
+uses "http://hl7.org/fhir/StructureDefinition/Device" alias Device as target
+
+group main(source motuk : MotuKnee, target bundle : Bundle) { 
+    motuk as mk -> 
+        bundle.type = 'transaction',
+        bundle.entry as e,
+        e.resource = create('Device') as de,
+        de.id = uuid() as uuid,
+        e.request = create('BackboneElement') as req,
+        req.method = 'POST',
+        req.url = append('Device'),
+        e.fullUrl = append('urn:uuid:', uuid) then MotuKneeToDevice(mk, de) "patient fullurl";
+}
+
+group MotuKneeToDevice(
+    source mf : MotuKnee,
+    target d : Device,
+) {
+    mf.manufacturer as man -> d.manufacturer = man "Device Manufacturer";
+    
+    mf.firstYearOnMarket as fyom -> d.manufactureDate = fyom "Manufacture Date";
+
+    mf.prostheticKnee as pk -> 
+        d.deviceName as be,
+        be.name = pk,
+        be.type = "model-name" "Device Name";
+2
+    mf ->
+        d.type = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "109228008",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Knee joint prosthesis" "Device Type SNOMED-CT code";
+
+    mf.manualLock where $this = true -> 
+        d.property as p,
+        p.type = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "701702002",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Single-axis manual lock knee prosthesis" "Manual Lock SNOMED-CT code";
+    
+    mf.polycentric where $this = true -> 
+        d.property as p,
+        p.type = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "701409005",
+        coding.system = "http://snomed.info/sct",
+        coding.display = " Polycentric mechanical knee prosthesis" "Polycentric SNOMED-CT code";
+    
+    mf.weight as w -> 
+        d.property as p,
+        p.type = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "726527001",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Weight", 
+        p.valueQuantity as vq,
+        vq.value = w,
+        vq.system = "http://unitsofmeasure.org",
+        vq.code = "/kg",
+        vq.unit = "per kilogram" "Weight SNOMED-CT code";
+
+    mf.mpk where $this = true ->
+        d.property as p,
+        p.type = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "MPK",
+        coding.system = "http://ahdbservices.it",
+        coding.display = "MPK" "MPK code";
+
+    mf.active where $this = true ->
+        d.property as p,
+        p.type = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "Active",
+        coding.system = "http://ahdbservices.it",
+        coding.display = "Active" "Active code";
+
+    mf.patientMaximumWeight ->
+        d.property as p,
+        p.type = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "Water-Resistant",
+        coding.system = "http://ahdbservices.it",
+        coding.display = "Water Resistant" "Water Resistant code";
+
+    mf.patientActivityLevel ->
+        d.property as p,
+        p.type = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "Patient-Activity-Level",
+        coding.system = "http://ahdbservices.it",
+        coding.display = "Patient Activity" "Patient Activity Level code";
+
+    mf.waterResistant as wr where $this = true ->
+        d.property as p,
+        p.type = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "Water-Resistant",
+        coding.system = "http://ahdbservices.it",
+        coding.display = "Water Resistant" "Water Resistant code";
+
+    mf.quality as qu where $this = true ->
+        d.property as p,
+        p.type = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "Quality-Code",
+        coding.system = "http://ahdbservices.it",
+        coding.display = qu "Quality code";
+
+    mf.notes as n -> 
+        d.note as ann,
+        ann.text = n "Device notes";
+
+    mf.link as l -> 
+        d.contact as cp,
+        cp.system = 'url',
+        cp.value = l "Contact point";
+}

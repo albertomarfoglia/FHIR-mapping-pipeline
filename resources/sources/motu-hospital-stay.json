@@ -1,141 +1,174 @@
 {
-  "resourceType": "MotuHospitalStay",
-  "barthelAdmission": {
-    "date": "1970-01-01",
-    "hygiene": 0,
-    "wash": 5,
-    "nutrition": 0,
-    "dress": 5,
-    "intestinalIncontinence": 5,
-    "urinaryIncontinence": 10,
-    "toilet": 10,
-    "transfer": 0,
-    "walk": 5,
-    "stairs": 10,
-    "wheelchair": 0
-  },
-  "barthelMid": {
-    "date": "2000-01-01",
-    "hygiene": 0,
-    "wash": 5,
-    "nutrition": 0,
-    "dress": 5,
-    "intestinalIncontinence": 5,
-    "urinaryIncontinence": 10,
-    "toilet": 10,
-    "transfer": 0,
-    "walk": 5,
-    "stairs": 10,
-    "wheelchair": 0
-  },
-  "barthelDischarge": {
-    "date": "2000-01-01",
-    "hygiene": 0,
-    "wash": 5,
-    "nutrition": 0,
-    "dress": 5,
-    "intestinalIncontinence": 5,
-    "urinaryIncontinence": 10,
-    "toilet": 10,
-    "transfer": 0,
-    "walk": 5,
-    "stairs": 10,
-    "wheelchair": 0
-  },
-  "rermultifAdmission": {
-    "date": "1970-01-01",
-    "hfall": 3,
-    "fof": 2,
-    "drugCardio": 200,
-    "drugPsyco": 100,
-    "drugOtherThree": 10,
-    "diabetes": 50,
-    "cognitiveImpl": 40
-  },
-  "rermultifDischarge": {
-    "date": "1970-02-01",
-    "hfall": 3,
-    "fof": 2,
-    "drugCardio": 200,
-    "drugPsyco": 100,
-    "drugOtherThree": 10,
-    "diabetes": 50,
-    "cognitiveImpl": 40
-  },
-  "morseAdmission": {
-    "date": "1972-02-01",
-    "hfall": 0,
-    "pathologies": 15,
-    "mobility": 30,
-    "endovenous": 20,
-    "transfer": 20,
-    "mental": 0
-  },
-  "morseDischarge": {
-    "date": "1972-05-02",
-    "hfall": 25,
-    "pathologies": 0,
-    "mobility": 15,
-    "endovenous": 0,
-    "transfer": 0,
-    "mental": 15
-  },
-  "morseChange": {
-    "date": "1972-08-02",
-    "hfall": 10,
-    "pathologies": 15,
-    "mobility": 30,
-    "endovenous": 0,
-    "transfer": 10,
-    "mental": 0
-  },
-  "ampAdmission": {
-    "date": "1972-10-02",
-    "proNopro": "PRO",
-    "score": 15,
-    "kLevel": 3
-  },
-  "ampDischarge": {
-    "date": "1972-11-02",
-    "proNopro": "noPRO",
-    "score": 11,
-    "kLevel": null
-  },
-  "lciInitial": {
-    "date": "1972-11-02",
-    "score": 120
-  },
-  "lciDischarge": {
-    "date": null,
-    "score": 130
-  },
-  "anonymousId": "XXYYZZ",
-  "pain": {
-    "contralateralLimb": 0,
-    "contralateralKnee": 1,
-    "back": 2,
-    "stump": 3,
-    "phantomLimb": 4
-  },
+  "anonymousId": 2,
   "hospitalization": {
-    "admissionDate": "1972-11-02",
-    "dischargeDate": "1972-11-04",
-    "lengthOfStay": 2,
-    "reason": "Prima fornitura protesi in esiti amputazione transfemorale sn"
+    "admissionDate": "2011-01-01",
+    "dischargeDate": "2011-02-28",
+    "payer": "INAIL",
+    "firstDeliveryRenewal": "Renewal",
+    "lengthOfStay": 59,
+    "reason": "Viene per rinnovo invaso di protesi modulare in esiti di amputazione transfemorale dx"
+  },
+  "Consent": 1.0,
+  "rehab": {
+    "goal": "free_walk",
+    "status": "S"
   },
   "amputation": {
-    "date": "1972-11-02",
+    "date": "2008-09-05",
     "side": "R",
-    "cause": "cancer"
+    "cause": "traumatic"
   },
+  "StumpLength": null,
+  "height": 1.8,
+  "weight": 75.0,
+  "nComorbidities": 4.0,
+  "DrugAntipsychotics": 0,
+  "DrugAntidepressants": 0,
+  "DrugBenzodiazepines": 0,
+  "DrugLoopDiuretics": 0,
+  "DrugBetaBlockingAgents": 0,
+  "DrugOpioids": 0,
+  "DrugAntiepileptics": 0,
+  "nDrugs": 0,
+  "KneeModel_string": null,
+  "KneeCategory": null,
+  "pain": {
+    "contralateralLimb": null,
+    "contralateralKnee": null,
+    "back": null,
+    "stump": null,
+    "phantomLimb": null
+  },
+  "lciInitial": {
+    "date": "2011-01-01",
+    "score": 55
+  },
+  "lciDischarge": {
+    "date": "2011-02-27",
+    "score": 55
+  },
+  "ampAdmission": {
+    "date": null,
+    "proNopro": null,
+    "score": null,
+    "kLevel": null
+  },
+  "ampDischarge": {
+    "date": null,
+    "proNopro": null,
+    "score": null,
+    "kLevel": null
+  },
+  "morseAdmission": {
+    "date": "2011-01-01",
+    "hfall": 25,
+    "pathologies": null,
+    "mobility": 15,
+    "endovenous": null,
+    "transfer": 10,
+    "mental": null
+  },
+  "MorseAdmissionTotalScore": 50.0,
+  "morseDischarge": {
+    "date": "2011-02-28",
+    "hfall": 25,
+    "pathologies": 15,
+    "mobility": 15,
+    "endovenous": null,
+    "transfer": 10,
+    "mental": null
+  },
+  "MorseDischargeTotalScore": 65.0,
+  "morseChange": {
+    "date": null,
+    "hfall": null,
+    "pathologies": null,
+    "mobility": null,
+    "endovenous": null,
+    "transfer": null,
+    "mental": null
+  },
+  "MorseChangeTotalScore": null,
   "twtInitial": {
-    "date": "2018-12-29",
-    "time": 12.085,
-    "steps": 19
+    "date": null,
+    "time": null,
+    "steps": null
   },
   "twtDischarge": {
-    "date": "2011-01-25",
-    "time": 21.81,
-    "steps": 25.5
-  }
+    "date": null,
+    "time": null,
+    "steps": null
+  },
+  "barthelAdmission": {
+    "date": "2011-01-01",
+    "hygiene": 5,
+    "wash": 5,
+    "nutrition": 10,
+    "dress": 10,
+    "intestinalIncontinence": 10,
+    "urinaryIncontinence": 10,
+    "toilet": 10,
+    "transfer": 15,
+    "walk": 15,
+    "stairs": 10,
+    "wheelchair": 5
+  },
+  "BarthelAdmissionTotalScore": 100.0,
+  "barthelMid": {
+    "date": "2011-01-24",
+    "hygiene": 5,
+    "wash": 5,
+    "nutrition": 10,
+    "dress": 10,
+    "intestinalIncontinence": 10,
+    "urinaryIncontinence": 10,
+    "toilet": 10,
+    "transfer": 15,
+    "walk": 15,
+    "stairs": 10,
+    "wheelchair": 5
+  },
+  "BarthelMidTotalScore": 100.0,
+  "barthelDischarge": {
+    "date": "2011-02-28",
+    "hygiene": 5,
+    "wash": 5,
+    "nutrition": 10,
+    "dress": 10,
+    "intestinalIncontinence": 10,
+    "urinaryIncontinence": 10,
+    "toilet": 10,
+    "transfer": 15,
+    "walk": 15,
+    "stairs": 10,
+    "wheelchair": 5
+  },
+  "BarthelDischargeTotalScore": 100.0,
+  "rermultifAdmission": {
+    "date": null,
+    "hfall": null,
+    "fof": null,
+    "drugCardio": null,
+    "drugPsyco": null,
+    "drugOtherThree": null,
+    "diabetes": null,
+    "cognitiveImpl": null
+  },
+  "rermultifDischarge": {
+    "date": null,
+    "hfall": null,
+    "fof": null,
+    "drugCardio": null,
+    "drugPsyco": null,
+    "drugOtherThree": null,
+    "diabetes": null,
+    "cognitiveImpl": null
+  },
+  "RERMultifDischargeFallHS": null,
+  "HFall": 1.0,
+  "DrugCardio": 0,
+  "DrugPsychotropic": 0,
+  "ThreeMoreDrugsExceptCardioPsycho": 0,
+  "diabetes": false,
+  "resourceType": "MotuHospitalStay"
 }

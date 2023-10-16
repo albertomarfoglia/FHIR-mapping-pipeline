@@ -1,12 +1,12 @@
 import pandas as pd
 import json
-from header_mapping import header_mapping
+from headers_mapping import headers_mapping
 from columns_types import columns_types
 
-def renameMotuCSV(input_path):
+def renameMotuCSV(input_path, columns_mapping, columns_types):
   try:
       df = pd.read_csv(filepath_or_buffer=input_path, sep=",", encoding='latin1', dtype=columns_types)
-      df.rename(columns=header_mapping, inplace=True)
+      df.rename(columns=columns_mapping, inplace=True)
       return df
   except FileNotFoundError:
       print(f"File '{input_path}' not found.")
@@ -38,12 +38,16 @@ def convert_nan_to_null(obj):
     return obj
 
 def main():
-  motu = renameMotuCSV(input_path='HospitalStay-old.csv')
-  motu.to_csv('HospitalStay.csv', index=False)
+  motu = renameMotuCSV(
+    input_path='./input/motu_hospital_stay.csv',
+    columns_mapping=headers_mapping[0],
+    columns_types=columns_types[0]
+  )
+  motu.to_csv('./cleaned_input/motu_hospital_stay.csv', index=False)
 
   motu_json = dfToJson(motu)
 
-  first = convert_nan_to_null(obj=motu_json[3])
+  first = convert_nan_to_null(obj=motu_json[1])
   first["resourceType"] = "MotuHospitalStay"
 
   with open("motu.json", 'w') as json_file:

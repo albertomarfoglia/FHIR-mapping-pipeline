@@ -8,7 +8,7 @@ uses "http://ahdbservices.it/fhir/StructureDefinition/MotuAmputation" alias Motu
 uses "http://hl7.org/fhir/StructureDefinition/Bundle" alias Bundle as target
 uses "http://hl7.org/fhir/StructureDefinition/Condition" alias Condition as target
 uses "http://hl7.org/fhir/StructureDefinition/Encounter" alias Encounter as target
-
+uses "http://hl7.org/fhir/StructureDefinition/CarePlan" alias CarePlan as target
 
 imports "http://ahdbservices.it/fhir/StructureMap/LCIToQuestionnaireResponse"
 imports "http://ahdbservices.it/fhir/StructureMap/BarthelToQuestionnaireResponse"
@@ -195,6 +195,27 @@ group main(source motuhs : MotuHospitalStay, target bundle : Bundle) {
                                 h then MotuHospitalizationToEncounter(h, p, acc, enc) "Hospitalization Encounter";
                                 h then MotuHospitalizationToAccount(h, p, cov, acc) "Hospitalization Account";
                                 h then MotuHospitalizationToCoverage(h, p, cov) "Hospitalization Coverage";
+                                motuhs.rehab as r -> 
+                                    bundle.entry as e,
+                                    e.request = create('BackboneElement') as req,
+                                    req.method = 'POST',
+                                    req.url = 'Goal',
+                                    e.resource = create('Goal') as g,
+                                    g.id = uuid() as uuid,
+                                    e.fullUrl = append('urn:uuid:', uuid),
+
+                                    bundle.entry as e5,
+                                    e5.request = create('BackboneElement') as req5,
+                                    req5.method = 'POST',
+                                    req5.url = 'CarePlan',
+                                    e5.resource = create('CarePlan') as cp,
+                                    cp.id = uuid() as uuid,
+                                    e5.fullUrl = append('urn:uuid:', uuid) 
+
+                                    then {
+                                        r then MotuRehabToGoal(r, p, enc, g) "Patient Rehabilitation Goal";
+                                        r then LinkEncounterToGoalByCarePlan(p, enc, g, cp) "Link Rehabilitation Careplan";
+                                    } "Rehabilitation";
                             } "Hospitalization";
 
                     motuhs.amputation as a ->
@@ -256,16 +277,6 @@ group main(source motuhs : MotuHospitalStay, target bundle : Bundle) {
                         con.id = uuid() as uuid,
                         e.fullUrl = append('urn:uuid:', uuid) 
                         then MotuDiabetesToCondition(d, p, con) "Patient Diabetes"; 
-                    
-                    motuhs.rehab as r ->
-                        bundle.entry as e,
-                        e.request = create('BackboneElement') as req,
-                        req.method = 'POST',
-                        req.url = 'Goal',
-                        e.resource = create('Goal') as g,
-                        g.id = uuid() as uuid,
-                        e.fullUrl = append('urn:uuid:', uuid) 
-                        then MotuRehabToGoal(r, p, g) "Patient Rehab Goal";
             } "patient fullurl";
     } "anonymousId";
 }
@@ -638,6 +649,7 @@ group MotuDiabetesToCondition(
 group MotuRehabToGoal(
     source mr : MotuRehab,
     source patient : Patient,
+    source enc : Encounter,
     target g : Goal,
 ) {
 
@@ -693,4 +705,28 @@ group MotuRehabToGoal(
     patient -> g.subject = create('Reference') as r then {
         patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
     } "Diabetes Condition subject";
+
+}
+
+group LinkEncounterToGoalByCarePlan(
+    source p : Patient,
+    source enc : Encounter,
+    source g : Goal,
+    target cp : CarePlan,
+) {
+
+    p -> cp.status = "completed" "CarePlan status";
+    p -> cp.intent = "order" "CarePlan intent";
+
+    p -> cp.subject = create('Reference') as r then {
+        p.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
+    } "CarePlan subject";
+
+    g -> cp.goal = create('Reference') as r then {
+        g.id as g_id -> r.reference = append("urn:uuid:", g_id) "reference";
+    } "CarePlan goal";
+
+    enc -> cp.encounter = create('Reference') as r then {
+        enc.id as e_id -> r.reference = append("urn:uuid:", e_id) "reference";
+    } "CarePlan encounter";
 }
