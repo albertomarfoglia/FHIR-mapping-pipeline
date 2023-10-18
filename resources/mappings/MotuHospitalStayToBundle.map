@@ -195,6 +195,26 @@ group main(source motuhs : MotuHospitalStay, target bundle : Bundle) {
                                 h then MotuHospitalizationToEncounter(h, p, acc, enc) "Hospitalization Encounter";
                                 h then MotuHospitalizationToAccount(h, p, cov, acc) "Hospitalization Account";
                                 h then MotuHospitalizationToCoverage(h, p, cov) "Hospitalization Coverage";
+
+                                motuhs.kneeModelString as k ->
+                                    bundle.entry as e,
+                                    e.request = create('BackboneElement') as req,
+                                    req.method = 'POST',
+                                    req.url = append('Device?identifier=', k),
+                                    e.resource = create('Device') as dev,
+                                    dev.id = uuid() as uuid,
+                                    e.fullUrl = append('urn:uuid:', uuid),
+            
+                                    bundle.entry as e,
+                                    e.request = create('BackboneElement') as req,
+                                    req.method = 'POST',
+                                    req.url = 'DeviceRequest',
+                                    e.resource = create('DeviceRequest') as dr,
+                                    dev.id = uuid() as uuid,
+                                    e.fullUrl = append('urn:uuid:', uuid)
+            
+                                    then LinkDeviceToEncounter(p, enc, dev, dr) "prosthesis";
+
                                 motuhs.rehab as r -> 
                                     bundle.entry as e,
                                     e.request = create('BackboneElement') as req,
@@ -727,6 +747,28 @@ group LinkEncounterToGoalByCarePlan(
     } "CarePlan goal";
 
     enc -> cp.encounter = create('Reference') as r then {
+        enc.id as e_id -> r.reference = append("urn:uuid:", e_id) "reference";
+    } "CarePlan encounter";
+}
+
+group LinkDeviceToEncounter(
+    source p : Patient,
+    source enc : Encounter,
+    source dev : Device,
+    target dr : DeviceRequest,
+) {
+
+    p -> dr.intent = "instance-order" "DeviceUseStatement intent";
+
+    p -> dr.subject = create('Reference') as r then {
+        p.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
+    } "DeviceUseStatement subject";
+
+    dev -> dr.code = create('Reference') as r then {
+        dev.id as d_id -> r.reference = append("urn:uuid:", d_id) "reference";
+    } "DeviceUseStatement device";
+
+    enc -> dr.encounter = create('Reference') as r then {
         enc.id as e_id -> r.reference = append("urn:uuid:", e_id) "reference";
     } "CarePlan encounter";
 }

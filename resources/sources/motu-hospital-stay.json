@@ -170,5 +170,6 @@
   "DrugPsychotropic": 0,
   "ThreeMoreDrugsExceptCardioPsycho": 0,
   "diabetes": false,
+  "kneeModelString": "3R106",
   "resourceType": "MotuHospitalStay"
 }

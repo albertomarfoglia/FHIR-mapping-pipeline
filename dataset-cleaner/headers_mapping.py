@@ -110,6 +110,7 @@ headers_mapping = [{
     "TWTInitialSteps_m": "twtInitial.steps",
     "TWTInitialTime_m": "twtInitial.time",
     "Weight": "weight",
+    "KneeModel_string": "kneeModelString"
 }, {
     "AnonymousID": "anonymousId",
     "AdmissionDate": "admissionDate",

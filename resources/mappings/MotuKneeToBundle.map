@@ -11,7 +11,7 @@ group main(source motuk : MotuKnee, target bundle : Bundle) {
         e.resource = create('Device') as de,
         de.id = uuid() as uuid,
         e.request = create('BackboneElement') as req,
-        req.method = 'POST',
+        req.method = 'PUT',
         req.url = append('Device'),
         e.fullUrl = append('urn:uuid:', uuid) then MotuKneeToDevice(mk, de) "patient fullurl";
 }
@@ -25,10 +25,13 @@ group MotuKneeToDevice(
     mf.firstYearOnMarket as fyom -> d.manufactureDate = fyom "Manufacture Date";
 
     mf.prostheticKnee as pk -> 
+        d.identifier as i, 
+        i.value = pk,
+        i.system = "http://ahdbservices.it",
         d.deviceName as be,
         be.name = pk,
         be.type = "model-name" "Device Name";
-2
+
     mf ->
         d.type = create('CodeableConcept') as cc,
         cc.coding as coding,
