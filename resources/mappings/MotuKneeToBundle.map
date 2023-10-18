@@ -108,13 +108,13 @@ group MotuKneeToDevice(
         coding.system = "http://ahdbservices.it",
         coding.display = "Water Resistant" "Water Resistant code";
 
-    mf.quality as qu where $this = true ->
+    mf.category as qu where $this = true ->
         d.property as p,
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
-        coding.code = "Quality-Code",
+        coding.code = "Category",
         coding.system = "http://ahdbservices.it",
-        coding.display = qu "Quality code";
+        coding.display = qu "Category";
 
     mf.notes as n -> 
         d.note as ann,

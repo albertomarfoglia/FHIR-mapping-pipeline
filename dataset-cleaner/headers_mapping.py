@@ -134,7 +134,7 @@ headers_mapping = [{
     "FirstYearOnMarket": "firstYearOnMarket",
     "Link": "link",
     "Notes": "notes",
-    "Quality": "quality",
+    "Category": "category",
 }, 
 {
     "AnonymousID": "anonymousId",
