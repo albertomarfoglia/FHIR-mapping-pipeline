@@ -57,7 +57,7 @@ group MotuKneeToDevice(
         coding.system = "http://snomed.info/sct",
         coding.display = " Polycentric mechanical knee prosthesis" "Polycentric SNOMED-CT code";
     
-    mf.weight as w -> 
+    mf.weight as weight -> 
         device.property as p,
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
@@ -65,7 +65,7 @@ group MotuKneeToDevice(
         coding.system = "http://snomed.info/sct",
         coding.display = "Weight", 
         p.valueQuantity as vq,
-        vq.value = w,
+        vq.value = weight,
         vq.system = "http://unitsofmeasure.org",
         vq.code = "/kg",
         vq.unit = "per kilogram" "Weight SNOMED-CT code";
@@ -102,7 +102,7 @@ group MotuKneeToDevice(
         coding.system = "http://ahdbservices.it",
         coding.display = "Patient Activity" "Patient Activity Level code";
 
-    mf.waterResistant as wr where $this = true ->
+    mf.waterResistant where $this = true ->
         device.property as p,
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
@@ -110,20 +110,20 @@ group MotuKneeToDevice(
         coding.system = "http://ahdbservices.it",
         coding.display = "Water Resistant" "Water Resistant code";
 
-    mf.category as qu where $this = true ->
+    mf.category as category where $this = true ->
         device.property as p,
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
         coding.code = "Category",
         coding.system = "http://ahdbservices.it",
-        coding.display = qu "Category";
+        coding.display = category "Category";
 
-    mf.notes as n -> 
+    mf.notes as notes -> 
         device.note as ann,
-        ann.text = n "Device notes";
+        ann.text = notes "Device notes";
 
-    mf.link as l -> 
+    mf.link as link -> 
         device.contact as cp,
         cp.system = 'url',
-        cp.value = l "Contact point";
+        cp.value = link "Contact point";
 }
