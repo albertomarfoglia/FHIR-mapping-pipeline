@@ -5,15 +5,17 @@ uses "http://hl7.org/fhir/StructureDefinition/Bundle" alias Bundle as target
 uses "http://hl7.org/fhir/StructureDefinition/Device" alias Device as target
 
 group main(source motuk : MotuKnee, target bundle : Bundle) { 
-    motuk as mk -> 
-        bundle.type = 'transaction',
-        bundle.entry as e,
-        e.resource = create('Device') as de,
-        de.id = uuid() as uuid,
-        e.request = create('BackboneElement') as req,
-        req.method = 'PUT',
-        req.url = append('Device'),
-        e.fullUrl = append('urn:uuid:', uuid) then MotuKneeToDevice(mk, de) "patient fullurl";
+    motuk as mk then {
+        mk.prostheticKnee as pk ->
+            bundle.type = 'transaction',
+            bundle.entry as e,
+            e.resource = create('Device') as de,
+            e.request = create('BackboneElement') as req,
+            req.method = 'PUT',
+            append("Device?identifier=http://ahdbservices.it|", pk) as fullurl,
+            req.url = evaluate(fullurl, replace(' ', '+'))
+            then MotuKneeToDevice(mk, de) "MotuKnee";
+    } "MotuKnee";
 }
 
 group MotuKneeToDevice(

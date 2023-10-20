@@ -8,3 +8,12 @@ services:
     # volumes:
     #   - ./apps/:/apps/
 
+  fhir-server:
+    image: ghcr.io/linuxforhealth/fhir-server
+    ports:
+      - "9443:9443"
+    environment:
+      - BOOTSTRAP_DB=true
+      - FHIR_USER_PASSWORD=password
+      - FHIR_ADMIN_PASSWORD=password
+

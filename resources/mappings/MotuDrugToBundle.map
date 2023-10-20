@@ -16,15 +16,13 @@ group main(source motud : MotuDrug, target bundle : Bundle) {
             p.id = uuid() as uuid,
             p.identifier as i, 
             i.value = patientId,
-            i.type = create('CodeableConcept') as cc,
-            cc.coding as coding,
-            coding.code = "ANON",
-            coding.system = "http://terminology.hl7.org/CodeSystem/v2-0203",
+            i.system = "http://terminology.hl7.org/CodeSystem/v2-0203",
             e.request = create('BackboneElement') as req,
-            req.method = 'PUT',
-            req.url = append('Patient?identifier=', patientId),
+            req.method = 'POST',
+            req.url = 'Patient',
+            req.ifNoneExist = append("identifier=http://terminology.hl7.org/CodeSystem/v2-0203|", patientId),
             e.fullUrl = append('urn:uuid:', uuid),
-
+    
             bundle.entry as e2,
             e2.resource = create('Medication') as med,
             med.id = uuid() as uuid,
@@ -35,19 +33,24 @@ group main(source motud : MotuDrug, target bundle : Bundle) {
             
             bundle.entry as e3,
             e3.resource = create('Encounter') as en,
+            en.status = "finished",
+            en.class = create("Coding") as coding,
+            coding.code = "IMP",
+            coding.system = "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+            coding.display = "inpatient encounter",
             en.id = uuid() as uuid,
             e3.request = create('BackboneElement') as req,
-            req.method = 'POST',
-            req.url = append('Encounter?subject.identifier=', patientId, "&date=", ad), 
+            req.method = 'PUT',
+            req.url = append('Encounter?subject:identifier=http://terminology.hl7.org/CodeSystem/v2-0203|', patientId, "&date=", ad), 
             e3.fullUrl = append('urn:uuid:', uuid),
 
             bundle.entry as e4,
             e4.request = create('BackboneElement') as req,
             req.method = 'POST',
             req.url = append('MedicationStatement'),
-            e4.fullUrl = append('urn:uuid:', uuid),
             e4.resource = create('MedicationStatement') as mdr,
-            mdr.id = uuid() as uuid 
+            mdr.id = uuid() as uuid,
+            e4.fullUrl = append('urn:uuid:', uuid)
             
             then {
                 motud then MotuDrugToMedication(motud, p, med) "Motu to Medication";
@@ -75,6 +78,8 @@ group SetMedicationStatementReferences(
     source p : Patient,
     target ms : MedicationStatement,
 ) {
+
+    p -> ms.status = "completed" "MedicationStatement status";
 
     p -> ms.subject = create('Reference') as r then {
         p.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
