@@ -29,7 +29,7 @@ group MotuKneeToDevice(
     mf.prostheticKnee as prostheticKnee -> 
         device.identifier as i, 
         i.value = prostheticKnee,
-        i.system = "http://ahdbservices.it",
+        i.system = "http://ahdbservices.it/fhir/CodeSystem/prosthetic-properties",
         device.deviceName as be,
         be.name = prostheticKnee,
         be.type = "model-name" "Device Name";
@@ -75,39 +75,45 @@ group MotuKneeToDevice(
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
         coding.code = "MPK",
-        coding.system = "http://ahdbservices.it",
-        coding.display = "MPK" "MPK code";
+        coding.system = "http://ahdbservices.it/fhir/CodeSystem/prosthetic-properties",
+        coding.display = "Microprocessor-Controlled (MPK)" "MPK code";
 
     mf.active where $this = true ->
         device.property as p,
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
         coding.code = "Active",
-        coding.system = "http://ahdbservices.it",
+        coding.system = "http://ahdbservices.it/fhir/CodeSystem/prosthetic-properties",
         coding.display = "Active" "Active code";
 
-    mf.patientMaximumWeight ->
+    mf.patientMaximumWeight as maximumWeight ->
         device.property as p,
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
-        coding.code = "Water-Resistant",
-        coding.system = "http://ahdbservices.it",
-        coding.display = "Water Resistant" "Water Resistant code";
+        coding.code = "PatientMaximumWeight",
+        coding.system = "http://ahdbservices.it/fhir/CodeSystem/prosthetic-properties",
+        coding.display = "Patient Maximum Weight",
+        p.valueQuantity as quantity,
+        // quantity.value = maximumWeight,TODO
+        quantity.code = "kg",
+        quantity.system = "http://unitsofmeasure.org",
+        quantity.unit = "kilogram" "Patient Maximum Weight code";
 
     mf.patientActivityLevel ->
         device.property as p,
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
-        coding.code = "Patient-Activity-Level",
-        coding.system = "http://ahdbservices.it",
+        coding.code = "PatientActivityLevel",
+        coding.system = "http://ahdbservices.it/fhir/CodeSystem/prosthetic-properties",
         coding.display = "Patient Activity" "Patient Activity Level code";
+        // TODO: how to manage the serval formats of patient activity level
 
     mf.waterResistant where $this = true ->
         device.property as p,
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
         coding.code = "Water-Resistant",
-        coding.system = "http://ahdbservices.it",
+        coding.system = "http://ahdbservices.it/fhir/CodeSystem/prosthetic-properties",
         coding.display = "Water Resistant" "Water Resistant code";
 
     mf.category as category where $this = true ->
@@ -115,8 +121,8 @@ group MotuKneeToDevice(
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
         coding.code = "Category",
-        coding.system = "http://ahdbservices.it",
-        coding.display = category "Category";
+        coding.system = "http://ahdbservices.it/fhir/CodeSystem/prosthetic-properties",
+        coding.display = "Knee Category" "Knee Category";
 
     mf.notes as notes -> 
         device.note as ann,

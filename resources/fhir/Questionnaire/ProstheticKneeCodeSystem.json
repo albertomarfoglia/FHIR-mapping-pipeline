@@ -1,0 +1,42 @@
+{
+    "resourceType": "CodeSystem",
+    "url": "http://ahdbservices.it/fhir/CodeSystem/prosthetic-properties",
+    "version": "1.0.0",
+    "name": "ProstheticProperties",
+    "title": "Prosthetic Knee Properties",
+    "status": "active",
+    "content": "complete",
+    "concept": [
+      {
+        "code": "MPK",
+        "display": "Microprocessor-Controlled (MPK)",
+        "definition": "A distinguishing feature signifying whether the prosthetic knee is equipped with microprocessor-controlled technology, enhancing adaptability and precision."
+      },
+      {
+        "code": "Active",
+        "display": "Active",
+        "definition": "An attribute indicating whether the prosthetic knee is designed to be active, aiding in energy-efficient and dynamic mobility."
+      },
+      {
+        "code": "PatientMaximumWeight",
+        "display": "Patient Maximum Weight",
+        "definition": "The maximum load capacity of the prosthetic knee, specifying the highest weight it can safely support."
+      },
+      {
+        "code": "PatientActivityLevel",
+        "display": "Patient Activity Level",
+        "definition": "A classification describing the recommended activity level for which the prosthetic knee is optimized."
+      },
+      {
+        "code": "WaterResistant",
+        "display": "Water Resistant",
+        "definition": "A characteristic determining whether the prosthetic knee is designed to withstand exposure to water, moisture, or environmental conditions."
+      },
+      {
+        "code": "Category",
+        "display": "Knee Category",
+        "definition": "Represents the category of the prosthetic knee (AMK, FK, LF, MPK)."
+      }
+    ]
+  }
+  
