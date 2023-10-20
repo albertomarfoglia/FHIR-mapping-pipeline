@@ -15,16 +15,16 @@ group main(source motu : MotuPatient, target bundle : Bundle) {
     motu.anonymousId as patientId -> 
         bundle.type = 'transaction',
         bundle.entry as e,
-        e.resource = create('Patient') as p,
-        p.identifier as i, 
+        e.resource = create('Patient') as patient,
+        patient.identifier as i, 
         i.value = patientId,
         i.system = "http://terminology.hl7.org/CodeSystem/v2-0203",
         e.request = create('BackboneElement') as req,
         req.method = 'PUT',
         req.url = append('Patient?identifier=http://terminology.hl7.org/CodeSystem/v2-0203|', patientId) then {
-            motu.sex as s where $this = 'M' -> p.gender = 'male' "male patient";
-            motu.sex as s where $this = 'F' -> p.gender = 'female' "female patient";
-            motu.birthday as bd -> p.birthDate = bd "patient birthday";
+            motu.sex as s where $this = 'M' -> patient.gender = 'male' "male patient";
+            motu.sex as s where $this = 'F' -> patient.gender = 'female' "female patient";
+            motu.birthday as bd -> patient.birthDate = bd "patient birthday";
         } "MotuPatient";
-    // motu.sex as s -> p.gender = translate(s, '#gendermap', 'code') "WP";
+    // motu.sex as s -> patient.gender = translate(s, '#gendermap', 'code') "WP";
 }

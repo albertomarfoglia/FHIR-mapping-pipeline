@@ -6,43 +6,43 @@ uses "http://hl7.org/fhir/StructureDefinition/Device" alias Device as target
 
 group main(source motuk : MotuKnee, target bundle : Bundle) { 
     motuk as mk then {
-        mk.prostheticKnee as pk ->
+        mk.prostheticKnee as prostheticKnee ->
             bundle.type = 'transaction',
             bundle.entry as e,
-            e.resource = create('Device') as de,
+            e.resource = create('Device') as device,
             e.request = create('BackboneElement') as req,
             req.method = 'PUT',
-            append("Device?identifier=http://ahdbservices.it|", pk) as fullurl,
+            append("Device?identifier=http://ahdbservices.it|", prostheticKnee) as fullurl,
             req.url = evaluate(fullurl, replace(' ', '+'))
-            then MotuKneeToDevice(mk, de) "MotuKnee";
+            then MotuKneeToDevice(mk, device) "MotuKnee";
     } "MotuKnee";
 }
 
 group MotuKneeToDevice(
     source mf : MotuKnee,
-    target d : Device,
+    target device : Device,
 ) {
-    mf.manufacturer as man -> d.manufacturer = man "Device Manufacturer";
+    mf.manufacturer as man -> device.manufacturer = man "Device Manufacturer";
     
-    mf.firstYearOnMarket as fyom -> d.manufactureDate = fyom "Manufacture Date";
+    mf.firstYearOnMarket as fyom -> device.manufactureDate = fyom "Manufacture Date";
 
-    mf.prostheticKnee as pk -> 
-        d.identifier as i, 
-        i.value = pk,
+    mf.prostheticKnee as prostheticKnee -> 
+        device.identifier as i, 
+        i.value = prostheticKnee,
         i.system = "http://ahdbservices.it",
-        d.deviceName as be,
-        be.name = pk,
+        device.deviceName as be,
+        be.name = prostheticKnee,
         be.type = "model-name" "Device Name";
 
     mf ->
-        d.type = create('CodeableConcept') as cc,
+        device.type = create('CodeableConcept') as cc,
         cc.coding as coding,
         coding.code = "109228008",
         coding.system = "http://snomed.info/sct",
         coding.display = "Knee joint prosthesis" "Device Type SNOMED-CT code";
 
     mf.manualLock where $this = true -> 
-        d.property as p,
+        device.property as p,
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
         coding.code = "701702002",
@@ -50,7 +50,7 @@ group MotuKneeToDevice(
         coding.display = "Single-axis manual lock knee prosthesis" "Manual Lock SNOMED-CT code";
     
     mf.polycentric where $this = true -> 
-        d.property as p,
+        device.property as p,
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
         coding.code = "701409005",
@@ -58,7 +58,7 @@ group MotuKneeToDevice(
         coding.display = " Polycentric mechanical knee prosthesis" "Polycentric SNOMED-CT code";
     
     mf.weight as w -> 
-        d.property as p,
+        device.property as p,
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
         coding.code = "726527001",
@@ -71,7 +71,7 @@ group MotuKneeToDevice(
         vq.unit = "per kilogram" "Weight SNOMED-CT code";
 
     mf.mpk where $this = true ->
-        d.property as p,
+        device.property as p,
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
         coding.code = "MPK",
@@ -79,7 +79,7 @@ group MotuKneeToDevice(
         coding.display = "MPK" "MPK code";
 
     mf.active where $this = true ->
-        d.property as p,
+        device.property as p,
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
         coding.code = "Active",
@@ -87,7 +87,7 @@ group MotuKneeToDevice(
         coding.display = "Active" "Active code";
 
     mf.patientMaximumWeight ->
-        d.property as p,
+        device.property as p,
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
         coding.code = "Water-Resistant",
@@ -95,7 +95,7 @@ group MotuKneeToDevice(
         coding.display = "Water Resistant" "Water Resistant code";
 
     mf.patientActivityLevel ->
-        d.property as p,
+        device.property as p,
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
         coding.code = "Patient-Activity-Level",
@@ -103,7 +103,7 @@ group MotuKneeToDevice(
         coding.display = "Patient Activity" "Patient Activity Level code";
 
     mf.waterResistant as wr where $this = true ->
-        d.property as p,
+        device.property as p,
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
         coding.code = "Water-Resistant",
@@ -111,7 +111,7 @@ group MotuKneeToDevice(
         coding.display = "Water Resistant" "Water Resistant code";
 
     mf.category as qu where $this = true ->
-        d.property as p,
+        device.property as p,
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
         coding.code = "Category",
@@ -119,11 +119,11 @@ group MotuKneeToDevice(
         coding.display = qu "Category";
 
     mf.notes as n -> 
-        d.note as ann,
+        device.note as ann,
         ann.text = n "Device notes";
 
     mf.link as l -> 
-        d.contact as cp,
+        device.contact as cp,
         cp.system = 'url',
         cp.value = l "Contact point";
 }

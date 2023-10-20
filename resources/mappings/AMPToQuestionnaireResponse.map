@@ -11,18 +11,31 @@ group AMPToQuestionnaireResponse(
     target qr : QuestionnaireResponse
 ) {
     amp -> qr.status = 'completed' "questionnaire status";
+    
     amp.date as date -> qr.authored = date "questionnaire date";
+    
     amp -> qr.questionnaire = "http://ahdbservices.it/fhir/Questionnaire/AMP" "questionnaire uri";
 
     patient -> qr.source = create('Reference') as r then {
         patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
-    } "questionnaire source";
+    } "Questionnaire source";
 
     encounter -> qr.encounter = create('Reference') as r then {
         encounter.id as e_id -> r.reference = append("urn:uuid:", e_id) "reference";
     } "CarePlan encounter";
 
-    amp.proNopro as r -> qr.item as i, i.linkId = "1.1", i.answer as a, a.value = (r = "PRO") "AMP PropNopro response";
-    amp.score as r -> qr.item as i, i.linkId = "1.2", i.answer as a, a.value = r "AMP Score response";
-    amp.kLevel as r where ($this > 0) and ($this <= 4)-> qr.item as i, i.linkId = "1.3", i.answer as a, a.value = r "AMP K Level response";
+    amp.proNopro as r -> 
+        qr.item as i,
+        i.linkId = "1.1",
+        i.answer as a,
+        a.value = (r = "PRO") "AMP PropNopro response";
+    
+    amp.score as r -> 
+        qr.item as i, i.linkId = "1.2",
+        i.answer as a,
+        a.value = r "AMP Score response";
+    
+    amp.kLevel as r where ($this > 0) and ($this <= 4) -> 
+        qr.item as i, i.linkId = "1.3",
+        i.answer as a, a.value = r "AMP K Level response";
 }

@@ -233,8 +233,8 @@ group main(source motuhs : MotuHospitalStay, target bundle : Bundle) {
                         e.request = create('BackboneElement') as req,
                         req.method = 'POST',
                         req.url = 'DeviceRequest',
-                        e.resource = create('DeviceRequest') as dr
-                        then MotuKneeToEncounter(patient, encounter, device, dr) "prosthesis";
+                        e.resource = create('DeviceRequest') as deviceRequest
+                        then MotuKneeToEncounter(patient, encounter, device, deviceRequest) "prosthesis";
 
                     motuhs.rehab as rehab -> 
                         bundle.entry as e,
@@ -739,21 +739,21 @@ group MotuRehabToCarePlan(
     source patient : Patient,
     source encounter : Encounter,
     source goal : Goal,
-    target cp : CarePlan,
+    target carePlan : CarePlan,
 ) {
 
-    patient -> cp.status = "completed" "CarePlan status";
-    patient -> cp.intent = "order" "CarePlan intent";
+    patient -> carePlan.status = "completed" "CarePlan status";
+    patient -> carePlan.intent = "order" "CarePlan intent";
 
-    patient -> cp.subject = create('Reference') as r then {
+    patient -> carePlan.subject = create('Reference') as r then {
         patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
     } "CarePlan subject";
 
-    goal -> cp.goal = create('Reference') as r then {
+    goal -> carePlan.goal = create('Reference') as r then {
         goal.id as g_id -> r.reference = append("urn:uuid:", g_id) "reference";
     } "CarePlan goal";
 
-    encounter -> cp.encounter = create('Reference') as r then {
+    encounter -> carePlan.encounter = create('Reference') as r then {
         encounter.id as e_id -> r.reference = append("urn:uuid:", e_id) "reference";
     } "CarePlan encounter";
 }
@@ -762,20 +762,20 @@ group MotuKneeToEncounter(
     source patient : Patient,
     source encounter : Encounter,
     source device : Device,
-    target dr : DeviceRequest,
+    target deviceRequest : DeviceRequest,
 ) {
 
-    patient -> dr.intent = "instance-order" "DeviceRequest intent";
+    patient -> deviceRequest.intent = "instance-order" "DeviceRequest intent";
 
-    patient -> dr.subject = create('Reference') as r then {
+    patient -> deviceRequest.subject = create('Reference') as r then {
         patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
     } "DeviceRequest subject";
 
-    device -> dr.code = create('Reference') as r then {
+    device -> deviceRequest.code = create('Reference') as r then {
         device.id as d_id -> r.reference = append("urn:uuid:", d_id) "reference";
     } "DeviceRequest device";
 
-    encounter -> dr.encounter = create('Reference') as r then {
+    encounter -> deviceRequest.encounter = create('Reference') as r then {
         encounter.id as e_id -> r.reference = append("urn:uuid:", e_id) "reference";
     } "DeviceRequest encounter";
 }

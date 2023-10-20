@@ -10,17 +10,17 @@ group MorseToQuestionnaireResponse(
     source encounter: Encounter,
     target qr : QuestionnaireResponse
 ) {
-    mor -> qr.status = 'completed' "questionnaire status";
-    mor.date as date -> qr.authored = date "questionnaire date";
-    mor -> qr.questionnaire = "http://ahdbservices.it/fhir/Questionnaire/Morse" "questionnaire uri";
+    mor -> qr.status = 'completed' "Morse Questionnaire status";
+    mor.date as date -> qr.authored = date "Morse Questionnaire date";
+    mor -> qr.questionnaire = "http://ahdbservices.it/fhir/Questionnaire/Morse" "Morse questionnaire uri";
 
     patient -> qr.source = create('Reference') as r then {
         patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
-    } "questionnaire source";
+    } "Morse Questionnaire source";
 
     encounter -> qr.encounter = create('Reference') as r then {
         encounter.id as e_id -> r.reference = append("urn:uuid:", e_id) "reference";
-    } "CarePlan encounter";
+    } "Morse Questionnaire encounter";
 
     mor.hfall as r -> 
         qr.item as i, i.linkId = "1.1", 

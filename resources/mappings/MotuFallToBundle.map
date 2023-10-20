@@ -7,13 +7,13 @@ uses "http://hl7.org/fhir/StructureDefinition/AdverseEvent" alias AdverseEvent a
 
 group main(source motuf : MotuFall, target bundle : Bundle) { 
     motuf.anonymousId as patientId then {
-        motuf.admissionDate as ad ->
+        motuf.admissionDate as admissionDate ->
             bundle.type = 'transaction',
 
             bundle.entry as e,
-            e.resource = create('Patient') as p,
-            p.id = uuid() as uuid,
-            p.identifier as i, 
+            e.resource = create('Patient') as patient,
+            patient.id = uuid() as uuid,
+            patient.identifier as i, 
             i.value = patientId,
             i.system = "http://terminology.hl7.org/CodeSystem/v2-0203",
             e.request = create('BackboneElement') as req,
@@ -22,26 +22,25 @@ group main(source motuf : MotuFall, target bundle : Bundle) {
             req.ifNoneExist = append("identifier=http://terminology.hl7.org/CodeSystem/v2-0203|", patientId),
             e.fullUrl = append('urn:uuid:', uuid),
 
-            bundle.entry as e3,
-            e3.resource = create('Encounter') as en,
-            en.id = uuid() as uuid,
-            e3.request = create('BackboneElement') as req,
+            bundle.entry as e,
+            e.resource = create('Encounter') as encounter,
+            encounter.id = uuid() as uuid,
+            e.request = create('BackboneElement') as req,
             req.method = 'PUT',
-            en.status = "finished",
-            en.class = create("Coding") as coding,
+            encounter.status = "finished",
+            encounter.class = create("Coding") as coding,
             coding.code = "IMP",
             coding.system = "http://terminology.hl7.org/CodeSystem/v3-ActCode",
             coding.display = "inpatient encounter",
-            req.url = append('Encounter?subject:identifier=http://terminology.hl7.org/CodeSystem/v2-0203|', patientId, "&date=", ad), 
-            e3.fullUrl = append('urn:uuid:', uuid),
+            req.url = append('Encounter?subject:identifier=http://terminology.hl7.org/CodeSystem/v2-0203|', patientId, "&date=", admissionDate), 
+            e.fullUrl = append('urn:uuid:', uuid),
 
-            bundle.entry as e2,
-            e2.resource = create('AdverseEvent') as ae,
-            ae.id = uuid() as uuid2,
-            e2.request = create('BackboneElement') as req,
+            bundle.entry as e,
+            e.resource = create('AdverseEvent') as adverseEvent,
+            e.request = create('BackboneElement') as req,
             req.method = 'POST',
             req.url = append('AdverseEvent'),
-            e2.fullUrl = append('urn:uuid:', uuid2) then MotuFallToAdverseEvent(motuf, p, en, ae) "patient fullurl";
+            then MotuFallToAdverseEvent(motuf, patient, encounter, adverseEvent) "patient fullurl";
     } "anonymousId";
 }
 
@@ -49,30 +48,30 @@ group MotuFallToAdverseEvent(
     source mf : MotuFall,
     source patient : Patient,
     source encounter: Encounter,
-    target ae : AdverseEvent,
+    target adverseEvent : AdverseEvent,
 ) {
 
-    mf.fallDate as fs -> ae.recordedDate = fs "Fall date";
+    mf.fallDate as fs -> adverseEvent.recordedDate = fs "Fall date";
 
-    mf -> ae.actuality = "actual" "Fall actual";
+    mf -> adverseEvent.actuality = "actual" "Fall actual";
 
-    // // ae.note as note1,
+    // // adverseEvent.note as note1,
     // // note1.text = m.fallActivity,
-    // // ae.note as note2,
+    // // adverseEvent.note as note2,
     // // note2.text = m.injury,
-    // // ae.note as note3,
+    // // adverseEvent.note as note3,
     // // note3.text = m.notes 
 
     // mf.wearingProsthesis where $this = 1 -> 
-    //     ae.contributor = create('Reference') as r then {
+    //     adverseEvent.contributor = create('Reference') as r then {
     //         // patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference"; 
     //     } "AdverseEvent contributor";
 
-    patient -> ae.subject = create('Reference') as r then {
+    patient -> adverseEvent.subject = create('Reference') as r then {
         patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
     } "AdverseEvent subject";
 
-    encounter -> ae.encounter = create('Reference') as r then {
+    encounter -> adverseEvent.encounter = create('Reference') as r then {
         encounter.id as e_id -> r.reference = append("urn:uuid:", e_id) "reference";
     } "AdverseEvent encounter";
 }

@@ -15,13 +15,13 @@ group BarthelToQuestionnaireResponse(
 
     patient -> qr.source = create('Reference') as r then {
         patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
-    } "questionnaire source";
+    } "Barthel Questionnaire source";
     
     barthel -> qr.questionnaire = "http://ahdbservices.it/fhir/Questionnaire/Barthel" "questionnaire uri";
 
     encounter -> qr.encounter = create('Reference') as r then {
         encounter.id as e_id -> r.reference = append("urn:uuid:", e_id) "reference";
-    } "CarePlan encounter";
+    } "Barthel Questionnaire encounter";
 
     barthel.hygiene as r -> 
         qr.item as i, i.linkId = "1.1",
@@ -92,218 +92,215 @@ group BarthelToQuestionnaireResponse(
 
 group HygieneAnswerToCoding(
     source answer : integer,
-    target cc : Coding,
+    target coding : Coding,
 ) {
-    
     answer where $this = 0 -> 
-        cc.system = "http://ncithesaurus-stage.nci.nih.gov",
-        cc.code = "C131932",
-        cc.display = "Needs Help with Personal Grooming" "Needs Help with Personal Grooming";
+        coding.system = "http://ncithesaurus-stage.nci.nih.gov",
+        coding.code = "C131932",
+        coding.display = "Needs Help with Personal Grooming" "Needs Help with Personal Grooming";
     
     answer where $this = 5 -> 
-        cc.system = "http://ncithesaurus-stage.nci.nih.gov",
-        cc.code = "C131933",
-        cc.display = "Independent for Personal Grooming" "Independent Grooming";
+        coding.system = "http://ncithesaurus-stage.nci.nih.gov",
+        coding.code = "C131933",
+        coding.display = "Independent for Personal Grooming" "Independent Grooming";
 }
 
 group WashAnswerToCoding(
     source answer : integer,
-    target cc : Coding,
+    target coding : Coding,
 ) {
-
     answer where $this = 0 -> 
-        cc.system = "http://ncithesaurus-stage.nci.nih.gov",
-        cc.code = "C131954",
-        cc.display = "Dependent Bathing" "Dependent Bathing";
+        coding.system = "http://ncithesaurus-stage.nci.nih.gov",
+        coding.code = "C131954",
+        coding.display = "Dependent Bathing" "Dependent Bathing";
 
     answer where $this = 5 -> 
-        cc.system = "http://ncithesaurus-stage.nci.nih.gov",
-        cc.code = "C131955",
-        cc.display = "Independent Bathing or in Shower" "Independent Bathing";
+        coding.system = "http://ncithesaurus-stage.nci.nih.gov",
+        coding.code = "C131955",
+        coding.display = "Independent Bathing or in Shower" "Independent Bathing";
 }
 
 group NutritionAnswerToCoding(
     source answer : integer,
-    target cc : Coding,
+    target coding : Coding,
 ) {
     answer where $this = 0 -> 
-        cc.system = "http://ncithesaurus-stage.nci.nih.gov",
-        cc.code = "C131937",
-        cc.display = "Unable to Feed Self" "Unable to Feed Self";
+        coding.system = "http://ncithesaurus-stage.nci.nih.gov",
+        coding.code = "C131937",
+        coding.display = "Unable to Feed Self" "Unable to Feed Self";
 
     answer where $this = 5 -> 
-        cc.system = "http://ncithesaurus-stage.nci.nih.gov",
-        cc.code = "C131938",
-        cc.display = "Needs Help with Eating Tasks" "Needs Help with Eating Tasks";
+        coding.system = "http://ncithesaurus-stage.nci.nih.gov",
+        coding.code = "C131938",
+        coding.display = "Needs Help with Eating Tasks" "Needs Help with Eating Tasks";
 
     answer where $this = 10 -> 
-        cc.system = "http://ncithesaurus-stage.nci.nih.gov",
-        cc.code = "C131939",
-        cc.display = "Independent for Eating" "Independent for Eating";
+        coding.system = "http://ncithesaurus-stage.nci.nih.gov",
+        coding.code = "C131939",
+        coding.display = "Independent for Eating" "Independent for Eating";
 }
 
 group DressAnswerToCoding(
     source answer : integer,
-    target cc : Coding,
+    target coding : Coding,
 ) {
-
     answer where $this = 0 -> 
-        cc.system = "http://ncithesaurus-stage.nci.nih.gov",
-        cc.code = "C131948",
-        cc.display = "Dependent Dressing" "Dependent Dressing";
+        coding.system = "http://ncithesaurus-stage.nci.nih.gov",
+        coding.code = "C131948",
+        coding.display = "Dependent Dressing" "Dependent Dressing";
 
     answer where $this = 5 -> 
-        cc.system = "http://ncithesaurus-stage.nci.nih.gov",
-        cc.code = "C131949",
-        cc.display = "Needs Help with Dressing but Can Do About Half Unaided" "Needs Help with Dressing";
+        coding.system = "http://ncithesaurus-stage.nci.nih.gov",
+        coding.code = "C131949",
+        coding.display = "Needs Help with Dressing but Can Do About Half Unaided" "Needs Help with Dressing";
 
     answer where $this = 10 -> 
-        cc.system = "http://ncithesaurus-stage.nci.nih.gov",
-        cc.code = "C131950",
-        cc.display = "Independent for Dressing" "Independent for Dressing";
+        coding.system = "http://ncithesaurus-stage.nci.nih.gov",
+        coding.code = "C131950",
+        coding.display = "Independent for Dressing" "Independent for Dressing";
 }
 
 group IntestinalIncontinenceAnswerToCoding(
     source answer : integer,
-    target cc : Coding,
+    target coding : Coding,
 ) {
     answer where $this = 0 -> 
-        cc.system = "http://ncithesaurus-stage.nci.nih.gov",
-        cc.code = "C131926",
-        cc.display = "Fecal Incontinence or Requires Enema" "Fecal Incontinence";
+        coding.system = "http://ncithesaurus-stage.nci.nih.gov",
+        coding.code = "C131926",
+        coding.display = "Fecal Incontinence or Requires Enema" "Fecal Incontinence";
 
     answer where $this = 5 -> 
-        cc.system = "http://ncithesaurus-stage.nci.nih.gov",
-        cc.code = "C131927",
-        cc.display = "Occasional Fecal Accident, Once per Week" "Occasional Fecal Accident";
+        coding.system = "http://ncithesaurus-stage.nci.nih.gov",
+        coding.code = "C131927",
+        coding.display = "Occasional Fecal Accident, Once per Week" "Occasional Fecal Accident";
 
     answer where $this = 10 -> 
-        cc.system = "http://ncithesaurus-stage.nci.nih.gov",
-        cc.code = "C131928",
-        cc.display = "Fecal Continence" "Fecal Continence";
+        coding.system = "http://ncithesaurus-stage.nci.nih.gov",
+        coding.code = "C131928",
+        coding.display = "Fecal Continence" "Fecal Continence";
 }
 
 group UrinaryIncontinenceAnswerToCoding(
     source answer : integer,
-    target cc : Coding,
+    target coding : Coding,
 ) {
     answer where $this = 0 -> 
-        cc.system = "http://ncithesaurus-stage.nci.nih.gov",
-        cc.code = "C131929",
-        cc.display = "Urinary Incontinent, or Catheterized and Unable to Manage" "Urinary Incontinent";
+        coding.system = "http://ncithesaurus-stage.nci.nih.gov",
+        coding.code = "C131929",
+        coding.display = "Urinary Incontinent, or Catheterized and Unable to Manage" "Urinary Incontinent";
     
     answer where $this = 5 -> 
-        cc.system = "http://ncithesaurus-stage.nci.nih.gov",
-        cc.code = "C131930",
-        cc.display = "Occasional Urinary Accident, Maximum of Once per 24 Hours" "Occasional Urinary Accident";
+        coding.system = "http://ncithesaurus-stage.nci.nih.gov",
+        coding.code = "C131930",
+        coding.display = "Occasional Urinary Accident, Maximum of Once per 24 Hours" "Occasional Urinary Accident";
 
     answer where $this = 10 -> 
-        cc.system = "http://ncithesaurus-stage.nci.nih.gov",
-        cc.code = "C131931",
-        cc.display = "Urinary Continent Over 7 Days" "Urinary Continent Over 7 Days";
+        coding.system = "http://ncithesaurus-stage.nci.nih.gov",
+        coding.code = "C131931",
+        coding.display = "Urinary Continent Over 7 Days" "Urinary Continent Over 7 Days";
 }
 
 group ToiletAnswerToCoding(
     source answer : integer,
-    target cc : Coding,
+    target coding : Coding,
 ) {
     answer where $this = 0 -> 
-        cc.system = "http://ncithesaurus-stage.nci.nih.gov",
-        cc.code = "C131934",
-        cc.display = "Dependent for Toilet Use" "Dependent for Toilet Use";
+        coding.system = "http://ncithesaurus-stage.nci.nih.gov",
+        coding.code = "C131934",
+        coding.display = "Dependent for Toilet Use" "Dependent for Toilet Use";
 
     answer where $this = 5 -> 
-        cc.system = "http://ncithesaurus-stage.nci.nih.gov",
-        cc.code = "C131935",
-        cc.display = "Needs Some Help for Toilet Use" "Needs Some Help for Toilet Use";
+        coding.system = "http://ncithesaurus-stage.nci.nih.gov",
+        coding.code = "C131935",
+        coding.display = "Needs Some Help for Toilet Use" "Needs Some Help for Toilet Use";
 
     answer where $this = 10 -> 
-        cc.system = "http://ncithesaurus-stage.nci.nih.gov",
-        cc.code = "C131936",
-        cc.display = "Independent for Toilet Use" "Independent for Toilet Use";
+        coding.system = "http://ncithesaurus-stage.nci.nih.gov",
+        coding.code = "C131936",
+        coding.display = "Independent for Toilet Use" "Independent for Toilet Use";
 }
 
 group TransferAnswerToCoding(
     source answer : integer,
-    target cc : Coding,
+    target coding : Coding,
 ) {
     answer where $this = 0 -> 
-        cc.system = "http://ncithesaurus-stage.nci.nih.gov",
-        cc.code = "C131940",
-        cc.display = "Unable to Transfer" "Unable to Transfer";
+        coding.system = "http://ncithesaurus-stage.nci.nih.gov",
+        coding.code = "C131940",
+        coding.display = "Unable to Transfer" "Unable to Transfer";
 
     answer where $this = 5 -> 
-        cc.system = "http://ncithesaurus-stage.nci.nih.gov",
-        cc.code = "C131941",
-        cc.display = "Major Help to Transfer" "Major Help to Transfer";
+        coding.system = "http://ncithesaurus-stage.nci.nih.gov",
+        coding.code = "C131941",
+        coding.display = "Major Help to Transfer" "Major Help to Transfer";
 
     answer where $this = 10 -> 
-        cc.system = "http://ncithesaurus-stage.nci.nih.gov",
-        cc.code = "C131942",
-        cc.display = "Minor Help to Transfer" "Minor Help to Transfer";
+        coding.system = "http://ncithesaurus-stage.nci.nih.gov",
+        coding.code = "C131942",
+        coding.display = "Minor Help to Transfer" "Minor Help to Transfer";
 
     answer where $this = 15 -> 
-        cc.system = "http://ncithesaurus-stage.nci.nih.gov",
-        cc.code = "C131943",
-        cc.display = "Independent for Transfer" "Independent for Transfer";
+        coding.system = "http://ncithesaurus-stage.nci.nih.gov",
+        coding.code = "C131943",
+        coding.display = "Independent for Transfer" "Independent for Transfer";
 }
 
 group WalkAnswerToCoding(
     source answer : integer,
-    target cc : Coding,
+    target coding : Coding,
 ) {
     answer where $this = 0 -> 
-        cc.system = "http://ncithesaurus-stage.nci.nih.gov",
-        cc.code = "C131944",
-        cc.display = "Immobile" "Immobile";
+        coding.system = "http://ncithesaurus-stage.nci.nih.gov",
+        coding.code = "C131944",
+        coding.display = "Immobile" "Immobile";
 
     answer where $this = 5 -> 
-        cc.system = "http://ncithesaurus-stage.nci.nih.gov",
-        cc.code = "C131945",
-        cc.display = "Wheelchair Independent" "Wheelchair Independent";
+        coding.system = "http://ncithesaurus-stage.nci.nih.gov",
+        coding.code = "C131945",
+        coding.display = "Wheelchair Independent" "Wheelchair Independent";
 
     answer where $this = 10 -> 
-        cc.system = "http://ncithesaurus-stage.nci.nih.gov",
-        cc.code = "C131946",
-        cc.display = "Walks with Help of One Person" "Walks with Help of One Person";
+        coding.system = "http://ncithesaurus-stage.nci.nih.gov",
+        coding.code = "C131946",
+        coding.display = "Walks with Help of One Person" "Walks with Help of One Person";
 
     answer where $this = 15 -> 
-        cc.system = "http://ncithesaurus-stage.nci.nih.gov",
-        cc.code = "C131947",
-        cc.display = "Mobily Independent, but May Require a Walking Aid" "Mobily Independent, but May Require a Walking Aid";
+        coding.system = "http://ncithesaurus-stage.nci.nih.gov",
+        coding.code = "C131947",
+        coding.display = "Mobily Independent, but May Require a Walking Aid" "Mobily Independent, but May Require a Walking Aid";
 }
 
 group StairsAnswerToCoding(
     source answer : integer,
-    target cc : Coding,
+    target coding : Coding,
 ) {
     answer where $this = 0 -> 
-        cc.system = "http://ncithesaurus-stage.nci.nih.gov",
-        cc.code = "C131951",
-        cc.display = "Unable to Use Stairs" "Unable to Use Stairs";
+        coding.system = "http://ncithesaurus-stage.nci.nih.gov",
+        coding.code = "C131951",
+        coding.display = "Unable to Use Stairs" "Unable to Use Stairs";
 
     answer where $this = 5 -> 
-        cc.system = "http://ncithesaurus-stage.nci.nih.gov",
-        cc.code = "C131952",
-        cc.display = "Needs Help to Use Stairs" "Needs Help to Use Stairs";
+        coding.system = "http://ncithesaurus-stage.nci.nih.gov",
+        coding.code = "C131952",
+        coding.display = "Needs Help to Use Stairs" "Needs Help to Use Stairs";
 
     answer where $this = 10 -> 
-        cc.system = "http://ncithesaurus-stage.nci.nih.gov",
-        cc.code = "C131953",
-        cc.display = "Independent for Stairs" "Independent for Stairs";
+        coding.system = "http://ncithesaurus-stage.nci.nih.gov",
+        coding.code = "C131953",
+        coding.display = "Independent for Stairs" "Independent for Stairs";
 }
 
 group PropelWheelchairAnswerToCoding(
     source answer : integer,
-    target cc : Coding,
+    target coding : Coding,
 ) {
     answer where $this = '' -> 
-        cc.system = "http://ncithesaurus-stage.nci.nih.gov",
-        cc.code = "C164308",
-        cc.display = "Independent to Propel Wheelchair" "Independent to Propel Wheelchair";
+        coding.system = "http://ncithesaurus-stage.nci.nih.gov",
+        coding.code = "C164308",
+        coding.display = "Independent to Propel Wheelchair" "Independent to Propel Wheelchair";
 
     answer where $this = '' -> 
-        cc.system = "http://ncithesaurus-stage.nci.nih.gov",
-        cc.code = "C164307",
-        cc.display = "Needs Help to Propel Wheelchair" "Needs Help to Propel Wheelchair";
+        coding.system = "http://ncithesaurus-stage.nci.nih.gov",
+        coding.code = "C164307",
+        coding.display = "Needs Help to Propel Wheelchair" "Needs Help to Propel Wheelchair";
 }
