@@ -7,6 +7,7 @@ uses "http://ahdbservices.it/fhir/StructureDefinition/RERMultif" alias RERMultif
 group RERMultifToQuestionnaireResponse(
     source rer : RERMultif,
     source patient : Patient,
+    source encounter : Encounter,
     target qr : QuestionnaireResponse
 ) {
     rer -> qr.status = 'completed' "questionnaire status";
@@ -16,6 +17,10 @@ group RERMultifToQuestionnaireResponse(
     patient -> qr.source = create('Reference') as r then {
         patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
     } "questionnaire source";
+
+    encounter -> qr.encounter = create('Reference') as r then {
+        encounter.id as e_id -> r.reference = append("urn:uuid:", e_id) "reference";
+    } "CarePlan encounter";
 
     rer.hfall as r -> qr.item as i, i.linkId = "1.1", i.answer as a, a.value = r "RERMultif HFall response";
     rer.fof as r -> qr.item as i, i.linkId = "1.2", i.answer as a, a.value = r "RERMultif FoF response";

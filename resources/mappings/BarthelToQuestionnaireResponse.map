@@ -7,6 +7,7 @@ uses "http://ahdbservices.it/fhir/StructureDefinition/Barthel" alias Barthel as 
 group BarthelToQuestionnaireResponse(
     source barthel : Barthel,
     source patient : Patient,
+    source encounter : Encounter,
     target qr : QuestionnaireResponse,
 ) {
     barthel -> qr.status = 'completed' "questionnaire status";
@@ -17,6 +18,10 @@ group BarthelToQuestionnaireResponse(
     } "questionnaire source";
     
     barthel -> qr.questionnaire = "http://ahdbservices.it/fhir/Questionnaire/Barthel" "questionnaire uri";
+
+    encounter -> qr.encounter = create('Reference') as r then {
+        encounter.id as e_id -> r.reference = append("urn:uuid:", e_id) "reference";
+    } "CarePlan encounter";
 
     barthel.hygiene as r -> 
         qr.item as i, i.linkId = "1.1",

@@ -7,6 +7,7 @@ uses "http://ahdbservices.it/fhir/StructureDefinition/Morse" alias Morse as sour
 group MorseToQuestionnaireResponse(
     source mor : Morse,
     source patient : Patient,
+    source encounter: Encounter,
     target qr : QuestionnaireResponse
 ) {
     mor -> qr.status = 'completed' "questionnaire status";
@@ -16,6 +17,10 @@ group MorseToQuestionnaireResponse(
     patient -> qr.source = create('Reference') as r then {
         patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
     } "questionnaire source";
+
+    encounter -> qr.encounter = create('Reference') as r then {
+        encounter.id as e_id -> r.reference = append("urn:uuid:", e_id) "reference";
+    } "CarePlan encounter";
 
     mor.hfall as r -> 
         qr.item as i, i.linkId = "1.1", 
