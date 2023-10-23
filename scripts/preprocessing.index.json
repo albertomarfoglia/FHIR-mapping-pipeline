@@ -1,0 +1,27 @@
+[
+    {
+        "name": "hospital_stay",
+        "file_path": "HospitalStay.csv",
+        "resourceType": "MotuHospitalStay"
+    },
+    {
+        "name": "knee",
+        "file_path": "Knee.csv",
+        "resourceType": "MotuKnee"
+    },
+    {
+        "name": "patient",
+        "file_path": "Patient.csv",
+        "resourceType": "MotuPatient"
+    },
+    {
+        "name": "fall",
+        "file_path": "Fall.csv",
+        "resourceType": "MotuFall"
+    },
+    {
+        "name": "drug",
+        "file_path": "DrugHospitalStay.csv",
+        "resourceType": "MotuDrug"
+    }
+]

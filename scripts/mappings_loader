@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+
+import argparse
+import os
+import sys
+
+import requests
+
+
+def upload_mapping(mapping, file_path, fhir_server):
+    url = f"{fhir_server}/StructureMap"
+    headers = {
+        "Accept": "application/fhir+xml;fhirVersion=4.0",
+        "Content-Type": "text/fhir-mapping",
+    }
+    with open(file_path) as file:
+        content = file.read()
+    response = requests.post(url, headers=headers, data=content)
+    response.raise_for_status()
+    print(f"[{mapping}] Uploaded successfully.")
+
+
+def upload_mappings(source_directory, fhir_server):
+    for filename in os.listdir(source_directory):
+        file_path = os.path.join(source_directory, filename)
+        if os.path.isfile(file_path):
+            upload_mapping(
+                mapping=filename, file_path=file_path, fhir_server=fhir_server
+            )
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Upload FHIR Mappings to a FHIR Server"
+    )
+    parser.add_argument(
+        "-s",
+        "--source-directory",
+        required=True,
+        help="Source directory to scan for source files",
+    )
+    parser.add_argument(
+        "-f", "--fhir-server", required=True, help="FHIR server location"
+    )
+
+    args = parser.parse_args()
+
+    source_directory = args.source_directory
+    fhir_server = args.fhir_server
+
+    if not os.path.isdir(source_directory):
+        print(f"Error: '{source_directory}' is not a valid directory.")
+        return 1
+
+    upload_mappings(source_directory, fhir_server=fhir_server)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

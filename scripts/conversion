@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+
+import argparse
+import json
+import os
+import sys
+from argparse import RawTextHelpFormatter
+from concurrent.futures import ThreadPoolExecutor, wait
+
+import requests
+
+
+def send_row_to_matchbox(matchbox_server, map, payload):
+    url = f"{matchbox_server}/matchboxv3/fhir/StructureMap/$transform?source=http://ahdbservices.it/fhir/StructureMap/{map}"
+    headers = {
+        "Accept": "application/fhir+json;fhirVersion=4.0",
+        "Content-Type": "application/fhir+json;fhirVersion=4.0",
+    }
+    response = requests.post(url, headers=headers, json=payload)
+    response.raise_for_status()
+    return response.text
+
+
+def convert_row(matchbox_server, map, payload, output_directory, n):
+    bundle = send_row_to_matchbox(matchbox_server, map, payload)
+    output_file = os.path.join(output_directory, f"Bundle_{n}.json")
+    with open(output_file, "w") as f:
+        f.write(bundle)
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="""Convert FHIR resources using Matchbox.
+It requires an index input file in the following form:
+[
+    {
+        'name':\t\tidenifier of the source file,
+        'map':\t\tname of corresponding the FHIR StructureMap
+    }
+]""",
+        formatter_class=RawTextHelpFormatter,
+    )
+    parser.add_argument(
+        "-o",
+        "--output-directory",
+        help="Target directory to save generated files",
+        required=True,
+    )
+    parser.add_argument(
+        "-m", "--matchbox-server", help="Matchbox server location", required=True
+    )
+    parser.add_argument(
+        "-x",
+        "--executor-threads",
+        help="Number of parallel execution threads",
+        default=1,
+        type=int,
+    )
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument(
+        "-i",
+        "--index-file",
+        help="Input files configuration JSON file path (See help for format)",
+    )
+    group.add_argument(
+        "-I",
+        "--index-value",
+        help="Input files configuration (See help for format) in JSON",
+    )
+
+    args = parser.parse_args()
+
+    index_file = args.index_file
+    index_value = args.index_value
+    output_directory = args.output_directory
+    matchbox_server = args.matchbox_server
+    executor_threads = args.executor_threads
+
+    if index_file:
+        if os.path.exists(index_file):
+            with open(index_file, "r") as f:
+                index_value = f.read()
+        else:
+            print(f"Error: cannot access '{index_file}', no such file")
+            return 1
+
+    if not os.path.isdir(output_directory):
+        print(f"Error: '{output_directory}' is not a valid directory")
+        return 2
+
+    index = json.loads(index_value)
+
+    c = 0
+    with ThreadPoolExecutor(executor_threads) as executor:
+        for entry in index:
+            with open(os.path.join(entry["filename"]), "r") as file:
+                data = json.load(file)
+                futures = []
+                for item in data[:1]:
+                    futures.append(
+                        executor.submit(
+                            convert_row,
+                            matchbox_server=matchbox_server,
+                            map=entry["map"],
+                            payload=item,
+                            output_directory=output_directory,
+                            n=c,
+                        )
+                    )
+                    c += 1
+                wait(futures)
+                print(f"[{entry['name']}] All bundles saved (count={c}).")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+
+import argparse
+import json
+import os
+import sys
+from argparse import RawTextHelpFormatter
+
+import pandas as pd
+
+
+def df_to_json(df):
+    # Convert the subset DataFrame to a JSON object
+    json_objects = []
+
+    for _, row in df.iterrows():
+        json_obj = {}
+        for column, value in row.items():
+            keys = column.split(".")
+            current = json_obj
+            for key in keys[:-1]:
+                current = current.setdefault(key, {})
+            current[keys[-1]] = value
+        json_objects.append(json_obj)
+
+    return json_objects
+
+
+def convert_nan_to_null(obj):
+    if isinstance(obj, list):
+        return [convert_nan_to_null(item) for item in obj]
+    elif isinstance(obj, dict):
+        return {
+            key: convert_nan_to_null(value) if not pd.isna(value) else None
+            for key, value in obj.items()
+        }
+    else:
+        return obj
+
+
+def convert_dataset(entry, output_directory, columns_rename, columns_dtype):
+    dataset = pd.read_csv(
+        filepath_or_buffer=entry["file_path"],
+        sep=",",
+        encoding="latin1",
+        dtype=columns_dtype[entry["name"]],
+    )
+    if columns_rename:
+        dataset.rename(columns=columns_rename[entry["name"]], inplace=True)
+
+    dataset_json = df_to_json(dataset)
+
+    for i in range(len(dataset_json)):
+        dataset_json[i] = convert_nan_to_null(dataset_json[i])
+        dataset_json[i]["resourceType"] = entry["resourceType"]
+
+    output_filename = f'{entry["name"]}.json'
+    with open(os.path.join(output_directory, output_filename), "w") as json_file:
+        json.dump(dataset_json, json_file, indent=2)
+    print(f"[{entry['name']}] Wrote {output_filename}.")
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        prog="MOTU Preprocessing",
+        description="""Convert CSV files to JSON array files.
+It requires an index input file in the following form:
+[
+    {
+        'name': \t\tidentifier of the source file,
+        'resourceType': \tFHIR generated resource type,
+        'file_path': \t\tpath of the source file,
+    }
+]""",
+        formatter_class=RawTextHelpFormatter,
+    )
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument(
+        "-i",
+        "--index-file",
+        help="Input files configuration JSON file path (See help for format)",
+    )
+    group.add_argument(
+        "-I",
+        "--index-value",
+        help="Input files configuration (See help for format) in JSON",
+    )
+
+    parser.add_argument(
+        "-t", "--types-file", help="Columns types file in JSON", required=True
+    )
+
+    parser.add_argument("-r", "--rename-file", help="Column rename file in JSON")
+
+    parser.add_argument(
+        "-o",
+        "--output-directory",
+        required=True,
+        help="Target directory to save generated files",
+    )
+
+    args = parser.parse_args()
+
+    index_file = args.index_file
+    index_value = args.index_value
+    output_directory = args.output_directory
+    types_file = args.types_file
+    rename_file = args.rename_file
+
+    # Replace index value if `index_file` was provided
+    if index_file:
+        if os.path.exists(index_file):
+            with open(index_file, "r") as f:
+                index_value = f.read()
+        else:
+            print(f"Error: cannot access '{index_file}', no such file")
+            return 1
+
+    if not os.path.isdir(output_directory):
+        print(f"Error: '{output_directory}' is not a valid directory")
+        return 2
+
+    if not os.path.exists(types_file):
+        print(f"Error: cannot access '{types_file}', no such file")
+        return 3
+    with open(types_file, "r") as f:
+        columns_dtypes = json.load(f)
+    columns_rename = None
+    if rename_file:
+        if os.path.exists(rename_file):
+            with open(rename_file, "r") as f:
+                columns_rename = json.load(f)
+        else:
+            print(f"Error: cannot access '{rename_file}', no such file")
+            return 4
+
+    print(index_value)
+    index = json.loads(index_value)
+
+    for entry in index:
+        convert_dataset(
+            entry=entry,
+            output_directory=output_directory,
+            columns_dtype=columns_dtypes,
+            columns_rename=columns_rename,
+        )
+
+
+if __name__ == "__main__":
+    sys.exit(main())

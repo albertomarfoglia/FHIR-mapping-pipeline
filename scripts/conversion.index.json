@@ -1,0 +1,22 @@
+[
+    {
+        "filename": "hospital_stay.json",
+        "map": "MotuHospitalStayToBundle"
+    },
+    {
+        "filename": "knee.json",
+        "map": "MotuKneeToBundle"
+    },
+    {
+        "filename": "fall.json",
+        "map": "MotuFallToBundle"
+    },
+    {
+        "filename": "patient.json",
+        "map": "MotuPatientToBundle"
+    },
+    {
+        "filename": "drug.json",
+        "map": "MotuDrugToBundle"
+    }
+]

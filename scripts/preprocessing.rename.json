@@ -1,5 +1,5 @@
-headers_mapping = {
-    'hospital_stay': {
+{
+    "hospital_stay": {
         "AdmissionDate": "hospitalization.admissionDate",
         "AMPAdmissionDate": "ampAdmission.date",
         "AMPAdmissionProNopro": "ampAdmission.proNopro",
@@ -112,15 +112,15 @@ headers_mapping = {
         "TWTInitialTime_m": "twtInitial.time",
         "Weight": "weight",
         "KneeModel_string": "kneeModelString"
-    }, 
+    },
     "fall": {
         "AnonymousID": "anonymousId",
         "AdmissionDate": "admissionDate",
         "FallDate": "fallDate",
-        "WearingProsthesis": "wearingProsthesis", 
+        "WearingProsthesis": "wearingProsthesis",
         "FallActivity": "fallActivity",
         "Injury": "injury",
-        "Notes": "notes",
+        "Notes": "notes"
     },
     "knee": {
         "Manufacturer": "manufacturer",
@@ -137,12 +137,12 @@ headers_mapping = {
         "FirstYearOnMarket": "firstYearOnMarket",
         "Link": "link",
         "Notes": "notes",
-        "Category": "category",
-    }, 
+        "Category": "category"
+    },
     "drug": {
         "AnonymousID": "anonymousId",
         "AdmissionDate": "admissionDate",
-        "ATC": "atc",
+        "ATC": "atc"
     },
     "patient": {
         "AnonymousID": "anonymousId",
