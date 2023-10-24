@@ -33,3 +33,9 @@
 ]''' \
     --output-directory bundles \
     --executor-threads 10
+
+ls bundles/*.json | ./upload \
+    --fhir-server-url http://localhost:9443 \
+    --fhir-server-username fhiruser \
+    --fhir-server-password password \
+    --executor-threads 10

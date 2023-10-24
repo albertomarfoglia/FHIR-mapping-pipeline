@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+
+import argparse
+import os
+import sys
+from concurrent.futures import ThreadPoolExecutor, wait
+
+import requests
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Send FHIR transaction Bundles.")
+    parser.add_argument("--fhir-server-url", help="FHIR server location", required=True)
+    parser.add_argument(
+        "--fhir-server-username", help="FHIR server username", required=True
+    )
+    parser.add_argument(
+        "--fhir-server-password", help="FHIR server password", required=True
+    )
+    parser.add_argument(
+        "-x",
+        "--executor-threads",
+        help="Number of parallel execution threads",
+        default=1,
+        type=int,
+    )
+
+    args = parser.parse_args()
+
+    fhir_server_url = args.fhir_server_url
+    fhir_server_username = args.fhir_server_username
+    fhir_server_password = args.fhir_server_password
+    executor_threads = args.executor_threads
+
+    def upload_bundle(filename):
+        with open(filename, "r") as f:
+            data = f.read()
+        url = f"{fhir_server_url}/fhir-server/api/v4/"
+        response = requests.post(
+            url, data=data, auth=(fhir_server_username, fhir_server_password)
+        )
+        if response.ok:
+            return response.text
+        else:
+            raise ValueError(
+                f"E: Couldn't upload {filename} (error {response.status_code})"
+            )
+
+    with ThreadPoolExecutor(executor_threads) as executor:
+        futures = executor.map(upload_bundle, map(lambda x: x.strip(), sys.stdin))
+        wait(futures)
+        for future in futures:
+            future.result()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

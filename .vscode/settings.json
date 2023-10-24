@@ -2,4 +2,5 @@
     "files.watcherExclude": {
         "**/target": true
     },
+    "python.formatting.provider": "black",
 }
