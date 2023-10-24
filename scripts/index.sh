@@ -1,37 +1,35 @@
 #!/usr/env/bin sh
 
-./resource_loader \
-    --source-directory resources/fhir \
-    --fhir-server https://localhost:9443/
+./resource_loader \                                                                                                    
+    --source-directory ../resources/fhir \    
+    --fhir-server http://localhost:8080
 
 ./mappings_loader \
-    --source-directory resources/fhir \
-    --fhir-server https://localhost:9443/
+    --source-directory ../resources/fhir \
+    --fhir-server http://localhost:8080    
 
 ./preprocessing \
     --output-directory output \
-    # --index-file preprocessing.index.json \
     --index-value '''
 [
-    { "name": "hospital_stay", "file_path": "HospitalStay.csv", "resourceType": "MotuHospitalStay" },
-    { "name": "knee", "file_path": "Knee.csv", "resourceType": "MotuKnee" },
-    { "name": "patient", "file_path": "Patient.csv", "resourceType": "MotuPatient" },
-    { "name": "fall", "file_path": "Fall.csv", "resourceType": "MotuFall" },
-    { "name": "drug", "file_path": "DrugHospitalStay.csv", "resourceType": "MotuDrug" }
+    { "name": "hospital_stay", "file_path": "dataset/HospitalStay.csv", "resourceType": "MotuHospitalStay" },
+    { "name": "knee", "file_path": "dataset/Knee.csv", "resourceType": "MotuKnee" },
+    { "name": "patient", "file_path": "dataset/Patient.csv", "resourceType": "MotuPatient" },
+    { "name": "fall", "file_path": "dataset/Fall.csv", "resourceType": "MotuFall" },
+    { "name": "drug", "file_path": "dataset/DrugHospitalStay.csv", "resourceType": "MotuDrug" }
 ]''' \
     --types-file preprocessing.types.json \
     --rename-file preprocessing.rename.json
 
 ./conversion \
-    --matchbox-server https://localhost:9443/ \
-    # --index-file conversion.index.json \
+    --matchbox-server http://localhost:8080 \
     --index-value '''
 [ 
-    { "filename": "hospital_stay.json", "map": "MotuHospitalStayToBundle" },
-    { "filename": "knee.json", "map": "MotuKneeToBundle" },
-    { "filename": "fall.json", "map": "MotuFallToBundle" }, 
-    { "filename": "patient.json", "map": "MotuPatientToBundle" },
-    { "filename": "drug.json", "map": "MotuDrugToBundle" }
-]""" \
+    { "filename": "output/hospital_stay.json", "map": "MotuHospitalStayToBundle" },
+    { "filename": "output/knee.json", "map": "MotuKneeToBundle" },
+    { "filename": "output/fall.json", "map": "MotuFallToBundle" }, 
+    { "filename": "output/patient.json", "map": "MotuPatientToBundle" },
+    { "filename": "output/drug.json", "map": "MotuDrugToBundle" }
+]''' \
     --output-directory bundles \
     --executor-threads 10

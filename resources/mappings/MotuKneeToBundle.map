@@ -65,7 +65,7 @@ group MotuKneeToDevice(
         coding.system = "http://snomed.info/sct",
         coding.display = "Weight", 
         p.valueQuantity as vq,
-        vq.value = weight,
+        // vq.value = weight, TODO remove 'kg' next the weight value
         vq.system = "http://unitsofmeasure.org",
         vq.code = "/kg",
         vq.unit = "per kilogram" "Weight SNOMED-CT code";

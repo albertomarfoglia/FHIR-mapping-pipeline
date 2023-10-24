@@ -90,13 +90,21 @@ It requires an index input file in the following form:
 
     index = json.loads(index_value)
 
+    # c = 0
+    # for entry in index:
+    #     with open(os.path.join(entry["filename"]), "r") as file:
+    #         data = json.load(file)
+    #         for item in data:
+    #             send_row_to_matchbox(matchbox_server, entry['map'], item)
+    #             c += 1
+
     c = 0
     with ThreadPoolExecutor(executor_threads) as executor:
         for entry in index:
             with open(os.path.join(entry["filename"]), "r") as file:
                 data = json.load(file)
                 futures = []
-                for item in data[:1]:
+                for item in data:
                     futures.append(
                         executor.submit(
                             convert_row,
@@ -109,7 +117,9 @@ It requires an index input file in the following form:
                     )
                     c += 1
                 wait(futures)
-                print(f"[{entry['name']}] All bundles saved (count={c}).")
+                # for future in futures:
+                #     print(future.result())
+                print(f"[{entry['map']}] All bundles saved (count={c}).")
 
 
 if __name__ == "__main__":

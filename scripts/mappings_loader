@@ -8,7 +8,7 @@ import requests
 
 
 def upload_mapping(mapping, file_path, fhir_server):
-    url = f"{fhir_server}/StructureMap"
+    url = f"{fhir_server}/matchboxv3/fhir/StructureMap"
     headers = {
         "Accept": "application/fhir+xml;fhirVersion=4.0",
         "Content-Type": "text/fhir-mapping",
@@ -16,8 +16,10 @@ def upload_mapping(mapping, file_path, fhir_server):
     with open(file_path) as file:
         content = file.read()
     response = requests.post(url, headers=headers, data=content)
-    response.raise_for_status()
-    print(f"[{mapping}] Uploaded successfully.")
+    if response.ok:
+        print(f"[{mapping}] Uploaded successfully.")
+    else:
+        print(f"[{mapping}] Error {response.status_code} during upload")
 
 
 def upload_mappings(source_directory, fhir_server):

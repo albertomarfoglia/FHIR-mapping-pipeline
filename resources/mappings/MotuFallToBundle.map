@@ -39,7 +39,7 @@ group main(source motuf : MotuFall, target bundle : Bundle) {
             e.resource = create('AdverseEvent') as adverseEvent,
             e.request = create('BackboneElement') as req,
             req.method = 'POST',
-            req.url = append('AdverseEvent'),
+            req.url = append('AdverseEvent')
             then MotuFallToAdverseEvent(motuf, patient, encounter, adverseEvent) "patient fullurl";
     } "anonymousId";
 }

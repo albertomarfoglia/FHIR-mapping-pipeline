@@ -64,7 +64,9 @@
         "RERMultifDischargeDrugOtherThree": "Int64",
         "RERMultifDischargeDrugPsyco": "Int64",
         "RERMultifDischargeFoF": "Int64",
-        "RERMultifDischargeHFall": "Int64"
+        "RERMultifDischargeHFall": "Int64",
+        "KlevelDischarge": "Int64",
+        "KlevelAdmission": "Int64"
     },
     "knee": {
         "Polycentric": "boolean",

@@ -289,7 +289,8 @@ group MotuPainToObservation(
         coding.code = "77568009",
         coding.system = "http://snomed.info/sct",
         coding.display = "Structure of back of trunk",
-        oc.value = pb "Back SNOMED-CT code";
+        oc.value = create('Quantity') as q,
+        q.value = pb "Back SNOMED-CT code";
 
     mp.contralateralLimb as pb ->
         observation.component as oc,
@@ -298,7 +299,8 @@ group MotuPainToObservation(
         coding.code = "66019005",
         coding.system = "http://snomed.info/sct",
         coding.display = "Limb structure (body structure)",
-        oc.value = pb "Limb SNOMED-CT code";
+        oc.value = create('Quantity') as q,
+        q.value = pb "Limb SNOMED-CT code";
 
     mp.contralateralKnee as pb ->
         observation.component as oc,
@@ -307,7 +309,8 @@ group MotuPainToObservation(
         coding.code = "72696002",
         coding.system = "http://snomed.info/sct",
         coding.display = "Knee region structure (body structure)",
-        oc.value = pb "Knee SNOMED-CT code";
+        oc.value = create('Quantity') as q,
+        q.value = pb "Knee SNOMED-CT code";
 
     mp.stump as pb ->
         observation.component as oc,
@@ -316,7 +319,8 @@ group MotuPainToObservation(
         coding.code = "38033009",
         coding.system = "http://snomed.info/sct",
         coding.display = "Stump",
-        oc.value = pb "Stump SNOMED-CT code";
+        oc.value = create('Quantity') as q,
+        q.value = pb "Stump SNOMED-CT code";
 
     mp.phantomLimb as pb ->
         observation.component as oc,
@@ -325,7 +329,8 @@ group MotuPainToObservation(
         coding.code = "193114000",
         coding.system = "http://snomed.info/sct",
         coding.display = "Phantom limb (disorder)",
-        oc.value = pb "Phantom Limb SNOMED-CT code";
+        oc.value = create('Quantity') as q,
+        q.value = pb "Phantom Limb SNOMED-CT code";
 }
 
 group MotuHospitalizationToCoverage(
