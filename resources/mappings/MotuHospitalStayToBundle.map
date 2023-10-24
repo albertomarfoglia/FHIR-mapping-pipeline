@@ -166,7 +166,7 @@ group main(source motuhs : MotuHospitalStay, target bundle : Bundle) {
                         req.method = 'POST',
                         req.url = 'QuestionnaireResponse',
                         e.resource = create('QuestionnaireResponse') as qr
-                        then LCIToQuestionnaireResponse(lciDischarge, encounter, patient, qr) "LCI Discharge";
+                        then LCIToQuestionnaireResponse(lciDischarge, patient, encounter, qr) "LCI Discharge";
 
                     motuhs.amputation as amputation ->
                         bundle.entry as e,

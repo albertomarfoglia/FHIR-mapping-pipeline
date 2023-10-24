@@ -5,7 +5,7 @@
     --fhir-server http://localhost:8080
 
 ./mappings_loader \
-    --source-directory ../resources/fhir \
+    --source-directory ../resources/mappings \
     --fhir-server http://localhost:8080    
 
 ./preprocessing \
@@ -35,7 +35,7 @@
     --executor-threads 10
 
 ls bundles/*.json | ./upload \
-    --fhir-server-url http://localhost:9443 \
+    --fhir-server-url https://localhost:9443 \
     --fhir-server-username fhiruser \
     --fhir-server-password password \
     --executor-threads 10
