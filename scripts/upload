@@ -2,7 +2,7 @@
 
 import argparse
 import sys
-from concurrent.futures import ThreadPoolExecutor, wait
+from concurrent.futures import ThreadPoolExecutor
 from itertools import filterfalse, tee
 
 import requests
@@ -40,19 +40,6 @@ def main():
     executor_threads = args.executor_threads
     files = args.files
 
-    def upload_bundle(filename):
-        with open(filename, "r") as f:
-            data = f.read()
-        url = f"{fhir_server_url}/fhir-server/api/v4/"
-        response = requests.post(
-            url,
-            headers={"Content-Type": "application/json", "Accept": "application/json"},
-            auth=(fhir_server_username, fhir_server_password),
-            data=data,
-            verify=False,
-        )
-        return response
-
     if files:
         file_list = files
         if not sys.stdin.isatty():
@@ -70,6 +57,19 @@ def main():
             return 1
         else:
             file_list = sys.stdin
+
+    def upload_bundle(filename):
+        with open(filename, "r") as f:
+            data = f.read()
+        url = f"{fhir_server_url}/fhir-server/api/v4/"
+        response = requests.post(
+            url,
+            headers={"Content-Type": "application/json", "Accept": "application/json"},
+            auth=(fhir_server_username, fhir_server_password),
+            data=data,
+            verify=False,
+        )
+        return response
 
     with ThreadPoolExecutor(executor_threads) as executor:
         t1, t2 = tee(map(lambda x: x.strip(), file_list))

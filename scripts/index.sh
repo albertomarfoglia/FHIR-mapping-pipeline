@@ -1,12 +1,12 @@
 #!/usr/env/bin sh
 
-./resource_loader \                                                                                                    
-    --source-directory ../resources/fhir \    
+./resource_loader \
+    --source-directory ../resources/fhir \
     --fhir-server http://localhost:8080
 
 ./mappings_loader \
     --source-directory ../resources/mappings \
-    --fhir-server http://localhost:8080    
+    --fhir-server http://localhost:8080
 
 ./preprocessing \
     --output-directory output \
@@ -34,8 +34,29 @@
     --output-directory bundles \
     --executor-threads 10
 
-ls bundles/*.json | ./upload \
+# Standard input can be used to pass file list, so that it can be further
+# manipulated like:
+#
+#   find bundles -type f -regextype egrep -regex 'bundles/Bundle[0-9]?[0-9]\.json' | ./upload
+#
+# to select only the bundles from 0 to 99.
+# We could go even further:
+#
+#   for i in $(seq 20 50); do
+#       echo "Bundle$i.json"
+#   done | ./upload
+#
+# Or you can pass the `--files` argument followed by the files.
+
+find bundles -type f | ./upload \
     --fhir-server-url https://localhost:9443 \
     --fhir-server-username fhiruser \
     --fhir-server-password password \
     --executor-threads 10
+
+./upload \
+    --fhir-server-url https://localhost:9443 \
+    --fhir-server-username fhiruser \
+    --fhir-server-password password \
+    --executor-threads 10 \
+    --files bundles/Bundle{0,1,2,3}.json
