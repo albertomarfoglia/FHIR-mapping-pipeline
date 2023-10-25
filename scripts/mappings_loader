@@ -30,15 +30,6 @@ def upload_mapping(mapping, fhir_server):
         print(f"[{mapping}] Error {response.status_code} during upload")
 
 
-def upload_mappings(source_directory, fhir_server):
-    for filename in os.listdir(source_directory):
-        file_path = os.path.join(source_directory, filename)
-        if os.path.isfile(file_path):
-            upload_mapping(
-                mapping=filename, file_path=file_path, fhir_server=fhir_server
-            )
-
-
 def main():
     parser = argparse.ArgumentParser(
         description="Upload FHIR Mappings to a FHIR Server"
