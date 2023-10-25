@@ -3,17 +3,25 @@
 import argparse
 import os
 import sys
+from concurrent.futures import ThreadPoolExecutor
+from itertools import filterfalse, repeat, tee
 
 import requests
 
 
-def upload_mapping(mapping, file_path, fhir_server):
+def partition(pred, iterable):
+    "Use a predicate to partition entries into true entries and false entries"
+    t1, t2 = tee(iterable)
+    return filter(pred, t1), filterfalse(pred, t2)
+
+
+def upload_mapping(mapping, fhir_server):
     url = f"{fhir_server}/matchboxv3/fhir/StructureMap"
     headers = {
         "Accept": "application/fhir+xml;fhirVersion=4.0",
         "Content-Type": "text/fhir-mapping",
     }
-    with open(file_path) as file:
+    with open(mapping) as file:
         content = file.read()
     response = requests.post(url, headers=headers, data=content)
     if response.ok:
@@ -36,25 +44,51 @@ def main():
         description="Upload FHIR Mappings to a FHIR Server"
     )
     parser.add_argument(
-        "-s",
-        "--source-directory",
-        required=True,
-        help="Source directory to scan for source files",
-    )
-    parser.add_argument(
         "-f", "--fhir-server", required=True, help="FHIR server location"
     )
+    parser.add_argument(
+        "-x",
+        "--executor-threads",
+        help="Number of parallel execution threads",
+        default=1,
+        type=int,
+    )
+    parser.add_argument("--files", nargs="+", help="Bundle file list")
 
     args = parser.parse_args()
 
-    source_directory = args.source_directory
     fhir_server = args.fhir_server
+    executor_threads = args.executor_threads
+    files = args.files
 
-    if not os.path.isdir(source_directory):
-        print(f"Error: '{source_directory}' is not a valid directory.")
-        return 1
+    if files:
+        file_list = files
+        if not sys.stdin.isatty():
+            print(
+                "W: File list was provided but ignored because of --files option",
+                file=sys.stderr,
+            )
+    else:
+        if sys.stdin.isatty():
+            print(
+                "E: File list should be piped into stdin or passed using --files option",
+                file=sys.stderr,
+            )
+            print(f"Usage: <filelist_generator> | {sys.argv[0]} ...", file=sys.stderr)
+            return 1
+        else:
+            file_list = sys.stdin
 
-    upload_mappings(source_directory, fhir_server=fhir_server)
+    with ThreadPoolExecutor(executor_threads) as executor:
+        t1, t2 = tee(map(lambda x: x.strip(), file_list))
+        responses = zip(t1, executor.map(upload_mapping, t2, repeat(fhir_server)))
+        oks, failures = partition(lambda x: x[1].ok, responses)
+        for name, ok in oks:
+            print("ok", name)
+        for name, fail in failures:
+            print(
+                f"E: Couldn't upload {name} (error {fail.status_code})", file=sys.stderr
+            )
 
 
 if __name__ == "__main__":

@@ -3,12 +3,20 @@
 import argparse
 import os
 import sys
+from concurrent.futures import ThreadPoolExecutor
+from itertools import filterfalse, tee, repeat
 
 import requests
 
 
-def upload_resource(resource, file_path, fhir_server):
-    url = f"{fhir_server}/matchboxv3/fhir/StructureDefinition"
+def partition(pred, iterable):
+    "Use a predicate to partition entries into true entries and false entries"
+    t1, t2 = tee(iterable)
+    return filter(pred, t1), filterfalse(pred, t2)
+
+
+def upload_resource(resource_type, file_path, fhir_server):
+    url = f"{fhir_server}/matchboxv3/fhir/{resource_type}"
     headers = {
         "Accept": "application/fhir+json;fhirVersion=4.0",
         "Content-Type": "application/fhir+json;fhirVersion=4.0",
@@ -17,7 +25,7 @@ def upload_resource(resource, file_path, fhir_server):
         content = file.read()
     response = requests.post(url, headers=headers, data=content)
     response.raise_for_status()
-    print(f"[{resource}] Uploaded successfully.")
+    print(f"[{resource_type}] Uploaded successfully.")
 
 
 def upload_static_resources(source_directory, fhir_server):
@@ -26,7 +34,7 @@ def upload_static_resources(source_directory, fhir_server):
         if os.path.isdir(dir_path):
             for file in os.listdir(dir_path):
                 upload_resource(
-                    resource=file,
+                    resource_type=file,
                     file_path=os.path.join(dir_path, file),
                     fhir_server=fhir_server,
                 )
@@ -36,26 +44,59 @@ def main():
     parser = argparse.ArgumentParser(
         description="Scan a directory and upload static resources to a FHIR server"
     )
+    parser.add_argument("--fhir-server", required=True, help="FHIR server location")
     parser.add_argument(
-        "-s",
-        "--source-directory",
-        required=True,
-        help="Source directory to scan for static resources",
+        "--resource-type", required=True, help="Type of the selected resources"
     )
     parser.add_argument(
-        "-f", "--fhir-server", required=True, help="FHIR server location"
+        "-x",
+        "--executor-threads",
+        help="Number of parallel execution threads",
+        default=1,
+        type=int,
     )
+    parser.add_argument("--files", nargs="+", help="Resource files list")
 
     args = parser.parse_args()
 
-    source_directory = args.source_directory
     fhir_server = args.fhir_server
+    resource_type = args.resource_type
+    executor_threads = args.executor_threads
+    files = args.files
 
-    if not os.path.isdir(source_directory):
-        print(f"Error: '{source_directory}' is not a valid directory.")
-        return 1
+    if files:
+        file_list = files
+        if not sys.stdin.isatty():
+            print(
+                "W: File list was provided but ignored because of --files option",
+                file=sys.stderr,
+            )
+    else:
+        if sys.stdin.isatty():
+            print(
+                "E: File list should be piped into stdin or passed using --files option",
+                file=sys.stderr,
+            )
+            print(f"Usage: <filelist_generator> | {sys.argv[0]} ...", file=sys.stderr)
+            return 1
+        else:
+            file_list = sys.stdin
 
-    upload_static_resources(source_directory, fhir_server=fhir_server)
+    with ThreadPoolExecutor(executor_threads) as executor:
+        t1, t2 = tee(map(lambda x: x.strip(), file_list))
+        responses = zip(
+            t1,
+            executor.map(
+                upload_resource, repeat(resource_type), t2, repeat(fhir_server)
+            ),
+        )
+        oks, failures = partition(lambda x: x[1].ok, responses)
+        for name, ok in oks:
+            print("ok", name)
+        for name, fail in failures:
+            print(
+                f"E: Couldn't upload {name} (error {fail.status_code})", file=sys.stderr
+            )
 
 
 if __name__ == "__main__":

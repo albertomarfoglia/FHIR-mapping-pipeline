@@ -1,11 +1,10 @@
 #!/usr/env/bin sh
 
-./resource_loader \
-    --source-directory ../resources/fhir \
-    --fhir-server http://localhost:8080
+find resources/fhir/StructureDefinition -type f | ./resource_loader \
+    --fhir-server http://localhost:8080 \
+    --resource-type StructureDefinition
 
-./mappings_loader \
-    --source-directory ../resources/mappings \
+find resources/mappings -type f | ./mappings_loader \
     --fhir-server http://localhost:8080
 
 ./preprocessing \
