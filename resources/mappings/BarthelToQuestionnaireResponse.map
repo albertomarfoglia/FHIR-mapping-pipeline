@@ -17,7 +17,7 @@ group BarthelToQuestionnaireResponse(
         patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
     } "Barthel Questionnaire source";
     
-    barthel -> qr.questionnaire = "http://ahdbservices.it/fhir/Questionnaire/Barthel" "questionnaire uri";
+    barthel -> qr.questionnaire = "Questionnaire?name=Barthel" "questionnaire uri";
 
     encounter -> qr.encounter = create('Reference') as r then {
         encounter.id as e_id -> r.reference = append("urn:uuid:", e_id) "reference";

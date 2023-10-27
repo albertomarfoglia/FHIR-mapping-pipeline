@@ -30,232 +30,236 @@ group main(source motuhs : MotuHospitalStay, target bundle : Bundle) {
         e.request = create('BackboneElement') as req,
         req.method = 'POST',
         req.url = 'Patient', 
-        req.ifNoneExist = append("identifier=http://terminology.hl7.org/CodeSystem/v2-0203|", patientId),
+        req.ifNoneExist = append("identifier=http://terminology.hl7.org/CodeSystem/v2-0203%7C", patientId),
         e.fullUrl = append('urn:uuid:', uuid) 
         
         then {
-            motuhs.hospitalization as h ->
-                bundle.entry as e,
-                e.request = create('BackboneElement') as req,
-                req.method = 'POST',
-                req.url = 'Account',
-                e.resource = create('Account') as account,
-                account.id = uuid() as uuid,
-                e.fullUrl = append('urn:uuid:', uuid),
+            motuhs.hospitalization as h then {
+                h.admissionDate as admissionDate ->
+                    bundle.entry as e,
+                    e.request = create('BackboneElement') as req,
+                    req.method = 'POST',
+                    req.url = 'Account',
+                    e.resource = create('Account') as account,
+                    account.id = uuid() as uuid,
+                    e.fullUrl = append('urn:uuid:', uuid),
+                
+                    bundle.entry as e,
+                    e.request = create('BackboneElement') as req,
+                    req.method = 'POST',
+                    e.resource = create('Encounter') as encounter,
+                    encounter.id = uuid() as uuid,
+                    req.url = 'Encounter',
+                    req.ifNoneExist = append('patient.identifier=http://terminology.hl7.org/CodeSystem/v2-0203%7C', patientId, "&", "date=ge", admissionDate, "&", "date=le", admissionDate),
+                    e.fullUrl = append('urn:uuid:', uuid),
 
-                bundle.entry as e,
-                e.request = create('BackboneElement') as req,
-                req.method = 'POST',
-                req.url = 'Encounter',
-                e.resource = create('Encounter') as encounter,
-                encounter.id = uuid() as uuid,
-                e.fullUrl = append('urn:uuid:', uuid),
+                    bundle.entry as e,
+                    e.request = create('BackboneElement') as req,
+                    req.method = 'POST',
+                    req.url = 'Coverage',
+                    e.resource = create('Coverage') as coverage,
+                    coverage.id = uuid() as uuid,
+                    e.fullUrl = append('urn:uuid:', uuid)
 
-                bundle.entry as e,
-                e.request = create('BackboneElement') as req,
-                req.method = 'POST',
-                req.url = 'Coverage',
-                e.resource = create('Coverage') as coverage,
-                coverage.id = uuid() as uuid,
-                e.fullUrl = append('urn:uuid:', uuid)
+                    then {
+                        h then MotuHospitalizationToEncounter(h, patient, account, encounter) "Hospitalization Encounter";
+                        h then MotuHospitalizationToAccount(h, patient, coverage, account) "Hospitalization Account";
+                        h then MotuHospitalizationToCoverage(h, patient, coverage) "Hospitalization Coverage";
 
-                then {
-                    h then MotuHospitalizationToEncounter(h, patient, account, encounter) "Hospitalization Encounter";
-                    h then MotuHospitalizationToAccount(h, patient, coverage, account) "Hospitalization Account";
-                    h then MotuHospitalizationToCoverage(h, patient, coverage) "Hospitalization Coverage";
+                        motuhs.pain as pain ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'Observation',
+                            e.resource = create('Observation') as o 
+                            then MotuPainToObservation(pain, patient, encounter, o) "MotuPain Observation";
+                        
+                        motuhs.barthelAdmission as barthelAdmission ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'QuestionnaireResponse',
+                            e.resource = create('QuestionnaireResponse') as qr
+                            then BarthelToQuestionnaireResponse(barthelAdmission, patient, encounter, qr) "Barthel Admission";
 
-                    motuhs.pain as pain ->
-                        bundle.entry as e,
-                        e.request = create('BackboneElement') as req,
-                        req.method = 'POST',
-                        req.url = 'Observation',
-                        e.resource = create('Observation') as o 
-                        then MotuPainToObservation(pain, patient, encounter, o) "MotuPain Observation";
-                    
-                    motuhs.barthelAdmission as barthelAdmission ->
-                        bundle.entry as e,
-                        e.request = create('BackboneElement') as req,
-                        req.method = 'POST',
-                        req.url = 'QuestionnaireResponse',
-                        e.resource = create('QuestionnaireResponse') as qr
-                        then BarthelToQuestionnaireResponse(barthelAdmission, patient, encounter, qr) "Barthel Admission";
+                        motuhs.barthelMid as barthelMid ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'QuestionnaireResponse',
+                            e.resource = create('QuestionnaireResponse') as qr
+                            then BarthelToQuestionnaireResponse(barthelMid, patient, encounter, qr) "Barthel Mid";
 
-                    motuhs.barthelMid as barthelMid ->
-                        bundle.entry as e,
-                        e.request = create('BackboneElement') as req,
-                        req.method = 'POST',
-                        req.url = 'QuestionnaireResponse',
-                        e.resource = create('QuestionnaireResponse') as qr
-                        then BarthelToQuestionnaireResponse(barthelMid, patient, encounter, qr) "Barthel Mid";
+                        motuhs.barthelDischarge as barthelDischarge ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'QuestionnaireResponse',
+                            e.resource = create('QuestionnaireResponse') as qr
+                            then BarthelToQuestionnaireResponse(barthelDischarge, patient, encounter, qr) "Barthel Discharge";
 
-                    motuhs.barthelDischarge as barthelDischarge ->
-                        bundle.entry as e,
-                        e.request = create('BackboneElement') as req,
-                        req.method = 'POST',
-                        req.url = 'QuestionnaireResponse',
-                        e.resource = create('QuestionnaireResponse') as qr
-                        then BarthelToQuestionnaireResponse(barthelDischarge, patient, encounter, qr) "Barthel Discharge";
+                        motuhs.rermultifAdmission as rermultifAdmission ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'QuestionnaireResponse',
+                            e.resource = create('QuestionnaireResponse') as qr
+                            then RERMultifToQuestionnaireResponse(rermultifAdmission, patient, encounter, qr) "RERMultif Admission";
+                        
+                        motuhs.rermultifDischarge as rermultifDischarge ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'QuestionnaireResponse',
+                            e.resource = create('QuestionnaireResponse') as qr 
+                            then RERMultifToQuestionnaireResponse(rermultifDischarge, patient, encounter, qr) "RERMultif Discharge";
+                        
+                        motuhs.morseAdmission as morseAdmission ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'QuestionnaireResponse',
+                            e.resource = create('QuestionnaireResponse') as qr
+                            then MorseToQuestionnaireResponse(morseAdmission, patient, encounter, qr) "Morse Admission";
 
-                    motuhs.rermultifAdmission as rermultifAdmission ->
-                        bundle.entry as e,
-                        e.request = create('BackboneElement') as req,
-                        req.method = 'POST',
-                        req.url = 'QuestionnaireResponse',
-                        e.resource = create('QuestionnaireResponse') as qr
-                        then RERMultifToQuestionnaireResponse(rermultifAdmission, patient, encounter, qr) "RERMultif Admission";
-                    
-                    motuhs.rermultifDischarge as rermultifDischarge ->
-                        bundle.entry as e,
-                        e.request = create('BackboneElement') as req,
-                        req.method = 'POST',
-                        req.url = 'QuestionnaireResponse',
-                        e.resource = create('QuestionnaireResponse') as qr 
-                        then RERMultifToQuestionnaireResponse(rermultifDischarge, patient, encounter, qr) "RERMultif Discharge";
-                    
-                    motuhs.morseAdmission as morseAdmission ->
-                        bundle.entry as e,
-                        e.request = create('BackboneElement') as req,
-                        req.method = 'POST',
-                        req.url = 'QuestionnaireResponse',
-                        e.resource = create('QuestionnaireResponse') as qr
-                        then MorseToQuestionnaireResponse(morseAdmission, patient, encounter, qr) "Morse Admission";
+                        motuhs.morseDischarge as morseDischarge ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'QuestionnaireResponse',
+                            e.resource = create('QuestionnaireResponse') as qr
+                            then MorseToQuestionnaireResponse(morseDischarge, patient, encounter, qr) "Morse Discharge";
 
-                    motuhs.morseDischarge as morseDischarge ->
-                        bundle.entry as e,
-                        e.request = create('BackboneElement') as req,
-                        req.method = 'POST',
-                        req.url = 'QuestionnaireResponse',
-                        e.resource = create('QuestionnaireResponse') as qr
-                        then MorseToQuestionnaireResponse(morseDischarge, patient, encounter, qr) "Morse Discharge";
+                        motuhs.morseChange as morseChange ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'QuestionnaireResponse',
+                            e.resource = create('QuestionnaireResponse') as qr
+                            then MorseToQuestionnaireResponse(morseChange, patient, encounter, qr) "Morse Change";
 
-                    motuhs.morseChange as morseChange ->
-                        bundle.entry as e,
-                        e.request = create('BackboneElement') as req,
-                        req.method = 'POST',
-                        req.url = 'QuestionnaireResponse',
-                        e.resource = create('QuestionnaireResponse') as qr
-                        then MorseToQuestionnaireResponse(morseChange, patient, encounter, qr) "Morse Change";
+                        motuhs.ampAdmission as ampAdmission ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'QuestionnaireResponse',
+                            e.resource = create('QuestionnaireResponse') as qr
+                            then AMPToQuestionnaireResponse(ampAdmission, patient, encounter, qr) "AMP Admission";
+                        
+                        motuhs.ampDischarge as ampDischarge ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'QuestionnaireResponse',
+                            e.resource = create('QuestionnaireResponse') as qr
+                            then AMPToQuestionnaireResponse(ampDischarge, patient, encounter, qr) "AMP Discharge";
 
-                    motuhs.ampAdmission as ampAdmission ->
-                        bundle.entry as e,
-                        e.request = create('BackboneElement') as req,
-                        req.method = 'POST',
-                        req.url = 'QuestionnaireResponse',
-                        e.resource = create('QuestionnaireResponse') as qr
-                        then AMPToQuestionnaireResponse(ampAdmission, patient, encounter, qr) "AMP Admission";
-                    
-                    motuhs.ampDischarge as ampDischarge ->
-                        bundle.entry as e,
-                        e.request = create('BackboneElement') as req,
-                        req.method = 'POST',
-                        req.url = 'QuestionnaireResponse',
-                        e.resource = create('QuestionnaireResponse') as qr
-                        then AMPToQuestionnaireResponse(ampDischarge, patient, encounter, qr) "AMP Discharge";
+                        motuhs.lciInitial as lciInitial ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'QuestionnaireResponse',
+                            e.resource = create('QuestionnaireResponse') as qr 
+                            then LCIToQuestionnaireResponse(lciInitial, patient, encounter, qr) "LCI Initial";
 
-                    motuhs.lciInitial as lciInitial ->
-                        bundle.entry as e,
-                        e.request = create('BackboneElement') as req,
-                        req.method = 'POST',
-                        req.url = 'QuestionnaireResponse',
-                        e.resource = create('QuestionnaireResponse') as qr 
-                        then LCIToQuestionnaireResponse(lciInitial, patient, encounter, qr) "LCI Initial";
+                        motuhs.lciDischarge as lciDischarge ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'QuestionnaireResponse',
+                            e.resource = create('QuestionnaireResponse') as qr
+                            then LCIToQuestionnaireResponse(lciDischarge, patient, encounter, qr) "LCI Discharge";
 
-                    motuhs.lciDischarge as lciDischarge ->
-                        bundle.entry as e,
-                        e.request = create('BackboneElement') as req,
-                        req.method = 'POST',
-                        req.url = 'QuestionnaireResponse',
-                        e.resource = create('QuestionnaireResponse') as qr
-                        then LCIToQuestionnaireResponse(lciDischarge, patient, encounter, qr) "LCI Discharge";
+                        motuhs.amputation as amputation ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'Procedure',
+                            e.resource = create('Procedure') as condition
+                            then MotuAmputationToProcedure(amputation, patient, encounter, condition) "Amputation";
 
-                    motuhs.amputation as amputation ->
-                        bundle.entry as e,
-                        e.request = create('BackboneElement') as req,
-                        req.method = 'POST',
-                        req.url = 'Procedure',
-                        e.resource = create('Procedure') as condition
-                        then MotuAmputationToProcedure(amputation, patient, encounter, condition) "Amputation";
+                        motuhs.twtInitial as twtInitial ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'Observation',
+                            e.resource = create('Observation') as observation
+                            then MotuTwtToObservation(twtInitial, patient, encounter, observation) "TWT initial";
 
-                    motuhs.twtInitial as twtInitial ->
-                        bundle.entry as e,
-                        e.request = create('BackboneElement') as req,
-                        req.method = 'POST',
-                        req.url = 'Observation',
-                        e.resource = create('Observation') as observation
-                        then MotuTwtToObservation(twtInitial, patient, encounter, observation) "TWT initial";
+                        motuhs.twtDischarge as twtDischarge ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'Observation',
+                            e.resource = create('Observation') as observation
+                            then MotuTwtToObservation(twtDischarge, patient, encounter, observation) "TWT discharge";
+                        
+                        motuhs.weight as weight ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'Observation',
+                            e.resource = create('Observation') as observation
+                            then MotuWeightToObservation(weight, patient, encounter, observation) "Patient Weight";
 
-                    motuhs.twtDischarge as twtDischarge ->
-                        bundle.entry as e,
-                        e.request = create('BackboneElement') as req,
-                        req.method = 'POST',
-                        req.url = 'Observation',
-                        e.resource = create('Observation') as observation
-                        then MotuTwtToObservation(twtDischarge, patient, encounter, observation) "TWT discharge";
-                    
-                    motuhs.weight as weight ->
-                        bundle.entry as e,
-                        e.request = create('BackboneElement') as req,
-                        req.method = 'POST',
-                        req.url = 'Observation',
-                        e.resource = create('Observation') as observation
-                        then MotuWeightToObservation(weight, patient, encounter, observation) "Patient Weight";
+                        motuhs.height as height ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'Observation',
+                            e.resource = create('Observation') as observation
+                            then MotuHeightToObservation(height, patient, encounter, observation) "Patient Height";
 
-                    motuhs.height as height ->
-                        bundle.entry as e,
-                        e.request = create('BackboneElement') as req,
-                        req.method = 'POST',
-                        req.url = 'Observation',
-                        e.resource = create('Observation') as observation
-                        then MotuHeightToObservation(height, patient, encounter, observation) "Patient Height";
+                        motuhs.diabetes as diabetes where $this = true ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'Condition',
+                            e.resource = create('Condition') as condition
+                            then MotuDiabetesToCondition(diabetes, patient, encounter, condition) "Patient Diabetes"; 
 
-                    motuhs.diabetes as diabetes where $this = true ->
-                        bundle.entry as e,
-                        e.request = create('BackboneElement') as req,
-                        req.method = 'POST',
-                        req.url = 'Condition',
-                        e.resource = create('Condition') as condition
-                        then MotuDiabetesToCondition(diabetes, patient, encounter, condition) "Patient Diabetes"; 
+                        motuhs.kneeModelString as prostheticKneeId ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            evaluate(prostheticKneeId, replace(' ', '+').replace('|', '\\|')) as pkid,
+                            req.ifNoneExist = append("identifier=http://ahdbservices.it%7C", pkid),
+                            req.url = 'Device',
+                            e.resource = create('Device') as device,
+                            device.id = uuid() as uuid,
+                            device.identifier as i, 
+                            i.value = prostheticKneeId,
+                            i.system = "http://ahdbservices.it",
+                            e.fullUrl = append('urn:uuid:', uuid),
 
-                    motuhs.kneeModelString as prostheticKneeId ->
-                        bundle.entry as e,
-                        e.request = create('BackboneElement') as req,
-                        req.method = 'POST',
-                        req.ifNoneExist = append("identifier=http://ahdbservices.it|", prostheticKneeId),
-                        req.url = 'Device',
-                        e.resource = create('Device') as device,
-                        device.id = uuid() as uuid,
-                        device.identifier as i, 
-                        i.value = prostheticKneeId,
-                        i.system = "http://ahdbservices.it",
-                        e.fullUrl = append('urn:uuid:', uuid),
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'DeviceRequest',
+                            e.resource = create('DeviceRequest') as deviceRequest
+                            then MotuKneeToEncounter(patient, encounter, device, deviceRequest) "prosthesis";
 
-                        bundle.entry as e,
-                        e.request = create('BackboneElement') as req,
-                        req.method = 'POST',
-                        req.url = 'DeviceRequest',
-                        e.resource = create('DeviceRequest') as deviceRequest
-                        then MotuKneeToEncounter(patient, encounter, device, deviceRequest) "prosthesis";
+                        motuhs.rehab as rehab -> 
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'Goal',
+                            e.resource = create('Goal') as goal,
+                            goal.id = uuid() as uuid,
+                            e.fullUrl = append('urn:uuid:', uuid),
 
-                    motuhs.rehab as rehab -> 
-                        bundle.entry as e,
-                        e.request = create('BackboneElement') as req,
-                        req.method = 'POST',
-                        req.url = 'Goal',
-                        e.resource = create('Goal') as goal,
-                        goal.id = uuid() as uuid,
-                        e.fullUrl = append('urn:uuid:', uuid),
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'CarePlan',
+                            e.resource = create('CarePlan') as careplan
 
-                        bundle.entry as e,
-                        e.request = create('BackboneElement') as req,
-                        req.method = 'POST',
-                        req.url = 'CarePlan',
-                        e.resource = create('CarePlan') as careplan
-
-                        then {
-                            rehab then MotuRehabToGoal(rehab, patient, goal) "Patient Rehabilitation Goal";
-                            rehab then MotuRehabToCarePlan(patient, encounter, goal, careplan) "Link Rehabilitation Careplan";
-                        } "Rehabilitation";
-                } "MotuHospitalization";
+                            then {
+                                rehab then MotuRehabToGoal(rehab, patient, goal) "Patient Rehabilitation Goal";
+                                rehab then MotuRehabToCarePlan(patient, encounter, goal, careplan) "Link Rehabilitation Careplan";
+                            } "Rehabilitation";
+                        } "MotuHospitalization";
+            } "MotuHospitalization to resources";
         } "Hospitalization";
 }
 
@@ -338,7 +342,12 @@ group MotuHospitalizationToCoverage(
     source patient : Patient,
     target cv : Coverage,
 ) {
-    mh.payer -> cv.status = "active" "Coverage status";
+    mh -> cv.status = "active" "Coverage status";
+
+    mh ->
+        cv.payor = create('Reference') as r then {
+            patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "Private reference";
+        } "Coverage private payor"; // Fallback reference TODO always add the private payor
 
     patient -> cv.beneficiary = create('Reference') as r then {
         patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
@@ -346,12 +355,12 @@ group MotuHospitalizationToCoverage(
 
     mh.payer as py where $this = 'ASL' -> 
         cv.payor = create('Reference') as r then {
-            mh -> r.reference = "http://ahdbservices.it/fhir/Organization/ASL" "reference";
+            mh -> r.reference = "Organization?name=ASL" "ASL reference"; // TODO create Organization
         } "Coverage ASL payor";
 
     mh.payer as py where $this = 'INAIL' -> 
         cv.payor = create('Reference') as r then {
-            mh -> r.reference = "http://ahdbservices.it/fhir/Organization/INAIL" "reference";
+            mh -> r.reference = "Organization?name=INAIL" "INAL reference";
         } "Coverage ASL payor";
 }
 
@@ -361,7 +370,7 @@ group MotuHospitalizationToAccount(
     source cv : Coverage,
     target account : Account,
 ) {
-    mh.payer -> account.status = "inactive" "Account status";
+    mh -> account.status = "inactive" "Account status";
 
     mh.payer -> 
         account.coverage = create('BackboneElement') as be,
@@ -503,7 +512,7 @@ group AmputationCauseToCode(
     
     cause where $this = 'vascular' -> 
         cc.system = "http://snomed.info/sct",
-        cc.code = " 57662003",
+        cc.code = "57662003",
         cc.display = "Infectious Disease" "Amputation reason vascular injury";
     
     cause where $this = 'congenital' -> 

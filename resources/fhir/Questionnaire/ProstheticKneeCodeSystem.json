@@ -5,6 +5,10 @@
     "name": "ProstheticProperties",
     "title": "Prosthetic Knee Properties",
     "status": "active",
+    "identifier": [{
+      "system": "http://ahdbservices.it",
+      "value": "prosthetic-properties"
+    }],
     "content": "complete",
     "concept": [
       {

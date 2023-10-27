@@ -6,14 +6,15 @@ uses "http://hl7.org/fhir/StructureDefinition/Device" alias Device as target
 
 group main(source motuk : MotuKnee, target bundle : Bundle) { 
     motuk as mk then {
-        mk.prostheticKnee as prostheticKnee ->
+        mk.prostheticKnee as prostheticKneeId ->
             bundle.type = 'transaction',
             bundle.entry as e,
             e.resource = create('Device') as device,
             e.request = create('BackboneElement') as req,
-            req.method = 'PUT',
-            append("Device?identifier=http://ahdbservices.it|", prostheticKnee) as fullurl,
-            req.url = evaluate(fullurl, replace(' ', '+'))
+            req.method = 'POST',
+            evaluate(prostheticKneeId, replace(' ', '+').replace('|', '\\|')) as pkid,
+            req.ifNoneExist = append("identifier=http://ahdbservices.it%7C", pkid),
+            req.url = 'Device'
             then MotuKneeToDevice(mk, device) "MotuKnee";
     } "MotuKnee";
 }
@@ -29,7 +30,7 @@ group MotuKneeToDevice(
     mf.prostheticKnee as prostheticKnee -> 
         device.identifier as i, 
         i.value = prostheticKnee,
-        i.system = "http://ahdbservices.it/fhir/CodeSystem/prosthetic-properties",
+        i.system = "http://ahdbservices.it",
         device.deviceName as be,
         be.name = prostheticKnee,
         be.type = "model-name" "Device Name";
@@ -75,7 +76,7 @@ group MotuKneeToDevice(
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
         coding.code = "MPK",
-        coding.system = "http://ahdbservices.it/fhir/CodeSystem/prosthetic-properties",
+        coding.system = "CodeSystem?name=ProstheticProperties",
         coding.display = "Microprocessor-Controlled (MPK)" "MPK code";
 
     mf.active where $this = true ->
@@ -83,7 +84,7 @@ group MotuKneeToDevice(
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
         coding.code = "Active",
-        coding.system = "http://ahdbservices.it/fhir/CodeSystem/prosthetic-properties",
+        coding.system = "CodeSystem?name=ProstheticProperties",
         coding.display = "Active" "Active code";
 
     mf.patientMaximumWeight as maximumWeight ->
@@ -91,7 +92,7 @@ group MotuKneeToDevice(
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
         coding.code = "PatientMaximumWeight",
-        coding.system = "http://ahdbservices.it/fhir/CodeSystem/prosthetic-properties",
+        coding.system = "CodeSystem?name=ProstheticProperties",
         coding.display = "Patient Maximum Weight",
         p.valueQuantity as quantity,
         // quantity.value = maximumWeight,TODO
@@ -104,7 +105,7 @@ group MotuKneeToDevice(
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
         coding.code = "PatientActivityLevel",
-        coding.system = "http://ahdbservices.it/fhir/CodeSystem/prosthetic-properties",
+        coding.system = "CodeSystem?name=ProstheticProperties",
         coding.display = "Patient Activity" "Patient Activity Level code";
         // TODO: how to manage the serval formats of patient activity level
 
@@ -113,7 +114,7 @@ group MotuKneeToDevice(
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
         coding.code = "Water-Resistant",
-        coding.system = "http://ahdbservices.it/fhir/CodeSystem/prosthetic-properties",
+        coding.system = "CodeSystem?name=ProstheticProperties",
         coding.display = "Water Resistant" "Water Resistant code";
 
     mf.category as category where $this = true ->
@@ -121,7 +122,7 @@ group MotuKneeToDevice(
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
         coding.code = "Category",
-        coding.system = "http://ahdbservices.it/fhir/CodeSystem/prosthetic-properties",
+        coding.system = "CodeSystem?name=ProstheticProperties",
         coding.display = "Knee Category" "Knee Category";
 
     mf.notes as notes -> 

@@ -20,8 +20,9 @@ group main(source motu : MotuPatient, target bundle : Bundle) {
         i.value = patientId,
         i.system = "http://terminology.hl7.org/CodeSystem/v2-0203",
         e.request = create('BackboneElement') as req,
-        req.method = 'PUT',
-        req.url = append('Patient?identifier=http://terminology.hl7.org/CodeSystem/v2-0203|', patientId) then {
+        req.method = 'POST',
+        req.ifNoneExist = append('identifier=http://terminology.hl7.org/CodeSystem/v2-0203%7C', patientId),
+        req.url = 'Patient' then {
             motu.sex as s where $this = 'M' -> patient.gender = 'male' "male patient";
             motu.sex as s where $this = 'F' -> patient.gender = 'female' "female patient";
             motu.birthday as bd -> patient.birthDate = bd "patient birthday";

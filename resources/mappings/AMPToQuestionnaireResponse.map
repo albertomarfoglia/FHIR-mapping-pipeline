@@ -14,7 +14,7 @@ group AMPToQuestionnaireResponse(
     
     amp.date as date -> qr.authored = date "questionnaire date";
     
-    amp -> qr.questionnaire = "http://ahdbservices.it/fhir/Questionnaire/AMP" "questionnaire uri";
+    amp -> qr.questionnaire = "Questionnaire?name=AMP" "questionnaire uri";
 
     patient -> qr.source = create('Reference') as r then {
         patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";

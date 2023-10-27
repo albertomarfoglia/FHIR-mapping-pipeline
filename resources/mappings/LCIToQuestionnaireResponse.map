@@ -14,7 +14,7 @@ group LCIToQuestionnaireResponse(
     
     lci.date as date -> qr.authored = date "LCi Questionnaire date";
     
-    lci -> qr.questionnaire = "http://ahdbservices.it/fhir/Questionnaire/LCI" "LCI Questionnaire uri";
+    lci -> qr.questionnaire = "Questionnaire?name=LCI" "LCI Questionnaire uri";
 
     patient -> qr.source = create('Reference') as r then {
         patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
