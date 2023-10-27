@@ -1,11 +1,11 @@
 #!/usr/env/bin sh
 
 find resources/fhir/StructureDefinition -type f | ./resource_loader \
-    --fhir-server http://localhost:8080 \
+    --fhir-server http://localhost:8080/matchboxv3/fhir \
     --resource-type StructureDefinition
 
 find resources/mappings -type f | ./mappings_loader \
-    --fhir-server http://localhost:8080
+    --fhir-server http://localhost:8080/matchboxv3/fhir
 
 ./preprocessing \
     --output-directory output \
@@ -21,7 +21,7 @@ find resources/mappings -type f | ./mappings_loader \
     --rename-file preprocessing.rename.json
 
 ./conversion \
-    --matchbox-server http://localhost:8080 \
+    --matchbox-server http://localhost:8080/matchboxv3/fhir \
     --index-value '''
 [ 
     { "filename": "output/hospital_stay.json", "map": "MotuHospitalStayToBundle" },
@@ -48,13 +48,13 @@ find resources/mappings -type f | ./mappings_loader \
 # Or you can pass the `--files` argument followed by the files.
 
 find bundles -type f | ./upload \
-    --fhir-server-url https://localhost:9443 \
+    --fhir-server-url https://localhost:9443/fhir-server/api/v4/ \
     --fhir-server-username fhiruser \
     --fhir-server-password password \
     --executor-threads 10
 
 ./upload \
-    --fhir-server-url https://localhost:9443 \
+    --fhir-server-url https://localhost:9443/fhir-server/api/v4/ \
     --fhir-server-username fhiruser \
     --fhir-server-password password \
     --executor-threads 10 \

@@ -16,7 +16,7 @@ def partition(pred, iterable):
 
 
 def upload_mapping(mapping, fhir_server):
-    url = f"{fhir_server}/matchboxv3/fhir/StructureMap"
+    url = f"{fhir_server}/StructureMap"
     headers = {
         "Accept": "application/fhir+xml;fhirVersion=4.0",
         "Content-Type": "text/fhir-mapping",

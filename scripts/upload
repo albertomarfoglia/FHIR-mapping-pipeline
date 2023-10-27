@@ -61,9 +61,8 @@ def main():
     def upload_bundle(filename):
         with open(filename, "r") as f:
             data = f.read()
-        url = f"{fhir_server_url}/fhir-server/api/v4/"
         response = requests.post(
-            url,
+            fhir_server_url,
             headers={"Content-Type": "application/json", "Accept": "application/json"},
             auth=(fhir_server_username, fhir_server_password),
             data=data,
