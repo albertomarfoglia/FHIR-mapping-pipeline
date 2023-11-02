@@ -23,9 +23,7 @@ def upload_resource(resource_type, file_path, fhir_server):
     }
     with open(file_path, "r") as file:
         content = file.read()
-    response = requests.post(url, headers=headers, data=content)
-    response.raise_for_status()
-    print(f"[{resource_type}] Uploaded successfully.")
+    return requests.post(url, headers=headers, data=content)
 
 
 def upload_static_resources(source_directory, fhir_server):
@@ -92,7 +90,7 @@ def main():
         )
         oks, failures = partition(lambda x: x[1].ok, responses)
         for name, ok in oks:
-            print("ok", name)
+            print(f"[{name}] Uploaded successfully.")
         for name, fail in failures:
             print(
                 f"E: Couldn't upload {name} (error {fail.status_code})", file=sys.stderr
