@@ -224,10 +224,10 @@ group main(source motuhs : MotuHospitalStay, target bundle : Bundle) {
                             req.method = 'POST',
                             evaluate(prostheticKneeId, replace(' ', '+').replace('|', '\\|')) as pkid,
                             req.ifNoneExist = append("identifier=http://ahdbservices.it%7C", pkid),
-                            req.url = 'Device',
-                            e.resource = create('Device') as device,
-                            device.id = uuid() as uuid,
-                            device.identifier as i, 
+                            req.url = 'DeviceDefinition',
+                            e.resource = create('DeviceDefinition') as deviceDefinition,
+                            deviceDefinition.id = uuid() as uuid,
+                            deviceDefinition.identifier as i, 
                             i.value = prostheticKneeId,
                             i.system = "http://ahdbservices.it",
                             e.fullUrl = append('urn:uuid:', uuid),
@@ -237,7 +237,7 @@ group main(source motuhs : MotuHospitalStay, target bundle : Bundle) {
                             req.method = 'POST',
                             req.url = 'DeviceRequest',
                             e.resource = create('DeviceRequest') as deviceRequest
-                            then MotuKneeToEncounter(patient, encounter, device, deviceRequest) "prosthesis";
+                            then MotuKneeToEncounter(patient, encounter, deviceDefinition, deviceRequest) "prosthesis";
 
                         motuhs.rehab as rehab -> 
                             bundle.entry as e,
@@ -432,8 +432,8 @@ group MotuHospitalizationToEncounter(
         cc.coding as coding,
         coding.code = "77000007",
         coding.system = "http://snomed.info/sct",
-        coding.display = "Post-amputation rehabilitation",
-        cc.text = r "Encounter Reason";
+        // cc.text = r,
+        coding.display = "Post-amputation rehabilitation" "Encounter Reason";
 
     mh -> 
         encounter.account = create('Reference') as r then {
@@ -775,7 +775,7 @@ group MotuRehabToCarePlan(
 group MotuKneeToEncounter(
     source patient : Patient,
     source encounter : Encounter,
-    source device : Device,
+    source deviceDefinition : DeviceDefinition,
     target deviceRequest : DeviceRequest,
 ) {
 
@@ -785,9 +785,9 @@ group MotuKneeToEncounter(
         patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
     } "DeviceRequest subject";
 
-    device -> deviceRequest.code = create('Reference') as r then {
-        device.id as d_id -> r.reference = append("urn:uuid:", d_id) "reference";
-    } "DeviceRequest device";
+    deviceDefinition -> deviceRequest.code = create('Reference') as r then {
+        deviceDefinition.id as d_id -> r.reference = append("urn:uuid:", d_id) "reference";
+    } "DeviceRequest deviceDefinition";
 
     encounter -> deviceRequest.encounter = create('Reference') as r then {
         encounter.id as e_id -> r.reference = append("urn:uuid:", e_id) "reference";

@@ -7,13 +7,26 @@ services:
       - 8080:8080
     # volumes:
     #   - ./apps/:/apps/
-
-  fhir-server:
-    image: ghcr.io/linuxforhealth/fhir-server
+  
+  hapi-fhir-server:
+    image: "hapiproject/hapi:latest"
     ports:
-      - "9443:9443"
+      - "8081:8080"
+    volumes:
+      - ./data/hapi/application.yaml:/data/hapi/application.yaml
+      - hapi-data:/data/hapi
     environment:
-      - BOOTSTRAP_DB=true
-      - FHIR_USER_PASSWORD=password
-      - FHIR_ADMIN_PASSWORD=password
+      SPRING_CONFIG_LOCATION: '/data/hapi/application.yaml'
+volumes:
+    hapi-data:
+        external: true
+
+  # ibm-fhir-server:
+  #   image: ghcr.io/linuxforhealth/fhir-server
+  #   ports:
+  #     - "9443:9443"
+  #   environment:
+  #     - BOOTSTRAP_DB=true
+  #     - FHIR_USER_PASSWORD=password
+  #     - FHIR_ADMIN_PASSWORD=password
 

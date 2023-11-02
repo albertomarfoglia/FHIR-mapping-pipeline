@@ -2,48 +2,48 @@ map "http://ahdbservices.it/fhir/StructureMap/MotuKneeToBundle" = "MotuKneeToBun
 
 uses "http://hl7.org/fhir/StructureDefinition/MotuKnee" alias MotuKnee as source
 uses "http://hl7.org/fhir/StructureDefinition/Bundle" alias Bundle as target
-uses "http://hl7.org/fhir/StructureDefinition/Device" alias Device as target
+uses "http://hl7.org/fhir/StructureDefinition/DeviceDefinition" alias DeviceDefinition as target
 
 group main(source motuk : MotuKnee, target bundle : Bundle) { 
     motuk as mk then {
         mk.prostheticKnee as prostheticKneeId ->
             bundle.type = 'transaction',
             bundle.entry as e,
-            e.resource = create('Device') as device,
+            e.resource = create('DeviceDefinition') as deviceDefinition,
             e.request = create('BackboneElement') as req,
             req.method = 'POST',
             evaluate(prostheticKneeId, replace(' ', '+').replace('|', '\\|')) as pkid,
             req.ifNoneExist = append("identifier=http://ahdbservices.it%7C", pkid),
-            req.url = 'Device'
-            then MotuKneeToDevice(mk, device) "MotuKnee";
+            req.url = 'DeviceDefinition'
+            then MotuKneeToDeviceDefinition(mk, deviceDefinition) "MotuKnee";
     } "MotuKnee";
 }
 
-group MotuKneeToDevice(
+group MotuKneeToDeviceDefinition(
     source mf : MotuKnee,
-    target device : Device,
+    target deviceDefinition : DeviceDefinition,
 ) {
-    mf.manufacturer as man -> device.manufacturer = man "Device Manufacturer";
+    // mf.manufacturer as man -> device.manufacturer = man "Device Manufacturer";
     
-    mf.firstYearOnMarket as fyom -> device.manufactureDate = fyom "Manufacture Date";
+    // mf.firstYearOnMarket as fyom -> device.manufactureDate = fyom "Manufacture Date";
 
     mf.prostheticKnee as prostheticKnee -> 
-        device.identifier as i, 
+        deviceDefinition.identifier as i, 
         i.value = prostheticKnee,
         i.system = "http://ahdbservices.it",
-        device.deviceName as be,
+        deviceDefinition.deviceName as be,
         be.name = prostheticKnee,
-        be.type = "model-name" "Device Name";
+        be.type = "model-name" "DeviceDefinition Name";
 
     mf ->
-        device.type = create('CodeableConcept') as cc,
+        deviceDefinition.type = create('CodeableConcept') as cc,
         cc.coding as coding,
         coding.code = "109228008",
         coding.system = "http://snomed.info/sct",
-        coding.display = "Knee joint prosthesis" "Device Type SNOMED-CT code";
+        coding.display = "Knee joint prosthesis" "DeviceDefinition Type SNOMED-CT code";
 
     mf.manualLock where $this = true -> 
-        device.property as p,
+        deviceDefinition.property as p,
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
         coding.code = "701702002",
@@ -51,7 +51,7 @@ group MotuKneeToDevice(
         coding.display = "Single-axis manual lock knee prosthesis" "Manual Lock SNOMED-CT code";
     
     mf.polycentric where $this = true -> 
-        device.property as p,
+        deviceDefinition.property as p,
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
         coding.code = "701409005",
@@ -59,7 +59,7 @@ group MotuKneeToDevice(
         coding.display = " Polycentric mechanical knee prosthesis" "Polycentric SNOMED-CT code";
     
     mf.weight as weight -> 
-        device.property as p,
+        deviceDefinition.property as p,
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
         coding.code = "726527001",
@@ -72,7 +72,7 @@ group MotuKneeToDevice(
         vq.unit = "per kilogram" "Weight SNOMED-CT code";
 
     mf.mpk where $this = true ->
-        device.property as p,
+        deviceDefinition.property as p,
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
         coding.code = "MPK",
@@ -80,7 +80,7 @@ group MotuKneeToDevice(
         coding.display = "Microprocessor-Controlled (MPK)" "MPK code";
 
     mf.active where $this = true ->
-        device.property as p,
+        deviceDefinition.property as p,
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
         coding.code = "Active",
@@ -88,7 +88,7 @@ group MotuKneeToDevice(
         coding.display = "Active" "Active code";
 
     mf.patientMaximumWeight as maximumWeight ->
-        device.property as p,
+        deviceDefinition.property as p,
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
         coding.code = "PatientMaximumWeight",
@@ -101,7 +101,7 @@ group MotuKneeToDevice(
         quantity.unit = "kilogram" "Patient Maximum Weight code";
 
     mf.patientActivityLevel ->
-        device.property as p,
+        deviceDefinition.property as p,
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
         coding.code = "PatientActivityLevel",
@@ -110,7 +110,7 @@ group MotuKneeToDevice(
         // TODO: how to manage the serval formats of patient activity level
 
     mf.waterResistant where $this = true ->
-        device.property as p,
+        deviceDefinition.property as p,
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
         coding.code = "Water-Resistant",
@@ -118,7 +118,7 @@ group MotuKneeToDevice(
         coding.display = "Water Resistant" "Water Resistant code";
 
     mf.category as category where $this = true ->
-        device.property as p,
+        deviceDefinition.property as p,
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
         coding.code = "Category",
@@ -126,11 +126,11 @@ group MotuKneeToDevice(
         coding.display = "Knee Category" "Knee Category";
 
     mf.notes as notes -> 
-        device.note as ann,
-        ann.text = notes "Device notes";
+        deviceDefinition.note as ann,
+        ann.text = notes "DeviceDefinition notes";
 
     mf.link as link -> 
-        device.contact as cp,
+        deviceDefinition.contact as cp,
         cp.system = 'url',
         cp.value = link "Contact point";
 }
