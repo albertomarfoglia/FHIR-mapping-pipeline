@@ -70,7 +70,8 @@ def main():
         t1, t2 = tee(map(lambda x: x.strip(), file_list))
         responses = zip(t1, executor.map(upload_mapping, t2, repeat(fhir_server)))
         oks, failures = partition(lambda x: x[1].ok, responses)
-            print(f"[{mapping}] Uploaded successfully.")
+        for name, ok in oks:
+            print(f"[{name}] Uploaded successfully.")
         for name, fail in failures:
             print(
                 f"E: Couldn't upload {name} (error {fail.status_code})", file=sys.stderr

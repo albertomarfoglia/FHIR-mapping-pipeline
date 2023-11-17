@@ -28,6 +28,10 @@ group MotuKneeToDeviceDefinition(
     // mf.firstYearOnMarket as fyom -> device.manufactureDate = fyom "Manufacture Date";
 
     mf.prostheticKnee as prostheticKnee -> 
+        deviceDefintion.deviceName = create('BackboneElement') as deviceName,
+        deviceName.type = "model-name",
+        deviceName.name = prostheticKnee,
+        // The identifier might be removed
         deviceDefinition.identifier as i, 
         i.value = prostheticKnee,
         i.system = "http://ahdbservices.it",
@@ -66,7 +70,7 @@ group MotuKneeToDeviceDefinition(
         coding.system = "http://snomed.info/sct",
         coding.display = "Weight", 
         p.valueQuantity as vq,
-        // vq.value = weight, TODO remove 'kg' next the weight value
+        vq.value = weight,
         vq.system = "http://unitsofmeasure.org",
         vq.code = "/kg",
         vq.unit = "per kilogram" "Weight SNOMED-CT code";

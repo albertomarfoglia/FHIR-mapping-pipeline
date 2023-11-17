@@ -21,9 +21,9 @@ def send_row_to_matchbox(matchbox_server, map, payload):
     return response.text
 
 
-def convert_row(matchbox_server, map, payload, output_directory, n):
+def convert_row(matchbox_server, map, payload, output_directory, output_filename):
     bundle = send_row_to_matchbox(matchbox_server, map, payload)
-    output_file = os.path.join(output_directory, f"Bundle_{n}.json")
+    output_file = os.path.join(output_directory, output_filename)
     with open(output_file, "w") as f:
         f.write(bundle)
 
@@ -104,7 +104,7 @@ It requires an index input file in the following form:
                             map=entry["map"],
                             payload=item,
                             output_directory=output_directory,
-                            n=c,
+                            output_filename=f"{entry['map']}_{c}.json"
                         )
                     )
                     c += 1
@@ -112,6 +112,7 @@ It requires an index input file in the following form:
                 # for future in futures:
                 #     print(future.result())
                 print(f"[{entry['map']}] All bundles saved (count={c}).")
+                c = 0
 
 
 if __name__ == "__main__":

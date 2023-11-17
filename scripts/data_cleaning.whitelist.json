@@ -1,5 +1,6 @@
 {
     "hospital_stay": {
+        "AnonymousID": "anonymousId",
         "AdmissionDate": "hospitalization.admissionDate",
         "AMPAdmissionDate": "ampAdmission.date",
         "AMPAdmissionProNopro": "ampAdmission.proNopro",
@@ -10,7 +11,6 @@
         "AmputationCause": "amputation.cause",
         "AmputationDate": "amputation.date",
         "AmputationSide": "amputation.side",
-        "AnonymousID": "anonymousId",
         "BarthelAdmissionDate": "barthelAdmission.date",
         "BarthelAdmissionDress": "barthelAdmission.dress",
         "BarthelAdmissionHygiene": "barthelAdmission.hygiene",
@@ -80,6 +80,7 @@
         "MorseDischargeMobility": "morseDischarge.mobility",
         "MorseDischargePathologies": "morseDischarge.pathologies",
         "MorseDischargeTransfer": "morseDischarge.transfer",
+        "nComorbidities": "nComorbidities",
         "PainBack": "pain.back",
         "PainControlateralKnee": "pain.contralateralKnee",
         "PainControlaterLimb": "pain.contralateralLimb",
@@ -120,6 +121,7 @@
         "WearingProsthesis": "wearingProsthesis",
         "FallActivity": "fallActivity",
         "Injury": "injury",
+        "NearFall": "nearFall",
         "Notes": "notes"
     },
     "knee": {
@@ -134,7 +136,6 @@
         "PatientMaximumWeight": "patientMaximumWeight",
         "PatientActivityLevel": "patientActivityLevel",
         "WaterResistant": "waterResistant",
-        "FirstYearOnMarket": "firstYearOnMarket",
         "Link": "link",
         "Notes": "notes",
         "Category": "category"

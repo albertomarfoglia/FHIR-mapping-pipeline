@@ -49,8 +49,11 @@ group main(source motuhs : MotuHospitalStay, target bundle : Bundle) {
                     req.method = 'POST',
                     e.resource = create('Encounter') as encounter,
                     encounter.id = uuid() as uuid,
+                    encounter.identifier as i, 
+                    i.value = append("@", patientId, "$", admissionDate),
+                    i.system = "http://ahdbservices.it/CodeSystem/motu-encounter-id",
                     req.url = 'Encounter',
-                    req.ifNoneExist = append('patient.identifier=http://terminology.hl7.org/CodeSystem/v2-0203%7C', patientId, "&", "date=ge", admissionDate, "&", "date=le", admissionDate),
+                    req.ifNoneExist = append('identifier=', "@", patientId, "$", admissionDate),
                     e.fullUrl = append('urn:uuid:', uuid),
 
                     bundle.entry as e,
@@ -73,6 +76,14 @@ group main(source motuhs : MotuHospitalStay, target bundle : Bundle) {
                             req.url = 'Observation',
                             e.resource = create('Observation') as o 
                             then MotuPainToObservation(pain, patient, encounter, o) "MotuPain Observation";
+
+                        motuhs.nComorbidities as nComorbidities ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'Observation',
+                            e.resource = create('Observation') as o
+                            then MotuComorbiditiesToObservation(nComorbidities, patient, encounter, o) "MotuComorbidities Observation";
                         
                         motuhs.barthelAdmission as barthelAdmission ->
                             bundle.entry as e,
@@ -226,6 +237,9 @@ group main(source motuhs : MotuHospitalStay, target bundle : Bundle) {
                             req.ifNoneExist = append("identifier=http://ahdbservices.it%7C", pkid),
                             req.url = 'DeviceDefinition',
                             e.resource = create('DeviceDefinition') as deviceDefinition,
+                            deviceDefinition.deviceName = create('BackboneElement') as deviceName,
+                            deviceName.type = "model-name",
+                            deviceName.name = prostheticKneeId,
                             deviceDefinition.id = uuid() as uuid,
                             deviceDefinition.identifier as i, 
                             i.value = prostheticKneeId,
@@ -237,7 +251,7 @@ group main(source motuhs : MotuHospitalStay, target bundle : Bundle) {
                             req.method = 'POST',
                             req.url = 'DeviceRequest',
                             e.resource = create('DeviceRequest') as deviceRequest
-                            then MotuKneeToEncounter(patient, encounter, deviceDefinition, deviceRequest) "prosthesis";
+                            then MotuKneeToEncounter(patient, encounter, deviceDefinition, deviceRequest) "MotuKnee To Encounter";
 
                         motuhs.rehab as rehab -> 
                             bundle.entry as e,
@@ -793,3 +807,31 @@ group MotuKneeToEncounter(
         encounter.id as e_id -> r.reference = append("urn:uuid:", e_id) "reference";
     } "DeviceRequest encounter";
 }
+
+group MotuComorbiditiesToObservation(
+    source nComorbidities : integer,
+    source patient : Patient,
+    source encounter : Encounter,
+    target observation : Observation,
+) {
+
+    nComorbidities -> observation.status = "final" "[nComorbidities] Observation status";
+    
+    nComorbidities -> 
+        observation.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "398192003",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Co-morbid conditions" "Co-morbid SNOMED-CT code";
+    
+    nComorbidities -> observation.value = nComorbidities "[nComorbidities] Observation value";
+
+    patient -> observation.subject = create('Reference') as r then {
+        patient.id as d_id -> r.reference = append("urn:uuid:", d_id) "[nComorbidities] subject reference";
+    } "[nComorbidities] Observation subject";
+
+    encounter -> observation.encounter = create('Reference') as r then {
+        encounter.id as e_id -> r.reference = append("urn:uuid:", e_id) "[nComorbidities] encounter reference";
+    } "[nComorbidities] Observation encounter";
+}
+

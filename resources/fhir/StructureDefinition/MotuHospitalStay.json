@@ -278,7 +278,7 @@
         "path": "MotuHospitalStay.kneeModelString",
         "definition": "MotuHospitalStay Knee Model String",
         "min": 0,
-        "max": 1,
+        "max": "*",
         "type": [
           {
             "code": "string"
@@ -294,6 +294,18 @@
         "type": [
           {
             "code": "http://ahdbservices.it/fhir/StructureDefinition/MotuRehab"
+          }
+        ]
+      },
+      {
+        "id": "MotuHospitalStay.nComorbidities",
+        "path": "MotuHospitalStay.nComorbidities",
+        "definition": "MotuHospitalStay Number of Comorbidities",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
           }
         ]
       }

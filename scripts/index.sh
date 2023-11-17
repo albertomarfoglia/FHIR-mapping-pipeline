@@ -1,37 +1,48 @@
 #!/usr/env/bin sh
 
-find resources/fhir/StructureDefinition -type f | ./resource_loader \
+find ../resources/fhir/StructureDefinition -type f | ./resource_loader \
     --fhir-server http://localhost:8080/matchboxv3/fhir \
     --resource-type StructureDefinition
 
-find resources/mappings -type f | ./mappings_loader \
+find ../resources/fhir/Questionnaire -type f | ./resource_loader \
+    --fhir-server http://localhost:8081/fhir \
+    --resource-type Questionnaire
+
+find ../resources/fhir/CodeSystem -type f | ./resource_loader \
+    --fhir-server http://localhost:8081/fhir \
+    --resource-type CodeSystem
+
+find ../resources/fhir/Organization -type f | ./resource_loader \
+    --fhir-server http://localhost:8081/fhir \
+    --resource-type Organization
+
+find ../resources/mappings -type f | ./mappings_loader \
     --fhir-server http://localhost:8080/matchboxv3/fhir
 
 ./preprocessing \
     --output-directory output \
     --index-value '''
 [
-    { "name": "hospital_stay", "file_path": "dataset/HospitalStay.csv", "resourceType": "MotuHospitalStay" },
-    { "name": "knee", "file_path": "dataset/Knee.csv", "resourceType": "MotuKnee" },
-    { "name": "patient", "file_path": "dataset/Patient.csv", "resourceType": "MotuPatient" },
-    { "name": "fall", "file_path": "dataset/Fall.csv", "resourceType": "MotuFall" },
-    { "name": "drug", "file_path": "dataset/DrugHospitalStay.csv", "resourceType": "MotuDrug" }
+    { "name": "knee", "file_path": "dataset/knee.clean.csv", "resourceType": "MotuKnee" },
+    { "name": "patient", "file_path": "dataset/patient.clean.csv", "resourceType": "MotuPatient" },
+    { "name": "hospital_stay", "file_path": "dataset/hospital_stay.clean.csv", "resourceType": "MotuHospitalStay" },
+    { "name": "fall", "file_path": "dataset/fall.clean.csv", "resourceType": "MotuFall" },
+    { "name": "drug", "file_path": "dataset/drug.clean.csv", "resourceType": "MotuDrug" }
 ]''' \
-    --types-file preprocessing.types.json \
-    --rename-file preprocessing.rename.json
+    --types-file data_cleaning.types.json
 
 ./conversion \
     --matchbox-server http://localhost:8080/matchboxv3/fhir \
     --index-value '''
 [ 
-    { "filename": "output/hospital_stay.json", "map": "MotuHospitalStayToBundle" },
-    { "filename": "output/knee.json", "map": "MotuKneeToBundle" },
-    { "filename": "output/fall.json", "map": "MotuFallToBundle" }, 
     { "filename": "output/patient.json", "map": "MotuPatientToBundle" },
+    { "filename": "output/knee.json", "map": "MotuKneeToBundle" },
+    { "filename": "output/hospital_stay.json", "map": "MotuHospitalStayToBundle" },
+    { "filename": "output/fall.json", "map": "MotuFallToBundle" }, 
     { "filename": "output/drug.json", "map": "MotuDrugToBundle" }
 ]''' \
     --output-directory bundles \
-    --executor-threads 10
+    --executor-threads 20
 
 # Standard input can be used to pass file list, so that it can be further
 # manipulated like:
@@ -47,15 +58,43 @@ find resources/mappings -type f | ./mappings_loader \
 #
 # Or you can pass the `--files` argument followed by the files.
 
-find bundles -type f | ./upload \
-    --fhir-server-url https://localhost:9443/fhir-server/api/v4/ \
-    --fhir-server-username fhiruser \
-    --fhir-server-password password \
-    --executor-threads 10
+# find bundles -type f | ./upload \
+#     --fhir-server-url http://localhost:8081/fhir \
+#     --fhir-server-username fhiruser \
+#     --fhir-server-password password \
+#     --executor-threads 16
 
 ./upload \
-    --fhir-server-url https://localhost:9443/fhir-server/api/v4/ \
+    --fhir-server-url http://localhost:8081/fhir \
     --fhir-server-username fhiruser \
     --fhir-server-password password \
-    --executor-threads 10 \
-    --files bundles/Bundle{0,1,2,3}.json
+    --executor-threads 20 \
+    --files bundles/MotuPatientToBundle_*.json
+
+./upload \
+    --fhir-server-url http://localhost:8081/fhir \
+    --fhir-server-username fhiruser \
+    --fhir-server-password password \
+    --executor-threads 20 \
+    --files bundles/MotuKneeToBundle_*.json
+
+./upload \
+    --fhir-server-url http://localhost:8081/fhir \
+    --fhir-server-username fhiruser \
+    --fhir-server-password password \
+    --executor-threads 20 \
+    --files bundles/MotuHospitalStayToBundle_*.json
+
+./upload \
+    --fhir-server-url http://localhost:8081/fhir \
+    --fhir-server-username fhiruser \
+    --fhir-server-password password \
+    --executor-threads 20 \
+    --files bundles/MotuFallToBundle_*.json
+
+./upload \
+    --fhir-server-url http://localhost:8081/fhir \
+    --fhir-server-username fhiruser \
+    --fhir-server-password password \
+    --executor-threads 20 \
+    --files bundles/MotuDrugToBundle_*.json
