@@ -28,7 +28,7 @@ group MotuKneeToDeviceDefinition(
     // mf.firstYearOnMarket as fyom -> device.manufactureDate = fyom "Manufacture Date";
 
     mf.prostheticKnee as prostheticKnee -> 
-        deviceDefintion.deviceName = create('BackboneElement') as deviceName,
+        deviceDefinition.deviceName = create('BackboneElement') as deviceName,
         deviceName.type = "model-name",
         deviceName.name = prostheticKnee,
         // The identifier might be removed
