@@ -1,26 +1,32 @@
-#!/usr/env/bin sh
+#!/usr/bin/env sh
 
-find ../resources/fhir/StructureDefinition -type f | fpu-resource-uploader \
+set -e
+
+jupyter nbconvert --to html \
+    --execute ./scripts/data_cleaning.ipynb \
+    --stdout > data_cleaning.html
+
+find resources/fhir/StructureDefinition -type f | fpu-resource-uploader \
     --fhir-server http://localhost:8080/matchboxv3/fhir \
     --resource-type StructureDefinition
 
-find ../resources/fhir/Questionnaire -type f | fpu-resource-uploader \
+find resources/fhir/Questionnaire -type f | fpu-resource-uploader \
     --fhir-server http://localhost:8081/fhir \
     --resource-type Questionnaire
 
-find ../resources/fhir/CodeSystem -type f | fpu-resource-uploader \
+find resources/fhir/CodeSystem -type f | fpu-resource-uploader \
     --fhir-server http://localhost:8081/fhir \
     --resource-type CodeSystem
 
-find ../resources/fhir/ValueSet -type f | fpu-resource-uploader \
+find resources/fhir/ValueSet -type f | fpu-resource-uploader \
     --fhir-server http://localhost:8081/fhir \
     --resource-type ValueSet
 
-find ../resources/fhir/Organization -type f | fpu-resource-uploader \
+find resources/fhir/Organization -type f | fpu-resource-uploader \
     --fhir-server http://localhost:8081/fhir \
     --resource-type Organization
 
-find ../resources/mappings -type f | fpu-mappings-uploader \
+find resources/mappings -type f | fpu-mappings-uploader \
     --fhir-server http://localhost:8080/matchboxv3/fhir
 
 fpu-csv-to-json \
@@ -33,7 +39,7 @@ fpu-csv-to-json \
     { "name": "fall", "file_path": "dataset/fall.clean.csv", "resourceType": "MotuFall" },
     { "name": "drug", "file_path": "dataset/drug.clean.csv", "resourceType": "MotuDrug" }
 ]''' \
-    --types-file data_cleaning.types.json
+    --types-file ./scripts/csv-to-json-types.json
 
 fpu-conversion \
     --matchbox-server http://localhost:8080/matchboxv3/fhir \
