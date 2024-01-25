@@ -1,0 +1,837 @@
+map "http://ahdbservices.it/fhir/StructureMap/MotuHospitalStayToBundle" = "MotuHospitalStayToBundle"
+
+uses "http://hl7.org/fhir/StructureDefinition/MotuHospitalStay" alias MotuHospitalStay as source
+uses "http://ahdbservices.it/fhir/StructureDefinition/MotuPain" alias MotuPain as source
+uses "http://ahdbservices.it/fhir/StructureDefinition/MotuRehab" alias MotuRehab as source
+uses "http://ahdbservices.it/fhir/StructureDefinition/MotuHospitalization" alias MotuHospitalization as source
+uses "http://ahdbservices.it/fhir/StructureDefinition/MotuAmputation" alias MotuAmputation as source
+uses "http://hl7.org/fhir/StructureDefinition/Bundle" alias Bundle as target
+uses "http://hl7.org/fhir/StructureDefinition/Condition" alias Condition as target
+uses "http://hl7.org/fhir/StructureDefinition/Encounter" alias Encounter as target
+uses "http://hl7.org/fhir/StructureDefinition/CarePlan" alias CarePlan as target
+
+imports "http://ahdbservices.it/fhir/StructureMap/LCIToQuestionnaireResponse"
+imports "http://ahdbservices.it/fhir/StructureMap/BarthelToQuestionnaireResponse"
+imports "http://ahdbservices.it/fhir/StructureMap/MorseToQuestionnaireResponse"
+imports "http://ahdbservices.it/fhir/StructureMap/RERMultifToQuestionnaireResponse"
+imports "http://ahdbservices.it/fhir/StructureMap/AMPToQuestionnaireResponse"
+
+
+group main(source motuhs : MotuHospitalStay, target bundle : Bundle) { 
+    motuhs.anonymousId as patientId ->
+        bundle.type = 'transaction',
+
+        bundle.entry as e,
+        e.resource = create('Patient') as patient,
+        patient.id = uuid() as uuid,
+        patient.identifier as i, 
+        i.value = patientId,
+        i.system = "http://terminology.hl7.org/CodeSystem/v2-0203",
+        e.request = create('BackboneElement') as req,
+        req.method = 'POST',
+        req.url = 'Patient', 
+        req.ifNoneExist = append("identifier=http://terminology.hl7.org/CodeSystem/v2-0203%7C", patientId),
+        e.fullUrl = append('urn:uuid:', uuid) 
+        
+        then {
+            motuhs.hospitalization as h then {
+                h.admissionDate as admissionDate ->
+                    bundle.entry as e,
+                    e.request = create('BackboneElement') as req,
+                    req.method = 'POST',
+                    req.url = 'Account',
+                    e.resource = create('Account') as account,
+                    account.id = uuid() as uuid,
+                    e.fullUrl = append('urn:uuid:', uuid),
+                
+                    bundle.entry as e,
+                    e.request = create('BackboneElement') as req,
+                    req.method = 'POST',
+                    e.resource = create('Encounter') as encounter,
+                    encounter.id = uuid() as uuid,
+                    encounter.identifier as i, 
+                    i.value = append("@", patientId, "$", admissionDate),
+                    i.system = "http://ahdbservices.it/CodeSystem/motu-encounter-id",
+                    req.url = 'Encounter',
+                    req.ifNoneExist = append('identifier=', "@", patientId, "$", admissionDate),
+                    e.fullUrl = append('urn:uuid:', uuid),
+
+                    bundle.entry as e,
+                    e.request = create('BackboneElement') as req,
+                    req.method = 'POST',
+                    req.url = 'Coverage',
+                    e.resource = create('Coverage') as coverage,
+                    coverage.id = uuid() as uuid,
+                    e.fullUrl = append('urn:uuid:', uuid)
+
+                    then {
+                        h then MotuHospitalizationToEncounter(h, patient, account, encounter) "Hospitalization Encounter";
+                        h then MotuHospitalizationToAccount(h, patient, coverage, account) "Hospitalization Account";
+                        h then MotuHospitalizationToCoverage(h, patient, coverage) "Hospitalization Coverage";
+
+                        motuhs.pain as pain ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'Observation',
+                            e.resource = create('Observation') as o 
+                            then MotuPainToObservation(pain, patient, encounter, o) "MotuPain Observation";
+
+                        motuhs.nComorbidities as nComorbidities ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'Observation',
+                            e.resource = create('Observation') as o
+                            then MotuComorbiditiesToObservation(nComorbidities, patient, encounter, o) "MotuComorbidities Observation";
+                        
+                        motuhs.barthelAdmission as barthelAdmission ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'QuestionnaireResponse',
+                            e.resource = create('QuestionnaireResponse') as qr
+                            then BarthelToQuestionnaireResponse(barthelAdmission, patient, encounter, qr) "Barthel Admission";
+
+                        motuhs.barthelMid as barthelMid ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'QuestionnaireResponse',
+                            e.resource = create('QuestionnaireResponse') as qr
+                            then BarthelToQuestionnaireResponse(barthelMid, patient, encounter, qr) "Barthel Mid";
+
+                        motuhs.barthelDischarge as barthelDischarge ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'QuestionnaireResponse',
+                            e.resource = create('QuestionnaireResponse') as qr
+                            then BarthelToQuestionnaireResponse(barthelDischarge, patient, encounter, qr) "Barthel Discharge";
+
+                        motuhs.rermultifAdmission as rermultifAdmission ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'QuestionnaireResponse',
+                            e.resource = create('QuestionnaireResponse') as qr
+                            then RERMultifToQuestionnaireResponse(rermultifAdmission, patient, encounter, qr) "RERMultif Admission";
+                        
+                        motuhs.rermultifDischarge as rermultifDischarge ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'QuestionnaireResponse',
+                            e.resource = create('QuestionnaireResponse') as qr 
+                            then RERMultifToQuestionnaireResponse(rermultifDischarge, patient, encounter, qr) "RERMultif Discharge";
+                        
+                        motuhs.morseAdmission as morseAdmission ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'QuestionnaireResponse',
+                            e.resource = create('QuestionnaireResponse') as qr
+                            then MorseToQuestionnaireResponse(morseAdmission, patient, encounter, qr) "Morse Admission";
+
+                        motuhs.morseDischarge as morseDischarge ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'QuestionnaireResponse',
+                            e.resource = create('QuestionnaireResponse') as qr
+                            then MorseToQuestionnaireResponse(morseDischarge, patient, encounter, qr) "Morse Discharge";
+
+                        motuhs.morseChange as morseChange ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'QuestionnaireResponse',
+                            e.resource = create('QuestionnaireResponse') as qr
+                            then MorseToQuestionnaireResponse(morseChange, patient, encounter, qr) "Morse Change";
+
+                        motuhs.ampAdmission as ampAdmission ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'QuestionnaireResponse',
+                            e.resource = create('QuestionnaireResponse') as qr
+                            then AMPToQuestionnaireResponse(ampAdmission, patient, encounter, qr) "AMP Admission";
+                        
+                        motuhs.ampDischarge as ampDischarge ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'QuestionnaireResponse',
+                            e.resource = create('QuestionnaireResponse') as qr
+                            then AMPToQuestionnaireResponse(ampDischarge, patient, encounter, qr) "AMP Discharge";
+
+                        motuhs.lciInitial as lciInitial ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'QuestionnaireResponse',
+                            e.resource = create('QuestionnaireResponse') as qr 
+                            then LCIToQuestionnaireResponse(lciInitial, patient, encounter, qr) "LCI Initial";
+
+                        motuhs.lciDischarge as lciDischarge ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'QuestionnaireResponse',
+                            e.resource = create('QuestionnaireResponse') as qr
+                            then LCIToQuestionnaireResponse(lciDischarge, patient, encounter, qr) "LCI Discharge";
+
+                        motuhs.amputation as amputation ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'Procedure',
+                            e.resource = create('Procedure') as procedure
+                            then MotuAmputationToProcedure(amputation, patient, encounter, procedure) "Amputation";
+
+                        motuhs.twtInitial as twtInitial ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'Observation',
+                            e.resource = create('Observation') as observation
+                            then MotuTwtToObservation(twtInitial, patient, encounter, observation) "TWT initial";
+
+                        motuhs.twtDischarge as twtDischarge ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'Observation',
+                            e.resource = create('Observation') as observation
+                            then MotuTwtToObservation(twtDischarge, patient, encounter, observation) "TWT discharge";
+                        
+                        motuhs.weight as weight ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'Observation',
+                            e.resource = create('Observation') as observation
+                            then MotuWeightToObservation(weight, patient, encounter, observation) "Patient Weight";
+
+                        motuhs.height as height ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'Observation',
+                            e.resource = create('Observation') as observation
+                            then MotuHeightToObservation(height, patient, encounter, observation) "Patient Height";
+
+                        motuhs.diabetes as diabetes where $this = true ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'Condition',
+                            e.resource = create('Condition') as condition
+                            then MotuDiabetesToCondition(diabetes, patient, encounter, condition) "Patient Diabetes"; 
+
+                        motuhs.prostheticKnee as prostheticKneeId ->
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            evaluate(prostheticKneeId, replace(' ', '+').replace('|', '\\|')) as pkid,
+                            req.ifNoneExist = append("identifier=http://ahdbservices.it%7C", pkid),
+                            req.url = 'DeviceDefinition',
+                            e.resource = create('DeviceDefinition') as deviceDefinition,
+                            deviceDefinition.deviceName = create('BackboneElement') as deviceName,
+                            deviceName.type = "model-name",
+                            deviceName.name = prostheticKneeId,
+                            deviceDefinition.id = uuid() as uuid,
+                            deviceDefinition.identifier as i, 
+                            i.value = prostheticKneeId,
+                            i.system = "http://ahdbservices.it",
+                            e.fullUrl = append('urn:uuid:', uuid),
+
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'DeviceRequest',
+                            e.resource = create('DeviceRequest') as deviceRequest
+                            then MotuKneeToEncounter(patient, encounter, deviceDefinition, deviceRequest) "MotuKnee To Encounter";
+
+                        motuhs.rehab as rehab -> 
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'Goal',
+                            e.resource = create('Goal') as goal,
+                            goal.id = uuid() as uuid,
+                            e.fullUrl = append('urn:uuid:', uuid),
+
+                            bundle.entry as e,
+                            e.request = create('BackboneElement') as req,
+                            req.method = 'POST',
+                            req.url = 'CarePlan',
+                            e.resource = create('CarePlan') as careplan
+
+                            then {
+                                rehab then MotuRehabToGoal(rehab, patient, goal) "Patient Rehabilitation Goal";
+                                rehab then MotuRehabToCarePlan(patient, encounter, goal, careplan) "Link Rehabilitation Careplan";
+                            } "Rehabilitation";
+                        } "MotuHospitalization";
+            } "MotuHospitalization to resources";
+        } "Hospitalization";
+}
+
+group MotuPainToObservation(
+    source mp : MotuPain,
+    source patient : Patient,
+    source encounter : Encounter,
+    target observation : Observation,
+) {
+
+    mp -> observation.status = "registered" "Observation status";
+    mp -> 
+        observation.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "72514-3",
+        coding.system = "http://loinc.org/",
+        coding.display = "Pain severity 0-10 Score Reported" "Pain LOINC code";
+
+    patient -> observation.subject = create('Reference') as r then {
+        patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
+    } "MotuPain Observation subject";
+
+    encounter -> observation.encounter = create('Reference') as r then {
+        encounter.id as e_id -> r.reference = append("urn:uuid:", e_id) "reference";
+    } "MotuPain Observation encounter";
+    
+    mp.back as pb ->
+        observation.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "77568009",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Structure of back of trunk",
+        oc.value = create('Quantity') as q,
+        q.value = pb "Back SNOMED-CT code";
+
+    mp.contralateralLimb as pb ->
+        observation.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "66019005",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Limb structure (body structure)",
+        oc.value = create('Quantity') as q,
+        q.value = pb "Limb SNOMED-CT code";
+
+    mp.contralateralKnee as pb ->
+        observation.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "72696002",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Knee region structure (body structure)",
+        oc.value = create('Quantity') as q,
+        q.value = pb "Knee SNOMED-CT code";
+
+    mp.stump as pb ->
+        observation.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "38033009",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Stump",
+        oc.value = create('Quantity') as q,
+        q.value = pb "Stump SNOMED-CT code";
+
+    mp.phantomLimb as pb ->
+        observation.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "193114000",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Phantom limb (disorder)",
+        oc.value = create('Quantity') as q,
+        q.value = pb "Phantom Limb SNOMED-CT code";
+}
+
+group MotuHospitalizationToCoverage(
+    source mh : MotuHospitalization,
+    source patient : Patient,
+    target cv : Coverage,
+) {
+    mh -> cv.status = "active" "Coverage status";
+
+    mh ->
+        cv.payor = create('Reference') as r then {
+            patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "Private reference";
+        } "Coverage private payor"; // Fallback reference TODO always add the private payor
+
+    patient -> cv.beneficiary = create('Reference') as r then {
+        patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
+    } "Coverage beneficiary";
+
+    mh.payer as py where $this = 'ASL' -> 
+        cv.payor = create('Reference') as r then {
+            mh -> r.reference = "Organization?name=ASL" "ASL reference"; // TODO create Organization
+        } "Coverage ASL payor";
+
+    mh.payer as py where $this = 'INAIL' -> 
+        cv.payor = create('Reference') as r then {
+            mh -> r.reference = "Organization?name=INAIL" "INAL reference";
+        } "Coverage ASL payor";
+}
+
+group MotuHospitalizationToAccount(
+    source mh : MotuHospitalization,
+    source patient : Patient,
+    source cv : Coverage,
+    target account : Account,
+) {
+    mh -> account.status = "inactive" "Account status";
+
+    mh.payer -> 
+        account.coverage = create('BackboneElement') as be,
+        be.coverage = create('Reference') as r then {
+            cv.id as cv_id -> r.reference = append("urn:uuid:", cv_id) "reference";
+        } "Account coverage";
+
+    patient -> account.subject = create('Reference') as r then {
+        patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
+    } "Account subject";
+}
+
+group MotuHospitalizationToEncounter(
+    source mh : MotuHospitalization,
+    source patient : Patient,
+    source account : Account,
+    target encounter : Encounter,
+) {
+
+    mh -> encounter.status = "finished" "Encounter status";
+
+    mh -> 
+        encounter.class = create("Coding") as coding,
+        coding.code = "IMP",
+        coding.system = "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+        coding.display = "inpatient encounter" "Encounter class";
+
+    mh.admissionDate as ad then {
+        mh.dischargeDate as dd -> 
+            encounter.period = create('Period') as period,
+            period.start = ad,
+            period.end = dd "Create Period";
+    } "Encounter Period";
+
+    mh.firstDeliveryRenewal where $this = "Renewal" ->
+        encounter.hospitalization = create('BackboneElement') as be,
+        be.reAdmission = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "R",
+        coding.system = "http://terminology.hl7.org/CodeSystem/v2-0092",
+        coding.display = "Re-admission" "Encounter admission";
+
+    mh -> 
+        encounter.type as t,
+        t.coding as coding,
+        coding.code = "C25179",
+        coding.system = "http://ncithesaurus-stage.nci.nih.gov",
+        coding.display = "Hospitalization" "Encounter NCIT code";
+
+    mh.lengthOfStay as los ->
+        encounter.length = create('Duration') as l,
+        l.value = los,
+        l.unit = "day",
+        l.system = "http://unitsofmeasure.org",
+        l.code = "d" "Encounter length of stay";
+    
+    // mh.reason as r ->
+    //     encounter.reasonCode = create('CodeableConcept') as cc,
+    //     cc.coding as coding,
+    //     coding.code = "77000007",
+    //     coding.system = "http://snomed.info/sct",
+    //     // cc.text = r,
+    //     coding.display = "Post-amputation rehabilitation" "Encounter Reason";
+
+    mh -> 
+        encounter.account = create('Reference') as r then {
+            account.id as a_id -> r.reference = append("urn:uuid:", a_id) "reference";
+        } "Encounter account"; 
+
+    // Encounter v5.0
+    // mh.admissionDate as ad -> encounter.plannedStartDate = ad "Admission date";
+    // mh.dischargeDate as dd -> encounter.plannedEndDate = dd "Discharge date";
+    // mh.lengthOfStay as los -> encounter.length = los "Length of stay";
+
+    patient -> encounter.subject = create('Reference') as r then {
+        patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
+    } "Encounter subject";
+}
+
+group MotuAmputationToProcedure(
+    source ma : MotuAmputation,
+    source patient : Patient,
+    source encounter : Encounter,
+    target procedure : Procedure,
+) {
+    ma -> 
+        procedure.status = "completed",
+        procedure.code as cd,
+        cd.coding as coding,    
+        coding.code = "81723002",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Amputation (Procedure)" "Amputation definition";
+        
+    ma.date as d -> 
+        procedure.performed = create("Period") as pp,
+        pp.start = d "Amputation date";
+
+    ma.side as s where $this = "L" -> 
+        procedure.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "7771000",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Left side" "Left side amputation";
+
+    ma.side as s where $this = "R" ->
+        procedure.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "24028007",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Dextro" "Right side amputation";
+
+    ma.cause as cs -> 
+        procedure.reasonCode as cd,
+        cd.coding as coding   
+        then AmputationCauseToCode(cs, coding) "Amputation code";
+
+    patient -> procedure.subject = create('Reference') as r then {
+        patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
+    } "Procedure subject";
+
+    encounter -> procedure.encounter = create('Reference') as r then {
+        encounter.id as e_id -> r.reference = append("urn:uuid:", e_id) "reference";
+    } "MotuAmputation Procedure encounter";
+}
+
+group AmputationCauseToCode(
+    source cause : String,
+    target cc : CodeableConcept,
+) {
+    cause where $this = 'infectious' -> 
+        cc.system = "http://snomed.info/sct",
+        cc.code = "40733004",
+        cc.display = "Infectious Disease" "Amputation reason infection";
+
+    cause where $this = 'traumatic' -> 
+        cc.system = "http://snomed.info/sct",
+        cc.code = "417746004",
+        cc.display = "Injury" "Amputation reason traumatic injury";
+    
+    cause where $this = 'vascular' -> 
+        cc.system = "http://snomed.info/sct",
+        cc.code = "57662003",
+        cc.display = "Infectious Disease" "Amputation reason vascular injury";
+    
+    cause where $this = 'congenital' -> 
+        cc.system = "http://snomed.info/sct",
+        cc.code = "66091009",
+        cc.display = "Infectious Disease" "Amputation reason congenital";
+    
+    cause where $this = 'cancer' -> 
+        cc.system = "http://snomed.info/sct",
+        cc.code = "363346000",
+        cc.display = "Malignant neoplastic disease" "Amputation reason cancer";
+}
+
+group MotuTwtToObservation(
+    source mt : MotuTWT,
+    source patient : Patient,
+    source encounter : Encounter,
+    target observation : Observation,
+) {
+
+    mt -> observation.status = "registered" "Observation status";
+    mt -> 
+        observation.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "252478000",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Walking exercise test" "TWT SNOMED-CT code";
+
+    mt.time as t ->
+        observation.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "55411-3",
+        coding.system = "http://loinc.org",
+        coding.display = "Exercise duration",
+        oc.value = create('Quantity') as q,
+        q.value = t,
+        q.system = "http://unitsofmeasure.org",
+        q.code = "s",
+        q.unit = "second" "Exercise duration LOINC code";
+
+    mt.steps as s ->
+        observation.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "55423-8",
+        coding.system = "http://loinc.org",
+        coding.display = "Number of steps",
+        oc.value = create('Quantity') as q,
+        q.value = s "Number of steps LOINC code";
+
+    patient -> observation.subject = create('Reference') as r then {
+        patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
+    } "TWT Observation subject";
+
+    encounter -> observation.encounter = create('Reference') as r then {
+        encounter.id as e_id -> r.reference = append("urn:uuid:", e_id) "reference";
+    } "MotuTWT Observation encounter";
+}
+
+group MotuHeightToObservation(
+    source height : Decimal,
+    source patient : Patient,
+    source encounter : Encounter,
+    target observation : Observation,
+) {
+
+    height -> observation.status = "registered" "Observation status";
+
+    height -> 
+        observation.category = create('CodeableConcept') as cc,
+        cc.text = "Vital Signs",
+        cc.coding = create('Coding') as coding,
+        coding.code = "vital-signs",
+        coding.system = "http://terminology.hl7.org/CodeSystem/observation-category",
+        coding.display = "Vital Signs" "Patient Height Category";
+
+    height -> 
+        observation.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "8302-2",
+        coding.system = "http://loinc.org",
+        coding.display = "Body height" "Bofy Height code";
+        
+    height -> 
+        observation.value = create('Quantity') as q,
+        q.value = (height * 100),
+        q.system = "http://unitsofmeasure.org",
+        q.code = "cm",
+        q.unit = "centimeter" "Patient Height";
+
+    patient -> observation.subject = create('Reference') as r then {
+        patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
+    } "Observation Height subject";
+
+    encounter -> observation.encounter = create('Reference') as r then {
+        encounter.id as e_id -> r.reference = append("urn:uuid:", e_id) "reference";
+    } "Height Observation encounter";
+}
+
+group MotuWeightToObservation(
+    source weight : Decimal,
+    source patient : Patient,
+    source encounter : Encounter,
+    target observation : Observation,
+) {
+
+    weight -> observation.status = "registered" "Observation status";
+
+    weight -> observation.category = create('CodeableConcept') as cc,
+        cc.text = "Vital Signs",
+        cc.coding = create('Coding') as coding,
+        coding.code = "vital-signs",
+        coding.system = "http://terminology.hl7.org/CodeSystem/observation-category",
+        coding.display = "Vital Signs" "Patient Weight Category";
+
+    weight -> 
+        observation.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "29463-7",
+        coding.system = "http://loinc.org",
+        coding.display = "Body weight" "Body Weight code";
+        
+    weight -> 
+        observation.value = create('Quantity') as q,
+        q.value = weight,
+        q.system = "http://unitsofmeasure.org",
+        q.code = "/kg",
+        q.unit = "per kilogram" "Patient Weight";
+
+    patient -> observation.subject = create('Reference') as r then {
+        patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
+    } "Observation Weight subject";
+
+    encounter -> observation.encounter = create('Reference') as r then {
+        encounter.id as e_id -> r.reference = append("urn:uuid:", e_id) "reference";
+    } "Weight Observation encounter";
+}
+
+
+group MotuDiabetesToCondition(
+    source diabetes : Boolean,
+    source patient : Patient,
+    source encounter : Encouter,
+    target condition : Condition,
+) {
+    diabetes -> 
+        condition.clinicalStatus = create('CodeableConcept') as cc,
+        cc.coding = create('Coding') as coding,
+        coding.code = "active",
+        coding.system = "http://terminology.hl7.org/CodeSystem/condition-clinical",
+        coding.display = "Active",
+
+        condition.code = create('CodeableConcept') as cc,
+        cc.coding = create('Coding') as coding,
+        coding.code = "33248-6",
+        coding.system = "http://loinc.org",
+        coding.display = "Diabetes status" "Diabetes status";
+
+        patient -> condition.subject = create('Reference') as r then {
+            patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
+        } "Diabetes Condition subject";
+
+        encounter -> condition.encounter = create('Reference') as r then {
+            encounter.id as e_id -> r.reference = append("urn:uuid:", e_id) "reference";
+        } "Diabetes Observation encounter";
+}
+
+group MotuRehabToGoal(
+    source mr : MotuRehab,
+    source patient : Patient,
+    target goal : Goal,
+) {
+    mr -> goal.lifecycleStatus = 'completed' "Goal lifecycleStatus";
+
+    mr -> goal.description = create('CodeableConcept') as cc,
+        cc.coding = create('Coding') as coding,
+        coding.code = "282097004",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Ability to walk" "Goal description";
+
+    mr.status where $this = 'U' -> 
+        goal.achievementStatus = create('CodeableConcept') as cc,
+        cc.coding = create('Coding') as coding,
+        coding.code = "in-progress",
+        coding.system = "http://hl7.org/fhir/ValueSet/goal-achievement",
+        coding.display = "In Progress" "Goal is in progress";
+
+    mr.status where $this = 'S' -> 
+        goal.achievementStatus = create('CodeableConcept') as cc,
+        cc.coding = create('Coding') as coding,
+        coding.code = "achieved",
+        coding.system = "http://hl7.org/fhir/ValueSet/goal-achievement",
+        coding.display = "Achieved" "Goal is achieved";
+
+    mr.status where $this = 'N' -> 
+        goal.achievementStatus = create('CodeableConcept') as cc,
+        cc.coding = create('Coding') as coding,
+        coding.code = "not-achieved",
+        coding.system = "http://hl7.org/fhir/ValueSet/goal-achievement",
+        coding.display = "Not Achieved" "Goal is not achieved";
+
+    mr.goal where $this = 'aid1' -> 
+        goal.outcomeCode = create('CodeableConcept') as cc,
+        cc.coding = create('Coding') as coding,
+        coding.code = "443392007",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Uses single crutch for walking" "Aid 1";
+
+    mr.goal where $this = 'aid2' -> 
+        goal.outcomeCode = create('CodeableConcept') as cc,
+        cc.coding = create('Coding') as coding,
+        coding.code = "443663000",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Uses two crutches for walking" "Aid 2";
+
+    mr.goal where $this = 'free_walk' -> 
+        goal.outcomeCode = create('CodeableConcept') as cc,
+        cc.coding = create('Coding') as coding,
+        coding.code = "165252001",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "No aid for walking" "Aid 0";
+
+    mr.goal where $this = 'walker' -> 
+        goal.outcomeCode = create('CodeableConcept') as cc,
+        cc.coding = create('Coding') as coding,
+        coding.code = "895488007",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Does mobilize using walker" "Aid walker";
+
+    patient -> goal.subject = create('Reference') as r then {
+        patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
+    } "Diabetes Condition subject";
+
+}
+
+group MotuRehabToCarePlan(
+    source patient : Patient,
+    source encounter : Encounter,
+    source goal : Goal,
+    target carePlan : CarePlan,
+) {
+
+    patient -> carePlan.status = "completed" "CarePlan status";
+    patient -> carePlan.intent = "order" "CarePlan intent";
+
+    patient -> carePlan.subject = create('Reference') as r then {
+        patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
+    } "CarePlan subject";
+
+    goal -> carePlan.goal = create('Reference') as r then {
+        goal.id as g_id -> r.reference = append("urn:uuid:", g_id) "reference";
+    } "CarePlan goal";
+
+    encounter -> carePlan.encounter = create('Reference') as r then {
+        encounter.id as e_id -> r.reference = append("urn:uuid:", e_id) "reference";
+    } "CarePlan encounter";
+}
+
+group MotuKneeToEncounter(
+    source patient : Patient,
+    source encounter : Encounter,
+    source deviceDefinition : DeviceDefinition,
+    target deviceRequest : DeviceRequest,
+) {
+
+    patient -> deviceRequest.intent = "instance-order" "DeviceRequest intent";
+
+    patient -> deviceRequest.subject = create('Reference') as r then {
+        patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
+    } "DeviceRequest subject";
+
+    deviceDefinition -> deviceRequest.code = create('Reference') as r then {
+        deviceDefinition.id as d_id -> r.reference = append("urn:uuid:", d_id) "reference";
+    } "DeviceRequest deviceDefinition";
+
+    encounter -> deviceRequest.encounter = create('Reference') as r then {
+        encounter.id as e_id -> r.reference = append("urn:uuid:", e_id) "reference";
+    } "DeviceRequest encounter";
+}
+
+group MotuComorbiditiesToObservation(
+    source nComorbidities : integer,
+    source patient : Patient,
+    source encounter : Encounter,
+    target observation : Observation,
+) {
+
+    nComorbidities -> observation.status = "final" "[nComorbidities] Observation status";
+    
+    nComorbidities -> 
+        observation.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "398192003",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Co-morbid conditions" "Co-morbid SNOMED-CT code";
+    
+    nComorbidities -> observation.value = nComorbidities "[nComorbidities] Observation value";
+
+    patient -> observation.subject = create('Reference') as r then {
+        patient.id as d_id -> r.reference = append("urn:uuid:", d_id) "[nComorbidities] subject reference";
+    } "[nComorbidities] Observation subject";
+
+    encounter -> observation.encounter = create('Reference') as r then {
+        encounter.id as e_id -> r.reference = append("urn:uuid:", e_id) "[nComorbidities] encounter reference";
+    } "[nComorbidities] Observation encounter";
+}
+

@@ -1,0 +1,119 @@
+{
+    "resourceType": "StructureDefinition",
+    "id": "MotuFall",
+    "url": "http://hl7.org/fhir/StructureDefinition/MotuFall",
+    "name": "MotuFall",
+    "status": "draft",
+    "fhirVersion": "4.0.1",
+    "kind": "logical",
+    "abstract": true,
+    "type": "MotuFall",
+    "snapshot": {
+      "element": [
+        {
+          "id": "MotuFall",
+          "path": "MotuFall",
+          "definition": "MotuFall definition",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "id": "MotuFall.anonymousId",
+          "path": "MotuFall.anonymousId",
+          "definition": "MotuFall anonymousId",
+          "min": 1,
+          "max": 1,
+          "type": [
+            {
+              "code": "string"
+            }
+          ]
+        },
+        {
+          "id": "MotuFall.admissionDate",
+          "path": "MotuFall.admissionDate",
+          "definition": "MotuFall Admission Date",
+          "min": 1,
+          "max": 1,
+          "type": [
+            {
+              "code": "date"
+            }
+          ]
+        },
+        {
+          "id": "MotuFall.fallDate",
+          "path": "MotuFall.fallDate",
+          "definition": "MotuFall Fall Date",
+          "min": 1,
+          "max": 1,
+          "type": [
+            {
+              "code": "date"
+            }
+          ]
+        },
+        {
+          "id": "MotuFall.wearingProsthesis",
+          "path": "MotuFall.wearingProsthesis",
+          "definition": "MotuFall Wearing Prosthesis",
+          "min": 1,
+          "max": 1,
+          "type": [
+            {
+              "code": "boolean"
+            }
+          ]
+        },
+        {
+          "id": "MotuFall.fallActivity",
+          "path": "MotuFall.fallActivity",
+          "definition": "MotuFall Fall Activity",
+          "min": 1,
+          "max": 1,
+          "type": [
+            {
+              "code": "string"
+            }
+          ]
+        },
+        {
+          "id": "MotuFall.injury",
+          "path": "MotuFall.injury",
+          "definition": "MotuFall Injury",
+          "min": 1,
+          "max": 1,
+          "type": [
+            {
+              "code": "string"
+            }
+          ]
+        },
+        {
+          "id": "MotuFall.notes",
+          "path": "MotuFall.notes",
+          "definition": "MotuFall Notes",
+          "min": 1,
+          "max": 1,
+          "type": [
+            {
+              "code": "string"
+            }
+          ]
+        },
+        {
+          "id": "MotuFall.nearFall",
+          "path": "MotuFall.nearFall",
+          "definition": "MotuFall Near Fall",
+          "min": 1,
+          "max": 1,
+          "type": [
+            {
+              "code": "integer"
+            }
+          ]
+        }
+      ]
+    }
+  }
+  

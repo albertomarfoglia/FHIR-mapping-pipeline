@@ -1,0 +1,160 @@
+map "http://ahdbservices.it/fhir/StructureMap/MorseToQuestionnaireResponse" = "MorseToQuestionnaireResponse"
+
+uses "http://hl7.org/fhir/StructureDefinition/Patient" alias Patient as target
+uses "http://hl7.org/fhir/StructureDefinition/QuestionnaireResponse" alias QuestionnaireResponse as target
+uses "http://ahdbservices.it/fhir/StructureDefinition/Morse" alias Morse as source
+
+group MorseToQuestionnaireResponse(
+    source mor : Morse,
+    source patient : Patient,
+    source encounter: Encounter,
+    target qr : QuestionnaireResponse
+) {
+    mor -> qr.status = 'completed' "Morse Questionnaire status";
+    mor.date as date -> qr.authored = date "Morse Questionnaire date";
+    mor -> qr.questionnaire = "Questionnaire?name=Morse" "Morse questionnaire uri";
+
+    patient -> qr.source = create('Reference') as r then {
+        patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
+    } "Morse Questionnaire source";
+
+    encounter -> qr.encounter = create('Reference') as r then {
+        encounter.id as e_id -> r.reference = append("urn:uuid:", e_id) "reference";
+    } "Morse Questionnaire encounter";
+
+    mor.hfall as r -> 
+        qr.item as i, i.linkId = "1.1", 
+        i.answer as a, 
+        a.value = create('Coding') as c
+        then HistoryOfFallingAnswerToCoding(r, c) "Morse HFall response";
+    
+    mor.pathologies as r -> 
+        qr.item as i, i.linkId = "1.2", 
+        i.answer as a,
+        a.value = create('Coding') as c
+        then SecondaryDiagnosisAnswerToCoding(r, c) "Morse Pathologies response";
+
+    mor.mobility as r -> 
+        qr.item as i, i.linkId = "1.3", 
+        i.answer as a, 
+        a.value = create('Coding') as c
+        then AmbulatoryAidAnswerToCoding(r, c) "Morse Mobility response";
+    
+    mor.endovenous as r -> 
+        qr.item as i, i.linkId = "1.4", 
+        i.answer as a, 
+        a.value = create('Coding') as c
+        then IVHeparinLockAnswerToCoding(r, c) "Morse Endovenous response";
+    
+    mor.transfer as r -> 
+        qr.item as i, i.linkId = "1.5", 
+        i.answer as a, 
+        a.value = create('Coding') as c
+        then GaitTransferringAnswerToCoding(r, c) "Morse Transfer response";
+    
+    mor.mental as r -> 
+        qr.item as i, i.linkId = "1.6", 
+        i.answer as a, 
+        a.value = create('Coding') as c
+        then MentalStatusAnswerToCoding(r, c) "Morse Mental response";
+}
+
+group HistoryOfFallingAnswerToCoding(
+    source answer : integer,
+    target cc : Coding,
+) {
+    answer where $this = 0 -> 
+        cc.system = "http://loinc.org",
+        cc.code = "LA32-8",
+        cc.display = "No" "No";
+
+    answer where $this = 25 -> 
+        cc.system = "http://loinc.org",
+        cc.code = "LA33-6",
+        cc.display = "Yes" "Yes";
+}
+
+group SecondaryDiagnosisAnswerToCoding(
+    source answer : integer,
+    target cc : Coding,
+) {
+    answer where $this = 0 -> 
+        cc.system = "http://loinc.org",
+        cc.code = "LA32-8",
+        cc.display = "No" "No";
+
+    answer where $this = 15 -> 
+        cc.system = "http://loinc.org",
+        cc.code = "LA33-6",
+        cc.display = "Yes" "Yes";
+}
+
+group AmbulatoryAidAnswerToCoding(
+    source answer : integer,
+    target cc : Coding,
+) {
+    answer where $this = 0 -> 
+        cc.system = "http://loinc.org",
+        cc.code = "LA13030-4",
+        cc.display = "Bed rest/nurse assist" "Bed rest/nurse assist";
+
+    answer where $this = 15 -> 
+        cc.system = "http://loinc.org",
+        cc.code = "LA13031-2",
+        cc.display = "Crutches/cane/walker" "Crutches/cane/walker";
+
+    answer where $this = 30 -> 
+        cc.system = "http://loinc.org",
+        cc.code = "LA13032-0",
+        cc.display = "Furniture" "Furniture";
+}
+
+group IVHeparinLockAnswerToCoding(
+    source answer : integer,
+    target cc : Coding,
+) {
+    answer where $this = 0 -> 
+        cc.system = "http://loinc.org",
+        cc.code = "LA32-8",
+        cc.display = "No" "No";
+
+    answer where $this = 20 -> 
+        cc.system = "http://loinc.org",
+        cc.code = "LA33-6",
+        cc.display = "Yes" "Yes";
+}
+
+group GaitTransferringAnswerToCoding(
+    source answer : integer,
+    target cc : Coding,
+) {
+    answer where $this = 0 -> 
+        cc.system = "http://loinc.org",
+        cc.code = "LA13033-8",
+        cc.display = "Normal/bedrest/immobile" "Normal/bedrest/immobile";
+
+    answer where $this = 10 -> 
+        cc.system = "http://loinc.org",
+        cc.code = "LA13034-6",
+        cc.display = "Weak" "Weak";
+
+    answer where $this = 20 -> 
+        cc.system = "http://loinc.org",
+        cc.code = "LA13035-3",
+        cc.display = "Impaired" "Impaired";
+}
+
+group MentalStatusAnswerToCoding(
+    source answer : integer,
+    target cc : Coding,
+) {
+    answer where $this = 0 -> 
+        cc.system = "http://loinc.org",
+        cc.code = "LA13036-1",
+        cc.display = "Oriented to own ability" "Oriented to own ability";
+
+    answer where $this = 15 -> 
+        cc.system = "http://loinc.org",
+        cc.code = "LA13037-9",
+        cc.display = "Forgets limitations" "Forgets limitations";
+}

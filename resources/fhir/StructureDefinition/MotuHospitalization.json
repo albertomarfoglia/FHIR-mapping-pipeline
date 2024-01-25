@@ -1,0 +1,83 @@
+{
+    "resourceType": "StructureDefinition",
+    "id": "MotuHospitalization",
+    "url": "http://ahdbservices.it/fhir/StructureDefinition/MotuHospitalization",
+    "name": "MotuHospitalization",
+    "status": "draft",
+    "fhirVersion": "4.0.1",
+    "kind": "logical",
+    "abstract": true,
+    "type": "MotuHospitalization",
+    "snapshot": {
+      "element": [
+        {
+          "id": "MotuHospitalization",
+          "path": "MotuHospitalization",
+          "definition": "MotuHospitalization definition",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "id": "MotuHospitalization.admissionDate",
+          "path": "MotuHospitalization.admissionDate",
+          "definition": "Hospitalization admission date",
+          "min": 1,
+          "max": 1,
+          "type": [
+            {
+              "code": "date"
+            }
+          ]
+        },
+        {
+          "id": "MotuHospitalization.dischargeDate",
+          "path": "MotuHospitalization.dischargeDate",
+          "definition": "Hospitalization discharge date",
+          "min": 1,
+          "max": 1,
+          "type": [
+            {
+              "code": "date"
+            }
+          ]
+        },
+        {
+          "id": "MotuHospitalization.lengthOfStay",
+          "path": "MotuHospitalization.lengthOfStay",
+          "definition": "Hospitalization length of stay",
+          "min": 1,
+          "max": 1,
+          "type": [
+            {
+              "code": "integer"
+            }
+          ]
+        },
+        {
+          "id": "MotuHospitalization.firstDeliveryRenewal",
+          "path": "MotuHospitalization.firstDeliveryRenewal",
+          "definition": "MotuHospitalization First Delivery Renewal",
+          "min": 0,
+          "max": 1,
+          "type": [
+            {
+              "code": "string"
+            }
+          ]
+        },
+        {
+          "id": "MotuHospitalization.payer",
+          "path": "MotuHospitalization.payer",
+          "definition": "MotuHospitalization Payer",
+          "min": 0,
+          "max": 1,
+          "type": [
+            {
+              "code": "string"
+            }
+          ]
+        }
+      ]
+    }
+  }
+  

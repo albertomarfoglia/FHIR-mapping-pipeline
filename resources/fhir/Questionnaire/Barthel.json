@@ -1,0 +1,371 @@
+{
+  "resourceType": "Questionnaire",
+  "id": "Barthel",
+  "name": "Barthel",
+  "title": "Barthel",
+  "status": "active",
+  "subjectType": ["Patient"],
+  "code": {
+    "system": "http://ncithesaurus-stage.nci.nih.gov",
+    "code": "C131914",
+    "display": "Barthel Index of Activities of Daily Living"
+  },
+  "item": [
+    {
+      "linkId": "1.1",
+      "text": "Hygiene",
+      "type": "display",
+      "code": {
+        "system": "http://ncithesaurus-stage.nci.nih.gov",
+        "code": "C131918",
+        "display": "Grooming Ability"
+      },
+      "answerOption": [
+        { 
+          "valueCoding": {
+            "system": "http://ncithesaurus-stage.nci.nih.gov",
+            "code": "C131933",
+            "display": "Independent for Personal Grooming"
+          }
+        },
+        { 
+          "valueCoding": {
+            "system": "http://ncithesaurus-stage.nci.nih.gov",
+            "code": "C131932",
+            "display": "Needs Help with Personal Grooming"
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "1.2",
+      "text": "Wash",
+      "type": "display",
+      "code": {
+        "system": "http://ncithesaurus-stage.nci.nih.gov",
+        "code": "C131925",
+        "display": "Bathing Ability"
+      },
+      "answerOption": [
+        { 
+          "valueCoding": {
+            "system": "http://ncithesaurus-stage.nci.nih.gov",
+            "code": "C131955",
+            "display": "Independent Bathing or in Shower"
+          }
+        },
+        { 
+          "valueCoding": {
+            "system": "http://ncithesaurus-stage.nci.nih.gov",
+            "code": "C131954",
+            "display": "Dependent Bathing"
+          }
+        }
+      ]
+    },
+    { 
+      "linkId": "1.3",
+      "text": "Nutrition",
+      "type": "display",
+      "code": {
+        "system": "http://ncithesaurus-stage.nci.nih.gov",
+        "code": "C131920",
+        "display": "Feeding Ability"
+      },
+      "answerOption": [
+        { 
+          "valueCoding": {
+            "system": "http://ncithesaurus-stage.nci.nih.gov",
+            "code": "C131937",
+            "display": "Unable to Feed Self"
+          }
+        },
+        { 
+          "valueCoding": {
+            "system": "http://ncithesaurus-stage.nci.nih.gov",
+            "code": "C131938",
+            "display": "Needs Help with Eating Tasks"
+          }
+        },
+        { 
+          "valueCoding": {
+            "system": "http://ncithesaurus-stage.nci.nih.gov",
+            "code": "C131939",
+            "display": "Independent for Eating"
+          }
+        }
+      ]
+    },
+    { 
+      "linkId": "1.4",
+      "text": "Dress",
+      "type": "display",
+      "code": {
+        "system": "http://ncithesaurus-stage.nci.nih.gov",
+        "code": "C131923",
+        "display": "Dressing Ability"
+      },
+      "answerOption": [
+        { 
+          "valueCoding": {
+            "system": "http://ncithesaurus-stage.nci.nih.gov",
+            "code": "C131949",
+            "display": "Needs Help with Dressing but Can Do About Half Unaided"
+          }
+        },
+        { 
+          "valueCoding": {
+            "system": "http://ncithesaurus-stage.nci.nih.gov",
+            "code": "C131948",
+            "display": "Dependent Dressing"
+          }
+        },
+        { 
+          "valueCoding": {
+            "system": "http://ncithesaurus-stage.nci.nih.gov",
+            "code": "C131950",
+            "display": "Independent for Dressing"
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "1.5",
+      "text": "Intestinal incontinence",
+      "type": "display",
+      "code": {
+        "system": "http://ncithesaurus-stage.nci.nih.gov",
+        "code": "C131916",
+        "display": "Bowel Continence"
+      },
+      "answerOption": [
+        { 
+          "valueCoding": {
+            "system": "http://ncithesaurus-stage.nci.nih.gov",
+            "code": "C131926",
+            "display": "Fecal Incontinence or Requires Enema"
+          }
+        },
+        { 
+          "valueCoding": {
+            "system": "http://ncithesaurus-stage.nci.nih.gov",
+            "code": "C131927",
+            "display": "Occasional Fecal Accident, Once per Week"
+          }
+        },
+        { 
+          "valueCoding": {
+            "system": "http://ncithesaurus-stage.nci.nih.gov",
+            "code": "C131928",
+            "display": "Fecal Continence"
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "1.6",
+      "text": "Urinary incontinence",
+      "type": "display",
+      "code": {
+        "system": "http://ncithesaurus-stage.nci.nih.gov",
+        "code": "C131917",
+        "display": "Bladder Continence"
+      },
+      "answerOption": [
+        { 
+          "valueCoding": {
+            "system": "http://ncithesaurus-stage.nci.nih.gov",
+            "code": "C131929",
+            "display": "Urinary Incontinent, or Catheterized and Unable to Manage"
+          }
+        },
+        { 
+          "valueCoding": {
+            "system": "http://ncithesaurus-stage.nci.nih.gov",
+            "code": "C131931",
+            "display": "Urinary Continent Over 7 Days"
+          }
+        },
+        { 
+          "valueCoding": {
+            "system": "http://ncithesaurus-stage.nci.nih.gov",
+            "code": "C131930",
+            "display": "Occasional Urinary Accident, Maximum of Once per 24 Hours"
+          }
+        }
+      ]
+    },
+    { 
+      "linkId": "1.7",
+      "text": "Toilet",
+      "type": "display",
+      "code": {
+        "system": "http://ncithesaurus-stage.nci.nih.gov",
+        "code": "C131919",
+        "display": "Toilet Use"
+      },
+      "answerOption": [
+        { 
+          "valueCoding": {
+            "system": "http://ncithesaurus-stage.nci.nih.gov",
+            "code": "C131935",
+            "display": "Needs Some Help for Toilet Use"
+          }
+        },
+        { 
+          "valueCoding": {
+            "system": "http://ncithesaurus-stage.nci.nih.gov",
+            "code": "C131936",
+            "display": "Independent for Toilet Use"
+          }
+        },
+        { 
+          "valueCoding": {
+            "system": "http://ncithesaurus-stage.nci.nih.gov",
+            "code": "C131934",
+            "display": "Dependent for Toilet Use"
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "1.8",
+      "text": "Transfer",
+      "type": "display",
+      "code": {
+        "system": "http://ncithesaurus-stage.nci.nih.gov",
+        "code": "C164299",
+        "display": "Wheelchair Bed Transfer"
+      },
+      "answerOption": [
+        { 
+          "valueCoding": {
+            "system": "http://ncithesaurus-stage.nci.nih.gov",
+            "code": "C131940",
+            "display": "Unable to Transfer"
+          }
+        },
+        { 
+          "valueCoding": {
+            "system": "http://ncithesaurus-stage.nci.nih.gov",
+            "code": "C131943",
+            "display": "Independent for Transfer"
+          }
+        },
+        { 
+          "valueCoding": {
+            "system": "http://ncithesaurus-stage.nci.nih.gov",
+            "code": "C131941",
+            "display": "Major Help to Transfer"
+          }
+        },
+        { 
+          "valueCoding": {
+            "system": "http://ncithesaurus-stage.nci.nih.gov",
+            "code": "C131942",
+            "display": "Minor Help to Transfer"
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "1.9",
+      "text": "Walk",
+      "type": "display",
+      "code": {
+        "system": "http://ncithesaurus-stage.nci.nih.gov",
+        "code": "C164300",
+        "display": "Walk on Level Surface"
+      },
+      "answerOption": [
+        { 
+          "valueCoding": {
+            "system": "http://ncithesaurus-stage.nci.nih.gov",
+            "code": "C131945",
+            "display": "Wheelchair Independent"
+          }
+        },
+        { 
+          "valueCoding": {
+            "system": "http://ncithesaurus-stage.nci.nih.gov",
+            "code": "C131946",
+            "display": "Walks with Help of One Person"
+          }
+        },
+        { 
+          "valueCoding": {
+            "system": "http://ncithesaurus-stage.nci.nih.gov",
+            "code": "C131944",
+            "display": "Immobile"
+          }
+        },
+        { 
+          "valueCoding": {
+            "system": "http://ncithesaurus-stage.nci.nih.gov",
+            "code": "C131947",
+            "display": "Mobily Independent, but May Require a Walking Aid"
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "1.10",
+      "text": "Stairs",
+      "type": "display",
+      "code": {
+        "system": "http://ncithesaurus-stage.nci.nih.gov",
+        "code": "C131924",
+        "display": "Ability to Use Stairs"
+      },
+      "answerOption": [
+        { 
+          "valueCoding": {
+            "system": "http://ncithesaurus-stage.nci.nih.gov",
+            "code": "C131952",
+            "display": "Needs Help to Use Stairs"
+          }
+        },
+        { 
+          "valueCoding": {
+            "system": "http://ncithesaurus-stage.nci.nih.gov",
+            "code": "C131951",
+            "display": "Unable to Use Stairs"
+          }
+        },
+        { 
+          "valueCoding": {
+            "system": "http://ncithesaurus-stage.nci.nih.gov",
+            "code": "C131953",
+            "display": "Independent for Stairs"
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "1.11",
+      "text": "Propel Wheelchair",
+      "type": "display",
+      "code": {
+        "system": "http://ncithesaurus-stage.nci.nih.gov",
+        "code": "C164301",
+        "display": "Propel Wheelchair"
+      },
+      "answerOption": [
+        { 
+          "valueCoding": {
+            "system": "http://ncithesaurus-stage.nci.nih.gov",
+            "code": "C164308",
+            "display": "Independent to Propel Wheelchair"
+          }
+        },
+        { 
+          "valueCoding": {
+            "system": "http://ncithesaurus-stage.nci.nih.gov",
+            "code": "C164307",
+            "display": "Needs Help to Propel Wheelchair"
+          }
+        }
+      ]
+    }
+  ]
+}

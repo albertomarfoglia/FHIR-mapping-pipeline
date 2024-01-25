@@ -1,0 +1,41 @@
+map "http://ahdbservices.it/fhir/StructureMap/AMPToQuestionnaireResponse" = "AMPToQuestionnaireResponse"
+
+uses "http://hl7.org/fhir/StructureDefinition/Patient" alias Patient as target
+uses "http://hl7.org/fhir/StructureDefinition/QuestionnaireResponse" alias QuestionnaireResponse as target
+uses "http://ahdbservices.it/fhir/StructureDefinition/AMP" alias AMP as source
+
+group AMPToQuestionnaireResponse(
+    source amp : AMP,
+    source patient : Patient,
+    source encounter : Encounter,
+    target qr : QuestionnaireResponse
+) {
+    amp -> qr.status = 'completed' "questionnaire status";
+    
+    amp.date as date -> qr.authored = date "questionnaire date";
+    
+    amp -> qr.questionnaire = "Questionnaire?name=AMP" "questionnaire uri";
+
+    patient -> qr.source = create('Reference') as r then {
+        patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
+    } "Questionnaire source";
+
+    encounter -> qr.encounter = create('Reference') as r then {
+        encounter.id as e_id -> r.reference = append("urn:uuid:", e_id) "reference";
+    } "CarePlan encounter";
+
+    amp.proNopro as r -> 
+        qr.item as i,
+        i.linkId = "1.1",
+        i.answer as a,
+        a.value = (r = "PRO") "AMP PropNopro response";
+    
+    amp.score as r -> 
+        qr.item as i, i.linkId = "1.2",
+        i.answer as a,
+        a.value = r "AMP Score response";
+    
+    amp.kLevel as r where ($this > 0) and ($this <= 4) -> 
+        qr.item as i, i.linkId = "1.3",
+        i.answer as a, a.value = r "AMP K Level response";
+}

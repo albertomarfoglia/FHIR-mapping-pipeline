@@ -1,0 +1,128 @@
+@host = http://localhost:8080
+
+###
+POST {{host}}/matchboxv3/fhir/StructureDefinition HTTP/1.1
+Accept: application/fhir+json;fhirVersion=4.0
+Content-Type: application/fhir+json;fhirVersion=4.0
+
+< ./fhir/StructureDefinition/LCI.json
+
+###
+POST {{host}}/matchboxv3/fhir/StructureDefinition HTTP/1.1
+Accept: application/fhir+json;fhirVersion=4.0
+Content-Type: application/fhir+json;fhirVersion=4.0
+
+< ./fhir/StructureDefinition/AMP.json
+
+###
+POST {{host}}/matchboxv3/fhir/StructureDefinition HTTP/1.1
+Accept: application/fhir+json;fhirVersion=4.0
+Content-Type: application/fhir+json;fhirVersion=4.0
+
+< ./fhir/StructureDefinition/RERMultif.json
+
+### 
+POST {{host}}/matchboxv3/fhir/StructureDefinition HTTP/1.1
+Accept: application/fhir+json;fhirVersion=4.0
+Content-Type: application/fhir+json;fhirVersion=4.0
+
+< ./fhir/StructureDefinition/Morse.json
+
+### Add Logical Model if not knwon FHIR Tutorial send StructureDefinition TLeft11
+POST {{host}}/matchboxv3/fhir/StructureDefinition HTTP/1.1
+Accept: application/fhir+json;fhirVersion=4.0
+Content-Type: application/fhir+json;fhirVersion=4.0
+
+< ./fhir/StructureDefinition/Barthel.json
+
+### Add Logical Model if not knwon FHIR Tutorial send StructureDefinition TLeft11
+POST {{host}}/matchboxv3/fhir/StructureDefinition HTTP/1.1
+Accept: application/fhir+json;fhirVersion=4.0
+Content-Type: application/fhir+json;fhirVersion=4.0
+
+< ./fhir/StructureDefinition/MotuPain.json
+
+###
+POST {{host}}/matchboxv3/fhir/StructureDefinition HTTP/1.1
+Accept: application/fhir+json;fhirVersion=4.0
+Content-Type: application/fhir+json;fhirVersion=4.0
+
+< ./fhir/StructureDefinition/MotuAmputation.json
+
+###
+POST {{host}}/matchboxv3/fhir/StructureDefinition HTTP/1.1
+Accept: application/fhir+json;fhirVersion=4.0
+Content-Type: application/fhir+json;fhirVersion=4.0
+
+< ./fhir/StructureDefinition/MotuHospitalization.json
+
+###
+POST {{host}}/matchboxv3/fhir/StructureDefinition HTTP/1.1
+Accept: application/fhir+json;fhirVersion=4.0
+Content-Type: application/fhir+json;fhirVersion=4.0
+
+< ./fhir/StructureDefinition/MotuRehab.json
+
+###
+POST {{host}}/matchboxv3/fhir/StructureDefinition HTTP/1.1
+Accept: application/fhir+json;fhirVersion=4.0
+Content-Type: application/fhir+json;fhirVersion=4.0
+
+< ./fhir/StructureDefinition/MotuTWT.json
+
+### Add Logical Model if not knwon FHIR Tutorial send StructureDefinition TLeft11
+POST {{host}}/matchboxv3/fhir/StructureDefinition HTTP/1.1
+Accept: application/fhir+json;fhirVersion=4.0
+Content-Type: application/fhir+json;fhirVersion=4.0
+
+< ./fhir/StructureDefinition/MotuHospitalStay.json
+
+
+### Post the StructureMap with transform included
+POST {{host}}/matchboxv3/fhir/StructureMap HTTP/1.1
+Accept: application/fhir+xml;fhirVersion=4.0
+Content-Type: text/fhir-mapping
+
+< ./mappings/BarthelToQuestionnaireResponse.map
+
+### Post the StructureMap with transform included
+POST {{host}}/matchboxv3/fhir/StructureMap HTTP/1.1
+Accept: application/fhir+xml;fhirVersion=4.0
+Content-Type: text/fhir-mapping
+
+< ./mappings/AMPToQuestionnaireResponse.map
+
+### Post the StructureMap with transform included
+POST {{host}}/matchboxv3/fhir/StructureMap HTTP/1.1
+Accept: application/fhir+xml;fhirVersion=4.0
+Content-Type: text/fhir-mapping
+
+< ./mappings/LCIToQuestionnaireResponse.map
+
+### Post the StructureMap with transform included
+POST {{host}}/matchboxv3/fhir/StructureMap HTTP/1.1
+Accept: application/fhir+xml;fhirVersion=4.0
+Content-Type: text/fhir-mapping
+
+< ./mappings/MorseToQuestionnaireResponse.map
+
+### Post the StructureMap with transform included
+POST {{host}}/matchboxv3/fhir/StructureMap HTTP/1.1
+Accept: application/fhir+xml;fhirVersion=4.0
+Content-Type: text/fhir-mapping
+
+< ./mappings/RERMultifToQuestionnaireResponse.map
+    
+### Post the StructureMap with transform included
+POST {{host}}/matchboxv3/fhir/StructureMap HTTP/1.1
+Accept: application/fhir+xml;fhirVersion=4.0
+Content-Type: text/fhir-mapping
+
+< ./mappings/MotuHospitalStayToBundle.map
+
+### FHIR Tutorial do the transform
+POST {{host}}/matchboxv3/fhir/StructureMap/$transform?source=http://ahdbservices.it/fhir/StructureMap/MotuHospitalStayToBundle
+Accept: application/fhir+json;fhirVersion=4.0
+Content-Type: application/fhir+json;fhirVersion=4.0
+
+< ../scripts/output/hospital_stay.json

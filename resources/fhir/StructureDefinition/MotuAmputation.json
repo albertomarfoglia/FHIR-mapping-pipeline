@@ -1,0 +1,59 @@
+{
+    "resourceType": "StructureDefinition",
+    "id": "MotuAmputation",
+    "url": "http://ahdbservices.it/fhir/StructureDefinition/MotuAmputation",
+    "name": "MotuAmputation",
+    "status": "draft",
+    "fhirVersion": "4.0.1",
+    "kind": "logical",
+    "abstract": true,
+    "type": "MotuAmputation",
+    "snapshot": {
+      "element": [
+        {
+          "id": "MotuAmputation",
+          "path": "MotuAmputation",
+          "definition": "MotuAmputation definition",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "id": "MotuAmputation.date",
+          "path": "MotuAmputation.date",
+          "definition": "Amputation date",
+          "min": 1,
+          "max": 1,
+          "type": [
+            {
+              "code": "date"
+            }
+          ]
+        },
+        {
+          "id": "MotuAmputation.side",
+          "path": "MotuAmputation.side",
+          "definition": "Amputation side",
+          "min": 1,
+          "max": 1,
+          "type": [
+            {
+              "code": "code"
+            }
+          ]
+        },
+        {
+          "id": "MotuAmputation.cause",
+          "path": "MotuAmputation.cause",
+          "definition": "Amputation cause",
+          "min": 1,
+          "max": 1,
+          "type": [
+            {
+              "code": "code"
+            }
+          ]
+        }
+      ]
+    }
+  }
+  

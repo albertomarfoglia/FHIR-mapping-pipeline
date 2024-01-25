@@ -1,0 +1,106 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "Morse",
+  "url": "http://ahdbservices.it/fhir/StructureDefinition/Morse",
+  "name": "Morse",
+  "status": "draft",
+  "fhirVersion": "4.0.1",
+  "kind": "logical",
+  "abstract": true,
+  "type": "Morse",
+  "snapshot": {
+    "element": [
+      {
+        "id": "Morse",
+        "path": "Morse",
+        "definition": "Morse definition",
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "Morse.date",
+        "path": "Morse.date",
+        "definition": "Morse Date",
+        "min": 1,
+        "max": 1,
+        "type": [
+          {
+            "code": "date"
+          }
+        ]
+      },
+      {
+        "id": "Morse.hfall",
+        "path": "Morse.hfall",
+        "definition": "Morse HFall",
+        "min": 1,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "Morse.pathologies",
+        "path": "Morse.pathologies",
+        "definition": "Morse Pathologies",
+        "min": 1,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "Morse.mobility",
+        "path": "Morse.mobility",
+        "definition": "Morse Mobility",
+        "min": 1,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "Morse.endovenous",
+        "path": "Morse.endovenous",
+        "definition": "Morse Endovenous",
+        "min": 1,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "Morse.transfer",
+        "path": "Morse.transfer",
+        "definition": "Morse Transfer",
+        "min": 1,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "Morse.mental",
+        "path": "Morse.mental",
+        "definition": "Morse mental",
+        "min": 1,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,314 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "MotuHospitalStay",
+  "url": "http://hl7.org/fhir/StructureDefinition/MotuHospitalStay",
+  "name": "MotuHospitalStayPatient",
+  "status": "draft",
+  "fhirVersion": "4.0.1",
+  "kind": "logical",
+  "abstract": true,
+  "type": "MotuHospitalStay",
+  "extension": [{
+    "url": "http://hl7.org/fhir/StructureDefinition/elementdefinition-namespace",
+    "valueUri": "http://ahdbservices.it/fhir"
+  }],
+  "snapshot": {
+    "element": [
+      {
+        "id": "MotuHospitalStay",
+        "path": "MotuHospitalStay",
+        "definition": "MotuHospitalStay definition",
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "MotuHospitalStay.barthelAdmission",
+        "path": "MotuHospitalStay.barthelAdmission",
+        "definition": "MotuHospitalStay barthelAdmission",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/Barthel"
+          }
+        ]
+      },
+      {
+        "id": "MotuHospitalStay.barthelMid",
+        "path": "MotuHospitalStay.barthelMid",
+        "definition": "MotuHospitalStay barthelMid",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/Barthel"
+          }
+        ]
+      },
+      {
+        "id": "MotuHospitalStay.barthelDischarge",
+        "path": "MotuHospitalStay.barthelDischarge",
+        "definition": "MotuHospitalStay barthelDischarge",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/Barthel"
+          }
+        ]
+      },
+      {
+        "id": "MotuHospitalStay.rermultifAdmission",
+        "path": "MotuHospitalStay.rermultifAdmission",
+        "definition": "MotuHospitalStay RER Multif Admission",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/RERMultif"
+          }
+        ]
+      },
+      {
+        "id": "MotuHospitalStay.rermultifDischarge",
+        "path": "MotuHospitalStay.rermultifDischarge",
+        "definition": "MotuHospitalStay RER Multif Discharge",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/RERMultif"
+          }
+        ]
+      },
+      {
+        "id": "MotuHospitalStay.morseAdmission",
+        "path": "MotuHospitalStay.morseAdmission",
+        "definition": "MotuHospitalStay Morse Admission",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/Morse"
+          }
+        ]
+      },
+      {
+        "id": "MotuHospitalStay.morseDischarge",
+        "path": "MotuHospitalStay.morseDischarge",
+        "definition": "MotuHospitalStay Morse Discharge",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/Morse"
+          }
+        ]
+      },
+      {
+        "id": "MotuHospitalStay.morseChange",
+        "path": "MotuHospitalStay.morseChange",
+        "definition": "MotuHospitalStay Morse Change",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/Morse"
+          }
+        ]
+      },
+      {
+        "id": "MotuHospitalStay.ampAdmission",
+        "path": "MotuHospitalStay.ampAdmission",
+        "definition": "MotuHospitalStay AMP Admission",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/AMP"
+          }
+        ]
+      },
+      {
+        "id": "MotuHospitalStay.ampDischarge",
+        "path": "MotuHospitalStay.ampDischarge",
+        "definition": "MotuHospitalStay AMP Discharge",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/AMP"
+          }
+        ]
+      },
+      {
+        "id": "MotuHospitalStay.lciInitial",
+        "path": "MotuHospitalStay.lciInitial",
+        "definition": "MotuHospitalStay LCI Initial",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/LCI"
+          }
+        ]
+      },
+      {
+        "id": "MotuHospitalStay.lciDischarge",
+        "path": "MotuHospitalStay.lciDischarge",
+        "definition": "MotuHospitalStay LCI Discharge",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/LCI"
+          }
+        ]
+      },
+      {
+        "id": "MotuHospitalStay.anonymousId",
+        "path": "MotuHospitalStay.anonymousId",
+        "definition": "MotuHospitalStay Patient Anonymous Id",
+        "min": 1,
+        "max": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "MotuHospitalStay.pain",
+        "path": "MotuHospitalStay.pain",
+        "definition": "MotuHospitalStay MotuPain",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/MotuPain"
+          }
+        ]
+      },
+      {
+        "id": "MotuHospitalStay.hospitalization",
+        "path": "MotuHospitalStay.hospitalization",
+        "definition": "MotuHospitalStay MotuHospitalization",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/MotuHospitalization"
+          }
+        ]
+      },
+      {
+        "id": "MotuHospitalStay.amputation",
+        "path": "MotuHospitalStay.amputation",
+        "definition": "MotuHospitalStay Amputation",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/MotuAmputation"
+          }
+        ]
+      },
+      {
+        "id": "MotuHospitalStay.twtInitial",
+        "path": "MotuHospitalStay.twtInitial",
+        "definition": "MotuHospitalStay TWT Initial",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/MotuTWT"
+          }
+        ]
+      },
+      {
+        "id": "MotuHospitalStay.twtDischarge",
+        "path": "MotuHospitalStay.twtDischarge",
+        "definition": "MotuHospitalStay TWT Discharge",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/MotuTWT"
+          }
+        ]
+      },
+      {
+        "id": "MotuHospitalStay.weight",
+        "path": "MotuHospitalStay.weight",
+        "definition": "MotuHospitalStay Weight",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "MotuHospitalStay.height",
+        "path": "MotuHospitalStay.height",
+        "definition": "MotuHospitalStay Height",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "MotuHospitalStay.diabetes",
+        "path": "MotuHospitalStay.diabetes",
+        "definition": "MotuHospitalStay Diabetes Condition",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "boolean"
+          }
+        ]
+      },
+      {
+        "id": "MotuHospitalStay.prostheticKnee",
+        "path": "MotuHospitalStay.prostheticKnee",
+        "definition": "MotuHospitalStay Knee Model String",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "MotuHospitalStay.rehab",
+        "path": "MotuHospitalStay.rehab",
+        "definition": "MotuHospitalStay Rehabilitation",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/MotuRehab"
+          }
+        ]
+      },
+      {
+        "id": "MotuHospitalStay.nComorbidities",
+        "path": "MotuHospitalStay.nComorbidities",
+        "definition": "MotuHospitalStay Number of Comorbidities",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      }
+    ]
+  }
+}

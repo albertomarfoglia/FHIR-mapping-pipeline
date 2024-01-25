@@ -1,0 +1,185 @@
+{
+  "resourceType": "Questionnaire",
+  "id": "Morse",
+  "name": "Morse",
+  "title": "Morse",
+  "status": "active",
+  "subjectType": ["Patient"],
+  "code": {
+    "system": "http://loinc.org",
+    "code": "MTHU000228",
+    "display": "Morse Fall Scale (MFS) survey"
+  },
+  "item": [
+    {
+      "linkId": "1.1",
+      "text": "History of falling; immediate or within 3 months",
+      "type": "display",
+      "code": {
+        "system": "http://loinc.org",
+        "code": "59454-9",
+        "display": "History of falling; immediate or within 3 months [Morse Fall Scale]"
+      },
+      "answerOption": [
+        { 
+          "valueCoding": {
+            "system": "http://loinc.org",
+            "code": "LA32-8",
+            "display": "No"
+          }
+        },
+        { 
+          "valueCoding": {
+            "system": "http://loinc.org",
+            "code": "LA33-6",
+            "display": "Yes"
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "1.2",
+      "text": "Secondary diagnosis",
+      "type": "display",
+      "code": {
+        "system": "http://loinc.org",
+        "code": "59455-6",
+        "display": "Secondary diagnosis is present"
+      },
+      "answerOption": [
+        { 
+          "valueCoding": {
+            "system": "http://loinc.org",
+            "code": "LA32-8",
+            "display": "No"
+          }
+        },
+        { 
+          "valueCoding": {
+            "system": "http://loinc.org",
+            "code": "LA33-6",
+            "display": "Yes"
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "1.3",
+      "text": "Ambulatory aid",
+      "type": "display",
+      "code": {
+        "system": "http://loinc.org",
+        "code": "59456-4",
+        "display": "Ambulatory aid [Morse Fall Scale]"
+      },
+      "answerOption": [
+        { 
+          "valueCoding": {
+            "system": "http://loinc.org",
+            "code": "LA13032-0",
+            "display": "Furniture"
+          }
+        },
+        { 
+          "valueCoding": {
+            "system": "http://loinc.org",
+            "code": "LA13031-2",
+            "display": "Crutches/cane/walker"
+          }
+        },
+        { 
+          "valueCoding": {
+            "system": "http://loinc.org",
+            "code": "LA13030-4",
+            "display": "Bed rest/nurse assist"
+          }
+        }
+      ]
+    },
+    { 
+      "linkId": "1.4", 
+      "text": "IV/Heparin Lock", 
+      "type": "display",
+      "code": {
+        "system": "http://loinc.org",
+        "code": "59457-2",
+        "display": " Intravenous apparatus [Morse Fall Scale] "
+      },
+      "answerOption": [
+        { 
+          "valueCoding": {
+            "system": "http://loinc.org",
+            "code": "LA32-8",
+            "display": "No"
+          }
+        },
+        { 
+          "valueCoding": {
+            "system": "http://loinc.org",
+            "code": "LA33-6",
+            "display": "Yes"
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "1.5",
+      "text": "Gait/Transferring",
+      "type": "display",
+      "code": {
+        "system": "http://loinc.org",
+        "code": "59458-0",
+        "display": "Gait [Morse Fall Scale]"
+      },
+      "answerOption": [
+        { 
+          "valueCoding": {
+            "system": "http://loinc.org",
+            "code": "LA13034-6",
+            "display": "Weak"
+          }
+        },
+        { 
+          "valueCoding": {
+            "system": "http://loinc.org",
+            "code": "LA13033-8",
+            "display": "Normal/bedrest/immobile"
+          }
+        },
+        { 
+          "valueCoding": {
+            "system": "http://loinc.org",
+            "code": "LA13035-3",
+            "display": "Impaired"
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "1.6",
+      "text": "Mental status",
+      "type": "display",
+      "code": {
+        "system": "http://loinc.org",
+        "code": "59459-8",
+        "display": "Mental status [Morse Fall Scale]"
+      },
+      "answerOption": [
+        { 
+          "valueCoding": {
+            "system": "http://loinc.org",
+            "code": "LA13037-9",
+            "display": "Forgets limitations"
+          }
+        },
+        { 
+          "valueCoding": {
+            "system": "http://loinc.org",
+            "code": "LA13036-1",
+            "display": "Oriented to own ability"
+          }
+        }
+      ]
+    }
+  ]
+}

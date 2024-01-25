@@ -1,0 +1,33 @@
+{
+  "resourceType": "Questionnaire",
+  "id": "RERMultif",
+  "name": "RERMultif",
+  "title": "RERMultif",
+  "status": "active",
+  "subjectType": ["Patient"],
+  "item": [
+    {
+      "linkId": "1.1",
+      "text": "HFall",
+      "type": "integer"
+    },
+    {
+      "linkId": "1.2",
+      "text": "Fof",
+      "type": "integer"
+    },
+    { "linkId": "1.3", "text": "DrugCardio", "type": "integer" },
+    { "linkId": "1.4", "text": "DrugPysco", "type": "integer" },
+    {
+      "linkId": "1.5",
+      "text": "DrugOtherThree",
+      "type": "integer"
+    },
+    {
+      "linkId": "1.6",
+      "text": "Diabetes",
+      "type": "integer"
+    },
+    { "linkId": "1.7", "text": "CognitiveImpl", "type": "integer" }
+  ]
+}

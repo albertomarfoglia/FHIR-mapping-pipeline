@@ -1,0 +1,119 @@
+map "http://ahdbservices.it/fhir/StructureMap/MotuDrugToBundle" = "MotuDrugToBundle"
+
+uses "http://hl7.org/fhir/StructureDefinition/MotuDrug" alias MotuDrug as source
+uses "http://hl7.org/fhir/StructureDefinition/Bundle" alias Bundle as target
+uses "http://hl7.org/fhir/StructureDefinition/Medication" alias Medication as target
+uses "http://hl7.org/fhir/StructureDefinition/MedicationStatement" alias MedicationStatement as target
+
+group main(source motud : MotuDrug, target bundle : Bundle) { 
+    motud.anonymousId as patientId then {
+        motud.admissionDate as admissionDate ->
+
+            bundle.type = 'transaction',
+
+            bundle.entry as e1,
+            e1.resource = create('Patient') as patient,
+            patient.id = uuid() as uuid,
+            patient.identifier as i, 
+            i.value = patientId,
+            i.system = "http://terminology.hl7.org/CodeSystem/v2-0203",
+            e1.request = create('BackboneElement') as req,
+            req.method = 'POST',
+            req.url = 'Patient',
+            req.ifNoneExist = append("identifier=http://terminology.hl7.org/CodeSystem/v2-0203%7C", patientId),
+            e1.fullUrl = append('urn:uuid:', uuid),
+            
+            bundle.entry as e2,
+            e2.resource = create('Encounter') as encounter,
+            encounter.id = uuid() as uuid,
+            encounter.identifier as i, 
+            i.value = append("@", patientId, "$", admissionDate),
+            i.system = "http://ahdbservices.it/CodeSystem/motu-encounter-id",
+            e2.request = create('BackboneElement') as req,
+            req.url = 'Encounter',
+            req.method = 'POST',
+            req.ifNoneExist = append('identifier=', "@", patientId, "$", admissionDate),
+            e2.fullUrl = append('urn:uuid:', uuid),
+
+            bundle.entry as e3,
+            e3.request = create('BackboneElement') as req,
+            req.method = 'POST',
+            req.url = append('MedicationStatement'),
+            e3.resource = create('MedicationStatement') as medicationStatement,
+
+            motud then {
+                motud.atc as atc -> 
+                    bundle.entry as e4,
+                    e4.resource = create('Medication') as medication,
+                    medication.id = uuid() as uuid,
+                    e4.request = create('BackboneElement') as req,
+                    req.method = 'POST',
+                    req.url = append('Medication'),
+                    evaluate(atc, replace(' ', '+')) as atcEscaped,
+                    req.ifNoneExist = append("code=http://www.whocc.no/atc%7C", atcEscaped),
+                    e4.fullUrl = append('urn:uuid:', uuid)
+                    
+                    then {
+                        motud then MotuDrugToMedication(motud, patient, medication) "Motu to Medication";
+                        motud then MotuDrugToMedicationStatement(encounter, medication, patient, medicationStatement) "Motu to MedicationStatement";
+                        motud then MotuFallToEncounter(admissionDate, patient, encounter) "MotuFall to Encounter";
+                    } "MotuDrug Bundle";
+            } "MotuDrug to Medication";
+
+    } "MotuDrug";
+}
+
+group MotuDrugToMedication(
+    source md : MotuDrug,
+    source patient : Patient,
+    target medication : Medication,
+) {
+
+    md.atc as atc -> 
+        medication.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = atc,
+        coding.system = "http://www.whocc.no/atc" "Medication ATC Code";
+}
+
+group MotuDrugToMedicationStatement(
+    source encounter: Encounter,
+    source medication : Medication,
+    source patient : Patient,
+    target medicationStatement : MedicationStatement,
+) {
+
+    patient -> medicationStatement.status = "completed" "MedicationStatement status";
+
+    patient -> medicationStatement.subject = create('Reference') as r then {
+        patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
+    } "Medication statement subject";
+
+    encounter -> medicationStatement.context = create('Reference') as r then {
+        encounter.id as en_id -> r.reference = append("urn:uuid:", en_id) "reference";
+    } "Medication statement encounter";
+
+    medication -> medicationStatement.medication = create('Reference') as r then {
+        medication.id as med_id -> r.reference = append("urn:uuid:", med_id) "reference";
+    } "Medication statement medication";
+}
+
+group MotuFallToEncounter(
+    source admissionDate: dateTime,
+    source patient : Patient,
+    target encounter: Encounter,
+) {
+
+    admissionDate -> 
+        encounter.status = "finished",
+        encounter.class = create("Coding") as coding,
+        coding.code = "IMP",
+        coding.system = "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+        coding.display = "inpatient encounter",
+        encounter.period = create('Period') as period,
+        period.start = admissionDate "Encounter info";
+        
+    patient -> encounter.subject = create('Reference') as r then {
+        patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
+    } "Encounter subject";
+}

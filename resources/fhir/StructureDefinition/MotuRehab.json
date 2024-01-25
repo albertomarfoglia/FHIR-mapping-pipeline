@@ -1,0 +1,47 @@
+{
+    "resourceType": "StructureDefinition",
+    "id": "MotuRehab",
+    "url": "http://ahdbservices.it/fhir/StructureDefinition/MotuRehab",
+    "name": "MotuRehab",
+    "status": "draft",
+    "fhirVersion": "4.0.1",
+    "kind": "logical",
+    "abstract": true,
+    "type": "MotuRehab",
+    "snapshot": {
+      "element": [
+        {
+          "id": "MotuRehab",
+          "path": "MotuRehab",
+          "definition": "MotuRehab definition",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "MotuRehab.goal",
+          "path": "MotuRehab.goal",
+          "definition": "Rehabilitation goal",
+          "min": 0,
+          "max": 1,
+          "type": [
+            {
+              "code": "string"
+            }
+          ]
+        },
+        {
+          "id": "MotuRehab.status",
+          "path": "MotuRehab.status",
+          "definition": "Rehabilitation status",
+          "min": 0,
+          "max": 1,
+          "type": [
+            {
+              "code": "string"
+            }
+          ]
+        }
+      ]
+    }
+  }
+  

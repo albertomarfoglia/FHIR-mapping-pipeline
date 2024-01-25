@@ -1,0 +1,71 @@
+{
+    "resourceType": "StructureDefinition",
+    "id": "AMP",
+    "url": "http://ahdbservices.it/fhir/StructureDefinition/AMP",
+    "name": "AMP",
+    "status": "draft",
+    "fhirVersion": "4.0.1",
+    "kind": "logical",
+    "abstract": true,
+    "type": "AMP",
+    "snapshot": {
+      "element": [
+        {
+          "id": "AMP",
+          "path": "AMP",
+          "definition": "AMP definition",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "id": "AMP.date",
+          "path": "AMP.date",
+          "definition": "AMP Date",
+          "min": 1,
+          "max": 1,
+          "type": [
+            {
+              "code": "date"
+            }
+          ]
+        },
+        {
+          "id": "AMP.proNopro",
+          "path": "AMP.proNopro",
+          "definition": "AMP proNopro",
+          "min": 1,
+          "max": 1,
+          "type": [
+            {
+              "code": "code"
+            }
+          ]
+        },
+        {
+          "id": "AMP.score",
+          "path": "AMP.score",
+          "definition": "AMP score",
+          "min": 1,
+          "max": 1,
+          "type": [
+            {
+              "code": "decimal"
+            }
+          ]
+        },
+        {
+          "id": "AMP.kLevel",
+          "path": "AMP.kLevel",
+          "definition": "AMP K Level",
+          "min": 1,
+          "max": 1,
+          "type": [
+            {
+              "code": "integer"
+            }
+          ]
+        }
+      ]
+    }
+  }
+  

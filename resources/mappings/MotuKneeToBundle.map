@@ -1,0 +1,142 @@
+map "http://ahdbservices.it/fhir/StructureMap/MotuKneeToBundle" = "MotuKneeToBundle"
+
+uses "http://hl7.org/fhir/StructureDefinition/MotuKnee" alias MotuKnee as source
+uses "http://hl7.org/fhir/StructureDefinition/Bundle" alias Bundle as target
+uses "http://hl7.org/fhir/StructureDefinition/DeviceDefinition" alias DeviceDefinition as target
+
+group main(source motuk : MotuKnee, target bundle : Bundle) { 
+    motuk as mk then {
+        mk.prostheticKnee as prostheticKneeId ->
+            bundle.type = 'transaction',
+            bundle.entry as e,
+            e.resource = create('DeviceDefinition') as deviceDefinition,
+            e.request = create('BackboneElement') as req,
+            req.method = 'POST',
+            evaluate(prostheticKneeId, replace(' ', '+').replace('|', '\\|')) as pkid,
+            req.ifNoneExist = append("identifier=http://ahdbservices.it%7C", pkid),
+            req.url = 'DeviceDefinition'
+            then MotuKneeToDeviceDefinition(mk, deviceDefinition) "MotuKnee";
+    } "MotuKnee";
+}
+
+group MotuKneeToDeviceDefinition(
+    source mf : MotuKnee,
+    target deviceDefinition : DeviceDefinition,
+) {
+    // mf.manufacturer as man -> device.manufacturer = man "Device Manufacturer";
+    
+    // mf.firstYearOnMarket as fyom -> device.manufactureDate = fyom "Manufacture Date";
+
+    mf.prostheticKnee as prostheticKnee -> 
+        deviceDefinition.deviceName = create('BackboneElement') as deviceName,
+        deviceName.type = "model-name",
+        deviceName.name = prostheticKnee,
+        // The identifier might be removed
+        deviceDefinition.identifier as i, 
+        i.value = prostheticKnee,
+        i.system = "http://ahdbservices.it" "DeviceDefinition Name";
+
+    mf ->
+        deviceDefinition.type = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "109228008",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Knee joint prosthesis" "DeviceDefinition Type SNOMED-CT code";
+
+    mf.manualLock where $this = true -> 
+        deviceDefinition.property as p,
+        p.type = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "701702002",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Single-axis manual lock knee prosthesis" "Manual Lock SNOMED-CT code";
+    
+    mf.polycentric where $this = true -> 
+        deviceDefinition.property as p,
+        p.type = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "701409005",
+        coding.system = "http://snomed.info/sct",
+        coding.display = " Polycentric mechanical knee prosthesis" "Polycentric SNOMED-CT code";
+    
+    mf.weight as weight -> 
+        deviceDefinition.property as p,
+        p.type = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "726527001",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Weight", 
+        p.valueQuantity as vq,
+        vq.value = weight,
+        vq.system = "http://unitsofmeasure.org",
+        vq.code = "/kg",
+        vq.unit = "per kilogram" "Weight SNOMED-CT code";
+
+    mf.mpk where $this = true ->
+        deviceDefinition.property as p,
+        p.type = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "MPK",
+        coding.system = "CodeSystem?name=MotuProstheticKneeProperties",
+        coding.display = "Microprocessor-Controlled (MPK)" "MPK code";
+
+    mf.active where $this = true ->
+        deviceDefinition.property as p,
+        p.type = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "Active",
+        coding.system = "CodeSystem?name=MotuProstheticKneeProperties",
+        coding.display = "Active" "Active code";
+
+    mf.patientMaximumWeight as maximumWeight ->
+        deviceDefinition.property as p,
+        p.type = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "PatientMaximumWeight",
+        coding.system = "CodeSystem?name=MotuProstheticKneeProperties",
+        coding.display = "Patient Maximum Weight",
+        p.valueQuantity as quantity,
+        quantity.value = maximumWeight,
+        quantity.code = "kg",
+        quantity.system = "http://unitsofmeasure.org",
+        quantity.unit = "kilogram" "Patient Maximum Weight code";
+
+    mf.patientActivityLevel as patientActivityLevel ->
+        deviceDefinition.property as p,
+        p.valueCode = create('CodeableConcept') as ccv,
+        ccv.text = patientActivityLevel,
+        p.type = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "PatientActivityLevel",
+        coding.system = "CodeSystem?name=MotuProstheticKneeProperties",
+        coding.display = "Patient Activity" "Patient Activity Level code";
+
+    // mf.waterResistant where $this = true ->
+    //     deviceDefinition.property as p,
+    //     p.type = create('CodeableConcept') as cc,
+    //     cc.coding as coding,
+    //     coding.code = "Water-Resistant",
+    //     coding.system = "CodeSystem?name=MotuProstheticKneeProperties",
+    //     coding.display = "Water Resistant" "Water Resistant code";
+
+    mf.category as category ->
+        deviceDefinition.property as p,
+        p.valueCode = create('CodeableConcept') as ccv,
+        ccv.coding = create('Coding') as coding,
+        coding.code = category,
+        coding.system = "ValueSet?name=MotuProstheticKneeCategories",
+        p.type = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "Category",
+        coding.system = "CodeSystem?name=MotuProstheticKneeProperties",
+        coding.display = "Knee Category" "Knee Category";
+
+    mf.notes as notes -> 
+        deviceDefinition.note as ann,
+        ann.text = notes "DeviceDefinition notes";
+
+    mf.link as link -> 
+        deviceDefinition.contact as cp,
+        cp.system = 'url',
+        cp.value = link "Contact point";
+}
