@@ -86,7 +86,6 @@
         "PainControlaterLimb": "pain.contralateralLimb",
         "PainPhantomLimb": "pain.phantomLimb",
         "PainStump": "pain.stump",
-        "ReasonHospitalization": "hospitalization.reason",
         "RehabGoal": "rehab.goal",
         "RERMultiDischargefDrugCardio": "rermultifDischarge.drugCardio",
         "RERMultifAdmissionCognitiveImp": "rermultifAdmission.cognitiveImpl",
@@ -112,7 +111,7 @@
         "TWTInitialSteps_m": "twtInitial.steps",
         "TWTInitialTime_m": "twtInitial.time",
         "Weight": "weight",
-        "KneeModel_string": "kneeModelString"
+        "ProstheticKnee": "prostheticKnee"
     },
     "fall": {
         "AnonymousID": "anonymousId",
@@ -135,9 +134,7 @@
         "Weight": "weight",
         "PatientMaximumWeight": "patientMaximumWeight",
         "PatientActivityLevel": "patientActivityLevel",
-        "WaterResistant": "waterResistant",
         "Link": "link",
-        "Notes": "notes",
         "Category": "category"
     },
     "drug": {

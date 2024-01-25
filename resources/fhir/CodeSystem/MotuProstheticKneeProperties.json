@@ -1,13 +1,12 @@
 {
     "resourceType": "CodeSystem",
-    "url": "http://ahdbservices.it/fhir/CodeSystem/prosthetic-properties",
-    "version": "1.0.0",
-    "name": "ProstheticProperties",
+    "name": "MotuProstheticKneeProperties",
+    "id": "motu-prosthetic-knee-properties",
     "title": "Prosthetic Knee Properties",
     "status": "active",
     "identifier": [{
       "system": "http://ahdbservices.it",
-      "value": "prosthetic-properties"
+      "value": "motu-prosthetic-knee-properties"
     }],
     "content": "complete",
     "concept": [

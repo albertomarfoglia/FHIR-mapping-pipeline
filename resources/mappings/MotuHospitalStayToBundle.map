@@ -186,8 +186,8 @@ group main(source motuhs : MotuHospitalStay, target bundle : Bundle) {
                             e.request = create('BackboneElement') as req,
                             req.method = 'POST',
                             req.url = 'Procedure',
-                            e.resource = create('Procedure') as condition
-                            then MotuAmputationToProcedure(amputation, patient, encounter, condition) "Amputation";
+                            e.resource = create('Procedure') as procedure
+                            then MotuAmputationToProcedure(amputation, patient, encounter, procedure) "Amputation";
 
                         motuhs.twtInitial as twtInitial ->
                             bundle.entry as e,
@@ -229,7 +229,7 @@ group main(source motuhs : MotuHospitalStay, target bundle : Bundle) {
                             e.resource = create('Condition') as condition
                             then MotuDiabetesToCondition(diabetes, patient, encounter, condition) "Patient Diabetes"; 
 
-                        motuhs.kneeModelString as prostheticKneeId ->
+                        motuhs.prostheticKnee as prostheticKneeId ->
                             bundle.entry as e,
                             e.request = create('BackboneElement') as req,
                             req.method = 'POST',
@@ -441,13 +441,13 @@ group MotuHospitalizationToEncounter(
         l.system = "http://unitsofmeasure.org",
         l.code = "d" "Encounter length of stay";
     
-    mh.reason as r ->
-        encounter.reasonCode = create('CodeableConcept') as cc,
-        cc.coding as coding,
-        coding.code = "77000007",
-        coding.system = "http://snomed.info/sct",
-        // cc.text = r,
-        coding.display = "Post-amputation rehabilitation" "Encounter Reason";
+    // mh.reason as r ->
+    //     encounter.reasonCode = create('CodeableConcept') as cc,
+    //     cc.coding as coding,
+    //     coding.code = "77000007",
+    //     coding.system = "http://snomed.info/sct",
+    //     // cc.text = r,
+    //     coding.display = "Post-amputation rehabilitation" "Encounter Reason";
 
     mh -> 
         encounter.account = create('Reference') as r then {

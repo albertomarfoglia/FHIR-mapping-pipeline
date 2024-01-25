@@ -49,7 +49,7 @@ def convert_dataset(entry, output_directory, columns_dtype):
         dtype=columns_dtype[entry["name"]],
     )
 
-    dataset_json = df_to_json(dataset, columns_with_list=['kneeModelString'])
+    dataset_json = df_to_json(dataset, columns_with_list=['prostheticKnee', 'patientActivityLevel'])
 
     for i in range(len(dataset_json)):
         dataset_json[i] = convert_nan_to_null(dataset_json[i])

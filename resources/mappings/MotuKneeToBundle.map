@@ -34,10 +34,7 @@ group MotuKneeToDeviceDefinition(
         // The identifier might be removed
         deviceDefinition.identifier as i, 
         i.value = prostheticKnee,
-        i.system = "http://ahdbservices.it",
-        deviceDefinition.deviceName as be,
-        be.name = prostheticKnee,
-        be.type = "model-name" "DeviceDefinition Name";
+        i.system = "http://ahdbservices.it" "DeviceDefinition Name";
 
     mf ->
         deviceDefinition.type = create('CodeableConcept') as cc,
@@ -80,7 +77,7 @@ group MotuKneeToDeviceDefinition(
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
         coding.code = "MPK",
-        coding.system = "CodeSystem?name=ProstheticProperties",
+        coding.system = "CodeSystem?name=MotuProstheticKneeProperties",
         coding.display = "Microprocessor-Controlled (MPK)" "MPK code";
 
     mf.active where $this = true ->
@@ -88,7 +85,7 @@ group MotuKneeToDeviceDefinition(
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
         coding.code = "Active",
-        coding.system = "CodeSystem?name=ProstheticProperties",
+        coding.system = "CodeSystem?name=MotuProstheticKneeProperties",
         coding.display = "Active" "Active code";
 
     mf.patientMaximumWeight as maximumWeight ->
@@ -96,37 +93,42 @@ group MotuKneeToDeviceDefinition(
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
         coding.code = "PatientMaximumWeight",
-        coding.system = "CodeSystem?name=ProstheticProperties",
+        coding.system = "CodeSystem?name=MotuProstheticKneeProperties",
         coding.display = "Patient Maximum Weight",
         p.valueQuantity as quantity,
-        // quantity.value = maximumWeight,TODO
+        quantity.value = maximumWeight,
         quantity.code = "kg",
         quantity.system = "http://unitsofmeasure.org",
         quantity.unit = "kilogram" "Patient Maximum Weight code";
 
-    mf.patientActivityLevel ->
+    mf.patientActivityLevel as patientActivityLevel ->
         deviceDefinition.property as p,
+        p.valueCode = create('CodeableConcept') as ccv,
+        ccv.text = patientActivityLevel,
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
         coding.code = "PatientActivityLevel",
-        coding.system = "CodeSystem?name=ProstheticProperties",
+        coding.system = "CodeSystem?name=MotuProstheticKneeProperties",
         coding.display = "Patient Activity" "Patient Activity Level code";
-        // TODO: how to manage the serval formats of patient activity level
 
-    mf.waterResistant where $this = true ->
-        deviceDefinition.property as p,
-        p.type = create('CodeableConcept') as cc,
-        cc.coding as coding,
-        coding.code = "Water-Resistant",
-        coding.system = "CodeSystem?name=ProstheticProperties",
-        coding.display = "Water Resistant" "Water Resistant code";
+    // mf.waterResistant where $this = true ->
+    //     deviceDefinition.property as p,
+    //     p.type = create('CodeableConcept') as cc,
+    //     cc.coding as coding,
+    //     coding.code = "Water-Resistant",
+    //     coding.system = "CodeSystem?name=MotuProstheticKneeProperties",
+    //     coding.display = "Water Resistant" "Water Resistant code";
 
-    mf.category as category where $this = true ->
+    mf.category as category ->
         deviceDefinition.property as p,
+        p.valueCode = create('CodeableConcept') as ccv,
+        ccv.coding = create('Coding') as coding,
+        coding.code = category,
+        coding.system = "ValueSet?name=MotuProstheticKneeCategories",
         p.type = create('CodeableConcept') as cc,
         cc.coding as coding,
         coding.code = "Category",
-        coding.system = "CodeSystem?name=ProstheticProperties",
+        coding.system = "CodeSystem?name=MotuProstheticKneeProperties",
         coding.display = "Knee Category" "Knee Category";
 
     mf.notes as notes -> 

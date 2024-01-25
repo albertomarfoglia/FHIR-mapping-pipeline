@@ -274,8 +274,8 @@
         ]
       },
       {
-        "id": "MotuHospitalStay.kneeModelString",
-        "path": "MotuHospitalStay.kneeModelString",
+        "id": "MotuHospitalStay.prostheticKnee",
+        "path": "MotuHospitalStay.prostheticKnee",
         "definition": "MotuHospitalStay Knee Model String",
         "min": 0,
         "max": "*",

@@ -1,0 +1,37 @@
+{
+    "resourceType": "ValueSet",
+    "name": "MotuProstheticKneeCategories",
+    "id": "motu-prosthetic-knee-categories",
+    "url": "http://ahdbservices.it/fhir/ValueSet/motu-prosthetic-knee-categories",
+    "status": "active",
+    "identifier": [{
+        "system": "http://ahdbservices.it",
+        "value": "motu-prosthetic-knee-categories"
+      }],
+    "compose": {
+      "include": [
+        {
+          "system": "http://ahdbservices.it/fhir/CodeSystem?name=MotuProstheticKneeProperties",
+          "concept": [
+            {
+              "code": "AMK",
+              "display": "Value for AMK"
+            },
+            {
+              "code": "FK",
+              "display": "Value for FK"
+            },
+            {
+              "code": "LF",
+              "display": "Value for LF"
+            },
+            {
+              "code": "MPK",
+              "display": "Value for MPK"
+            }
+          ]
+        }
+      ]
+    }
+  }
+  

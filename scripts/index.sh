@@ -12,6 +12,10 @@ find ../resources/fhir/CodeSystem -type f | ./resource_loader \
     --fhir-server http://localhost:8081/fhir \
     --resource-type CodeSystem
 
+find ../resources/fhir/ValueSet -type f | ./resource_loader \
+    --fhir-server http://localhost:8081/fhir \
+    --resource-type ValueSet
+
 find ../resources/fhir/Organization -type f | ./resource_loader \
     --fhir-server http://localhost:8081/fhir \
     --resource-type Organization

@@ -74,8 +74,8 @@ def main():
         t1, t2 = tee(map(lambda x: x.strip(), file_list))
         responses = zip(t1, executor.map(upload_bundle, t2))
         oks, failures = partition(lambda x: x[1].ok, responses)
-        for name, ok in oks:
-            print("ok", name)
+        #for name, ok in oks:
+            # print("ok", name)
         for name, fail in failures:
             print(
                 f"E: Couldn't upload {name} (error {fail.status_code})", file=sys.stderr
