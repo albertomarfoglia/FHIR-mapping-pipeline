@@ -5,8 +5,6 @@ services:
     image: europe-west6-docker.pkg.dev/ahdis-ch/ahdis/matchbox:v3.2.2
     ports:
       - 8080:8080
-    # volumes:
-    #   - ./apps/:/apps/
   
   hapi-fhir-server:
     image: "hapiproject/hapi:latest"
@@ -20,13 +18,3 @@ services:
 volumes:
     hapi-data:
         external: true
-
-  # ibm-fhir-server:
-  #   image: ghcr.io/linuxforhealth/fhir-server
-  #   ports:
-  #     - "9443:9443"
-  #   environment:
-  #     - BOOTSTRAP_DB=true
-  #     - FHIR_USER_PASSWORD=password
-  #     - FHIR_ADMIN_PASSWORD=password
-

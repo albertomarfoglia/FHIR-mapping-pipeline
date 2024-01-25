@@ -1,29 +1,29 @@
 #!/usr/env/bin sh
 
-find ../resources/fhir/StructureDefinition -type f | ./resource_loader \
+find ../resources/fhir/StructureDefinition -type f | fpu-resource-uploader \
     --fhir-server http://localhost:8080/matchboxv3/fhir \
     --resource-type StructureDefinition
 
-find ../resources/fhir/Questionnaire -type f | ./resource_loader \
+find ../resources/fhir/Questionnaire -type f | fpu-resource-uploader \
     --fhir-server http://localhost:8081/fhir \
     --resource-type Questionnaire
 
-find ../resources/fhir/CodeSystem -type f | ./resource_loader \
+find ../resources/fhir/CodeSystem -type f | fpu-resource-uploader \
     --fhir-server http://localhost:8081/fhir \
     --resource-type CodeSystem
 
-find ../resources/fhir/ValueSet -type f | ./resource_loader \
+find ../resources/fhir/ValueSet -type f | fpu-resource-uploader \
     --fhir-server http://localhost:8081/fhir \
     --resource-type ValueSet
 
-find ../resources/fhir/Organization -type f | ./resource_loader \
+find ../resources/fhir/Organization -type f | fpu-resource-uploader \
     --fhir-server http://localhost:8081/fhir \
     --resource-type Organization
 
-find ../resources/mappings -type f | ./mappings_loader \
+find ../resources/mappings -type f | fpu-mappings-uploader \
     --fhir-server http://localhost:8080/matchboxv3/fhir
 
-./preprocessing \
+fpu-csv-to-json \
     --output-directory output \
     --index-value '''
 [
@@ -35,7 +35,7 @@ find ../resources/mappings -type f | ./mappings_loader \
 ]''' \
     --types-file data_cleaning.types.json
 
-./conversion \
+fpu-conversion \
     --matchbox-server http://localhost:8080/matchboxv3/fhir \
     --index-value '''
 [ 
@@ -51,54 +51,42 @@ find ../resources/mappings -type f | ./mappings_loader \
 # Standard input can be used to pass file list, so that it can be further
 # manipulated like:
 #
-#   find bundles -type f -regextype egrep -regex 'bundles/Bundle[0-9]?[0-9]\.json' | ./upload
+#   find bundles -type f -regextype egrep -regex 'bundles/Bundle[0-9]?[0-9]\.json' | fpu-bundle-sender
 #
 # to select only the bundles from 0 to 99.
 # We could go even further:
 #
 #   for i in $(seq 20 50); do
 #       echo "Bundle$i.json"
-#   done | ./upload
+#   done | fpu-bundle-sender
 #
 # Or you can pass the `--files` argument followed by the files.
 
-# find bundles -type f | ./upload \
+# find bundles -type f | fpu-bundle-sender \
 #     --fhir-server-url http://localhost:8081/fhir \
-#     --fhir-server-username fhiruser \
-#     --fhir-server-password password \
 #     --executor-threads 16
 
-./upload \
+fpu-bundle-sender \
     --fhir-server-url http://localhost:8081/fhir \
-    --fhir-server-username fhiruser \
-    --fhir-server-password password \
     --executor-threads 20 \
     --files bundles/MotuPatientToBundle_*.json
 
-./upload \
+fpu-bundle-sender \
     --fhir-server-url http://localhost:8081/fhir \
-    --fhir-server-username fhiruser \
-    --fhir-server-password password \
     --executor-threads 20 \
     --files bundles/MotuKneeToBundle_*.json
 
-./upload \
+fpu-bundle-sender \
     --fhir-server-url http://localhost:8081/fhir \
-    --fhir-server-username fhiruser \
-    --fhir-server-password password \
     --executor-threads 20 \
     --files bundles/MotuHospitalStayToBundle_*.json
 
-./upload \
+fpu-bundle-sender \
     --fhir-server-url http://localhost:8081/fhir \
-    --fhir-server-username fhiruser \
-    --fhir-server-password password \
     --executor-threads 20 \
     --files bundles/MotuFallToBundle_*.json
 
-./upload \
+fpu-bundle-sender \
     --fhir-server-url http://localhost:8081/fhir \
-    --fhir-server-username fhiruser \
-    --fhir-server-password password \
     --executor-threads 20 \
     --files bundles/MotuDrugToBundle_*.json
