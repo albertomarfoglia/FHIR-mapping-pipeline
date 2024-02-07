@@ -4,8 +4,7 @@
         "wearingProsthesis": "boolean",
         "nearFall": "Int64",
         "fallActivity": "string",
-        "injury": "string",
-        "notes": "string"
+        "injury": "string"
     },
     "hospital_stay": {
         "ampAdmission.kLevel": "Int64",
@@ -82,7 +81,6 @@
         "rermultifDischarge.hfall": "Int64"
     },
     "knee": {
-        "active": "boolean",
         "hydraulicPneumaticControl": "boolean",
         "manualLock": "boolean",
         "mpk": "boolean",

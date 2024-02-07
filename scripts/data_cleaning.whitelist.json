@@ -50,7 +50,6 @@
         "Diabetes": "diabetes",
         "DischargeDate": "hospitalization.dischargeDate",
         "FirstdeliveryRenewal": "hospitalization.firstDeliveryRenewal",
-        "FLG_RAG_OBI": "rehab.status",
         "Height": "height",
         "KlevelAdmission": "ampAdmission.kLevel",
         "KlevelDischarge": "ampDischarge.kLevel",
@@ -80,7 +79,7 @@
         "MorseDischargeMobility": "morseDischarge.mobility",
         "MorseDischargePathologies": "morseDischarge.pathologies",
         "MorseDischargeTransfer": "morseDischarge.transfer",
-        "nComorbidities": "nComorbidities",
+        "NComorbidities": "nComorbidities",
         "PainBack": "pain.back",
         "PainControlateralKnee": "pain.contralateralKnee",
         "PainControlaterLimb": "pain.contralateralLimb",
@@ -120,8 +119,7 @@
         "WearingProsthesis": "wearingProsthesis",
         "FallActivity": "fallActivity",
         "Injury": "injury",
-        "NearFall": "nearFall",
-        "Notes": "notes"
+        "NearFall": "nearFall"
     },
     "knee": {
         "Manufacturer": "manufacturer",
@@ -130,7 +128,6 @@
         "Polycentric": "polycentric",
         "HydraulicPneumaticControl": "hydraulicPneumaticControl",
         "MPK": "mpk",
-        "Active": "active",
         "Weight": "weight",
         "PatientMaximumWeight": "patientMaximumWeight",
         "PatientActivityLevel": "patientActivityLevel",
@@ -145,6 +142,6 @@
     "patient": {
         "AnonymousID": "anonymousId",
         "Sex": "sex",
-        "BirthDay": "birthday"
+        "BirthDate": "birthday"
     }
 }

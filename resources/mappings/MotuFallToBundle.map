@@ -49,38 +49,38 @@ group main(source motuf : MotuFall, target bundle : Bundle) {
             req.url = append('AdverseEvent')
 
             then {
-                motuf then MotuFallToDocumentReference(motuf, patient, encounter, documentReference) "MotuFall to DocumentReference";
+                // motuf then MotuFallToDocumentReference(motuf, patient, encounter, documentReference) "MotuFall to DocumentReference";
                 motuf then MotuFallToAdverseEvent(motuf, patient, encounter, documentReference, adverseEvent) "MotuFall to AdverseEvent";
                 motuf then MotuFallToEncounter(admissionDate, patient, encounter) "MotuFall to Encounter";
             } "MotoFall to resources";
     } "MotuFall to Bundle";
 }
 
-group MotuFallToDocumentReference(
-    source mf : MotuFall,
-    source patient : Patient,
-    source encounter: Encounter,
-    target documentReference: DocumentReference,
-) {
+// group MotuFallToDocumentReference(
+//     source mf : MotuFall,
+//     source patient : Patient,
+//     source encounter: Encounter,
+//     target documentReference: DocumentReference,
+// ) {
 
-    mf -> documentReference.status = "current" "[MotuFall] DocumentReference status";
+//     mf -> documentReference.status = "current" "[MotuFall] DocumentReference status";
 
-    mf -> 
-        documentReference.content = create('BackboneElement') as content,
-        content.attachment = create("Attachment") as attachment,
-        attachment.language = 'it' then {
-            mf.notes as notes then {
-                mf.injury as injury then {
-                    mf.fallActivity as fa -> 
-                        documentReference.description = append("FallActivity:", fa, "\n", "Injury: ", injury, "\n", "Notes: ", notes) "Attachment fall activity";
-                } "Attachment injury";
-            } "Attachment notes";
-        } "MotuFall to DocumentReference content";
+//     mf -> 
+//         documentReference.content = create('BackboneElement') as content,
+//         content.attachment = create("Attachment") as attachment,
+//         attachment.language = 'it' then {
+//             mf.notes as notes then {
+//                 mf.injury as injury then {
+//                     mf.fallActivity as fa -> 
+//                         documentReference.description = append("FallActivity:", fa, "\n", "Injury: ", injury, "\n", "Notes: ", notes) "Attachment fall activity";
+//                 } "Attachment injury";
+//             } "Attachment notes";
+//         } "MotuFall to DocumentReference content";
         
-    patient -> documentReference.subject = create('Reference') as r then {
-        patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "[MotuFall] subject reference";
-    } "[MotuFall] DocumentReference subject";
-}
+//     patient -> documentReference.subject = create('Reference') as r then {
+//         patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "[MotuFall] subject reference";
+//     } "[MotuFall] DocumentReference subject";
+// }
 
 group MotuFallToAdverseEvent(
     source mf : MotuFall,

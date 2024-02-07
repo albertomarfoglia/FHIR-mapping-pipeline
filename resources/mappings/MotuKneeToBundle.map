@@ -80,13 +80,13 @@ group MotuKneeToDeviceDefinition(
         coding.system = "CodeSystem?name=MotuProstheticKneeProperties",
         coding.display = "Microprocessor-Controlled (MPK)" "MPK code";
 
-    mf.active where $this = true ->
-        deviceDefinition.property as p,
-        p.type = create('CodeableConcept') as cc,
-        cc.coding as coding,
-        coding.code = "Active",
-        coding.system = "CodeSystem?name=MotuProstheticKneeProperties",
-        coding.display = "Active" "Active code";
+    // mf.active where $this = true ->
+    //     deviceDefinition.property as p,
+    //     p.type = create('CodeableConcept') as cc,
+    //     cc.coding as coding,
+    //     coding.code = "Active",
+    //     coding.system = "CodeSystem?name=MotuProstheticKneeProperties",
+    //     coding.display = "Active" "Active code";
 
     mf.patientMaximumWeight as maximumWeight ->
         deviceDefinition.property as p,
@@ -131,9 +131,9 @@ group MotuKneeToDeviceDefinition(
         coding.system = "CodeSystem?name=MotuProstheticKneeProperties",
         coding.display = "Knee Category" "Knee Category";
 
-    mf.notes as notes -> 
-        deviceDefinition.note as ann,
-        ann.text = notes "DeviceDefinition notes";
+    // mf.notes as notes -> 
+    //     deviceDefinition.note as ann,
+    //     ann.text = notes "DeviceDefinition notes";
 
     mf.link as link -> 
         deviceDefinition.contact as cp,

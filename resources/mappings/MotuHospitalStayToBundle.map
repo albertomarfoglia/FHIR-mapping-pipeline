@@ -708,26 +708,26 @@ group MotuRehabToGoal(
         coding.system = "http://snomed.info/sct",
         coding.display = "Ability to walk" "Goal description";
 
-    mr.status where $this = 'U' -> 
-        goal.achievementStatus = create('CodeableConcept') as cc,
-        cc.coding = create('Coding') as coding,
-        coding.code = "in-progress",
-        coding.system = "http://hl7.org/fhir/ValueSet/goal-achievement",
-        coding.display = "In Progress" "Goal is in progress";
+    // mr.status where $this = 'U' -> 
+    //     goal.achievementStatus = create('CodeableConcept') as cc,
+    //     cc.coding = create('Coding') as coding,
+    //     coding.code = "in-progress",
+    //     coding.system = "http://hl7.org/fhir/ValueSet/goal-achievement",
+    //     coding.display = "In Progress" "Goal is in progress";
 
-    mr.status where $this = 'S' -> 
-        goal.achievementStatus = create('CodeableConcept') as cc,
-        cc.coding = create('Coding') as coding,
-        coding.code = "achieved",
-        coding.system = "http://hl7.org/fhir/ValueSet/goal-achievement",
-        coding.display = "Achieved" "Goal is achieved";
+    // mr.status where $this = 'S' -> 
+    //     goal.achievementStatus = create('CodeableConcept') as cc,
+    //     cc.coding = create('Coding') as coding,
+    //     coding.code = "achieved",
+    //     coding.system = "http://hl7.org/fhir/ValueSet/goal-achievement",
+    //     coding.display = "Achieved" "Goal is achieved";
 
-    mr.status where $this = 'N' -> 
-        goal.achievementStatus = create('CodeableConcept') as cc,
-        cc.coding = create('Coding') as coding,
-        coding.code = "not-achieved",
-        coding.system = "http://hl7.org/fhir/ValueSet/goal-achievement",
-        coding.display = "Not Achieved" "Goal is not achieved";
+    // mr.status where $this = 'N' -> 
+    //     goal.achievementStatus = create('CodeableConcept') as cc,
+    //     cc.coding = create('Coding') as coding,
+    //     coding.code = "not-achieved",
+    //     coding.system = "http://hl7.org/fhir/ValueSet/goal-achievement",
+    //     coding.display = "Not Achieved" "Goal is not achieved";
 
     mr.goal where $this = 'aid1' -> 
         goal.outcomeCode = create('CodeableConcept') as cc,
