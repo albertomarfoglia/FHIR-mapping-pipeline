@@ -40,7 +40,7 @@ fpu-csv-to-json \
     { "name": "fall", "file_path": "01-clean-dataset/fall.clean.csv", "resourceType": "MotuFall" },
     { "name": "drug", "file_path": "01-clean-dataset/drug.clean.csv", "resourceType": "MotuDrug" }
 ]''' \
-    --types-file ./scripts/csv-to-json-types.json
+    --types-file ./scripts/data_cleaning.types.json
 
 fpu-conversion \
     --matchbox-server http://localhost:8080/matchboxv3/fhir \
