@@ -278,7 +278,7 @@
         "path": "MotuHospitalStay.prostheticKnee",
         "definition": "MotuHospitalStay Knee Model String",
         "min": 0,
-        "max": "*",
+        "max": 1,
         "type": [
           {
             "code": "string"

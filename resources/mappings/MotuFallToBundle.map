@@ -34,13 +34,13 @@ group main(source motuf : MotuFall, target bundle : Bundle) {
             req.ifNoneExist = append('identifier=', "@", patientId, "$", admissionDate),
             e.fullUrl = append('urn:uuid:', uuid),
 
-            bundle.entry as e,
-            e.resource = create('DocumentReference') as documentReference,
-            e.request = create('BackboneElement') as req,
-            req.method = 'POST',
-            req.url = 'DocumentReference',
-            documentReference.id = uuid() as uuid,
-            e.fullUrl = append('urn:uuid:', uuid),
+            // bundle.entry as e,
+            // e.resource = create('DocumentReference') as documentReference,
+            // e.request = create('BackboneElement') as req,
+            // req.method = 'POST',
+            // req.url = 'DocumentReference',
+            // documentReference.id = uuid() as uuid,
+            // e.fullUrl = append('urn:uuid:', uuid),
             
             bundle.entry as e,
             e.resource = create('AdverseEvent') as adverseEvent,
@@ -50,7 +50,7 @@ group main(source motuf : MotuFall, target bundle : Bundle) {
 
             then {
                 // motuf then MotuFallToDocumentReference(motuf, patient, encounter, documentReference) "MotuFall to DocumentReference";
-                motuf then MotuFallToAdverseEvent(motuf, patient, encounter, documentReference, adverseEvent) "MotuFall to AdverseEvent";
+                motuf then MotuFallToAdverseEvent(motuf, patient, encounter, adverseEvent) "MotuFall to AdverseEvent";
                 motuf then MotuFallToEncounter(admissionDate, patient, encounter) "MotuFall to Encounter";
             } "MotoFall to resources";
     } "MotuFall to Bundle";
@@ -86,7 +86,6 @@ group MotuFallToAdverseEvent(
     source mf : MotuFall,
     source patient : Patient,
     source encounter: Encounter,
-    source documentReference: DocumentReference,
     target adverseEvent : AdverseEvent,
 ) {
     mf.fallDate as fallDate -> adverseEvent.recordedDate = fallDate "Fall date";
@@ -115,10 +114,6 @@ group MotuFallToAdverseEvent(
     patient -> adverseEvent.subject = create('Reference') as r then {
         patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
     } "[MotuFall] AdverseEvent subject";
-
-    documentReference -> adverseEvent.referenceDocument = create('Reference') as r then {
-        documentReference.id as p_id -> r.reference = append("urn:uuid:", p_id) "[MotuFall] referenceDocument reference";
-    } "[MotuFall] DocumentReference referenceDocument";
 
     encounter -> adverseEvent.encounter = create('Reference') as r then {
         encounter.id as e_id -> r.reference = append("urn:uuid:", e_id) "reference";
