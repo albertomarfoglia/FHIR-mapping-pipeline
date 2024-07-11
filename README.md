@@ -31,3 +31,8 @@ This repository provides a pipeline for transforming the MOTU dataset into the H
 5. Load FHIR Pipeline Utils (Check its [Documentation](https://gitlab.com/almahealthdb/fhir-pipeline-utils#usage))
 6. Deploy containers: `docker-compose up`
 7. Run the `main.sh` shell script
+
+## Exporting
+- Export the FHIR resources: `python validation/bulk-data-export.py <FHIR_SERVER_URL> <OUTPUT_FOLDER>`
+    - `<FHIR_SERVER_URL>` is the URL of your FHIR server containing the resources 
+    - `<OUTPUT_FOLDER>` is the directory where the .ndjson files will be saved.
