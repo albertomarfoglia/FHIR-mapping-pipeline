@@ -1,5 +1,3 @@
-version: '3'
-
 services:
   matchbox:
     image: europe-west6-docker.pkg.dev/ahdis-ch/ahdis/matchbox:v3.2.2
