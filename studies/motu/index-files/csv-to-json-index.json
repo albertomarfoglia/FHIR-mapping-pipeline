@@ -1,7 +1,0 @@
-[
-    { "name": "knee", "file_path": "studies/motu/data/01-clean/knee.clean.csv", "resourceType": "MotuKnee" },
-    { "name": "patient", "file_path": "studies/motu/data/01-clean/patient.clean.csv", "resourceType": "MotuPatient" },
-    { "name": "hospital_stay", "file_path": "studies/motu/data/01-clean/hospital_stay.clean.csv", "resourceType": "MotuHospitalStay" },
-    { "name": "fall", "file_path": "studies/motu/data/01-clean/fall.clean.csv", "resourceType": "MotuFall" },
-    { "name": "drug", "file_path": "studies/motu/data/01-clean/drug.clean.csv", "resourceType": "MotuDrug" }
-]

@@ -5,9 +5,10 @@ import time
 
 def get_export_request_job_id(url):
     try:
-        response = requests.post(f"{url}/fhir/$export", headers={'Prefer': 'respond-async'})
+        response = requests.post(f"{url}/$export", headers={'Prefer': 'respond-async'})
         response.raise_for_status()  
         content_location = response.headers.get('Content-Location')
+        print(content_location)
         return content_location
     except requests.exceptions.HTTPError as http_err:
         print(f"HTTP error occurred: {http_err}")

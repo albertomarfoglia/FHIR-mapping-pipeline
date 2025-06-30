@@ -1,0 +1,7 @@
+[ 
+    { "filename": "studies/motu/01-refinement/json/patient.json", "map": "MotuPatientToBundle" },
+    { "filename": "studies/motu/01-refinement/json/knee.json", "map": "MotuKneeToBundle" },
+    { "filename": "studies/motu/01-refinement/json/hospital_stay.json", "map": "MotuHospitalStayToBundle" },
+    { "filename": "studies/motu/01-refinement/json/fall.json", "map": "MotuFallToBundle" }, 
+    { "filename": "studies/motu/01-refinement/json/drug.json", "map": "MotuDrugToBundle" }
+]
