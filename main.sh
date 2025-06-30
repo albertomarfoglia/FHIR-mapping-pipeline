@@ -1,99 +1,55 @@
-#!/usr/bin/env sh
-
-# Make the current script exit on first error
+# #!/usr/bin/env sh
 set -e
 
-find resources/fhir/StructureDefinition -type f | fpu-resource-uploader \
-    --fhir-server http://localhost:8080/matchboxv3/fhir \
+STUDY_NAME=${1:-"motu"}
+
+BASE_DIR=$(dirname "$0")
+STUDY_DIR="$BASE_DIR/studies/$STUDY_NAME"
+
+RESOURCES_DIR="$STUDY_DIR/resources"
+DATA_DIR="$STUDY_DIR/data"
+INDEX_DIR="$STUDY_DIR/index-files"
+
+FHIR_MATCHBOX_URL=http://localhost:8080/matchboxv3/fhir
+FHIR_SERVER_URL=http://localhost:8081/fhir
+
+find "$RESOURCES_DIR/fhir-structures" -type f | fpu-resource-uploader \
+    --fhir-server "$FHIR_MATCHBOX_URL" \
     --resource-type StructureDefinition
 
-find resources/fhir/Questionnaire -type f | fpu-resource-uploader \
-    --fhir-server http://localhost:8081/fhir \
-    --resource-type Questionnaire
+# Upload FHIR resources
+for TYPE in $(find "$RESOURCES_DIR/fhir-resources/" -mindepth 1 -maxdepth 1 -type d -exec basename {} \;); do
+    find "$RESOURCES_DIR/fhir-resources/$TYPE" -type f | fpu-resource-uploader \
+        --fhir-server "$FHIR_SERVER_URL" \
+        --resource-type "$TYPE"
+done
 
-find resources/fhir/CodeSystem -type f | fpu-resource-uploader \
-    --fhir-server http://localhost:8081/fhir \
-    --resource-type CodeSystem
+# Upload Mappings
+find "$RESOURCES_DIR/fhir-mappings" -type f | fpu-mappings-uploader \
+    --fhir-server "$FHIR_MATCHBOX_URL"
 
-find resources/fhir/ValueSet -type f | fpu-resource-uploader \
-    --fhir-server http://localhost:8081/fhir \
-    --resource-type ValueSet
-
-find resources/fhir/Organization -type f | fpu-resource-uploader \
-    --fhir-server http://localhost:8081/fhir \
-    --resource-type Organization
-
-find resources/mappings -type f | fpu-mappings-uploader \
-    --fhir-server http://localhost:8080/matchboxv3/fhir
-
+# Data cleaning
 PYDEVD_DISABLE_FILE_VALIDATION=1 python -m jupyter nbconvert --to html \
-    --execute ./scripts/data_cleaning.ipynb \
-    --stdout > data_cleaning.out.html
+    --execute "$STUDY_DIR/scripts/data_cleaning.ipynb" \
+    --stdout > "$STUDY_DIR/data_cleaning.out.html"
 
+# CSV to JSON
 fpu-csv-to-json \
-    --output-directory 02-json-dataset \
-    --index-value '''
-[
-    { "name": "knee", "file_path": "01-clean-dataset/knee.clean.csv", "resourceType": "MotuKnee" },
-    { "name": "patient", "file_path": "01-clean-dataset/patient.clean.csv", "resourceType": "MotuPatient" },
-    { "name": "hospital_stay", "file_path": "01-clean-dataset/hospital_stay.clean.csv", "resourceType": "MotuHospitalStay" },
-    { "name": "fall", "file_path": "01-clean-dataset/fall.clean.csv", "resourceType": "MotuFall" },
-    { "name": "drug", "file_path": "01-clean-dataset/drug.clean.csv", "resourceType": "MotuDrug" }
-]''' \
-    --types-file ./scripts/data_cleaning.types.json
+    --output-directory "$DATA_DIR/02-json" \
+    --index-value "$(cat $INDEX_DIR/csv-to-json-index.json)" \
+    --types-file "$STUDY_DIR/scripts/data_cleaning.types.json"
 
+# FHIR conversion
 fpu-conversion \
-    --matchbox-server http://localhost:8080/matchboxv3/fhir \
-    --index-value '''
-[ 
-    { "filename": "02-json-dataset/patient.json", "map": "MotuPatientToBundle" },
-    { "filename": "02-json-dataset/knee.json", "map": "MotuKneeToBundle" },
-    { "filename": "02-json-dataset/hospital_stay.json", "map": "MotuHospitalStayToBundle" },
-    { "filename": "02-json-dataset/fall.json", "map": "MotuFallToBundle" }, 
-    { "filename": "02-json-dataset/drug.json", "map": "MotuDrugToBundle" }
-]''' \
-    --output-directory 03-bundles \
+    --matchbox-server "$FHIR_MATCHBOX_URL" \
+    --index-value "$(cat $INDEX_DIR/conversion-index.json)" \
+    --output-directory "$DATA_DIR/03-bundles" \
     --executor-threads 20
 
-# Standard input can be used to pass file list, so that it can be further
-# manipulated like:
-#
-#   find 03-bundles -type f -regextype egrep -regex '03-bundles/Bundle[0-9]?[0-9]\.json' | fpu-bundle-sender
-#
-# to select only the bundles from 0 to 99.
-# We could go even further:
-#
-#   for i in $(seq 20 50); do
-#       echo "Bundle$i.json"
-#   done | fpu-bundle-sender
-#
-# Or you can pass the `--files` argument followed by the files.
-
-# find 03-bundles -type f | fpu-bundle-sender \
-#     --fhir-server-url http://localhost:8081/fhir \
-#     --executor-threads 16
-
-fpu-bundle-sender \
-    --fhir-server-url http://localhost:8081/fhir \
-    --executor-threads 20 \
-    --files 03-bundles/MotuPatientToBundle_*.json
-
-fpu-bundle-sender \
-    --fhir-server-url http://localhost:8081/fhir \
-    --executor-threads 20 \
-    --files 03-bundles/MotuKneeToBundle_*.json
-
-fpu-bundle-sender \
-    --fhir-server-url http://localhost:8081/fhir \
-    --executor-threads 20 \
-    --files 03-bundles/MotuHospitalStayToBundle_*.json
-
-fpu-bundle-sender \
-    --fhir-server-url http://localhost:8081/fhir \
-    --executor-threads 20 \
-    --files 03-bundles/MotuFallToBundle_*.json
-
-fpu-bundle-sender \
-    --fhir-server-url http://localhost:8081/fhir \
-    --executor-threads 20 \
-    --files 03-bundles/MotuDrugToBundle_*.json
+# Send Bundles
+for BUNDLE in $(ls $DATA_DIR/03-bundles/*ToBundle_*.json | sort -u); do
+    fpu-bundle-sender \
+        --fhir-server-url "$FHIR_SERVER_URL" \
+        --executor-threads 4 \
+        --files $BUNDLE
+done

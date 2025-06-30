@@ -1,7 +1,7 @@
 [ 
-    { "filename": "studies/motu/02-json-dataset/patient.json", "map": "MotuPatientToBundle" },
-    { "filename": "studies/motu/02-json-dataset/knee.json", "map": "MotuKneeToBundle" },
-    { "filename": "studies/motu/02-json-dataset/hospital_stay.json", "map": "MotuHospitalStayToBundle" },
-    { "filename": "studies/motu/02-json-dataset/fall.json", "map": "MotuFallToBundle" }, 
-    { "filename": "studies/motu/02-json-dataset/drug.json", "map": "MotuDrugToBundle" }
+    { "filename": "studies/motu/data/02-json/patient.json", "map": "MotuPatientToBundle" },
+    { "filename": "studies/motu/data/02-json/knee.json", "map": "MotuKneeToBundle" },
+    { "filename": "studies/motu/data/02-json/hospital_stay.json", "map": "MotuHospitalStayToBundle" },
+    { "filename": "studies/motu/data/02-json/fall.json", "map": "MotuFallToBundle" }, 
+    { "filename": "studies/motu/data/02-json/drug.json", "map": "MotuDrugToBundle" }
 ]
