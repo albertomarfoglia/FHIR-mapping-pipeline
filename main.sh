@@ -62,5 +62,4 @@ for BUNDLE in "$BUNDLES_DIR"/*ToBundle_*.json; do
 done
 
 # Export resource from FHIR server
-python shared/bulk-data-export.py http://localhost:8081 \
-    ./studies/motu/03-publishing/export
+python shared/bulk-data-export.py $FHIR_SERVER_URL $PUBLISHING_DIR/export
