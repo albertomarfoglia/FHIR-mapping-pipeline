@@ -17,7 +17,7 @@ fi
 echo "Creating new study structure at $STUDY_DIR..."
 
 # Create directory structure based on ETL pipeline
-mkdir -p "$STUDY_DIR"/{00-input,01-refinement/{scripts,clean,json},02-mapping/{mappings,structures,resources,indexes},03-publishing/{bundles, export},04-validation}
+mkdir -p "$STUDY_DIR"/{00-input,01-refinement/{scripts,clean,json},02-mapping/{mappings,structures,resources,indexes},03-publishing/{bundles,export},04-validation}
 
 # Add .gitignore to input/refinement/publishing to keep folders in Git
 for SUBDIR in 00-input 01-refinement/clean 01-refinement/json 03-publishing/bundles 03-publishing/export; do
