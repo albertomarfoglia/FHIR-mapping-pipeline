@@ -1,0 +1,59 @@
+{
+    "resourceType": "StructureDefinition",
+    "id": "MetastraSocialHistory",
+    "url": "http://ahdbservices.it/fhir/StructureDefinition/MetastraSocialHistory",
+    "name": "MetastraSocialHistory",
+    "status": "draft",
+    "fhirVersion": "4.0.1",
+    "kind": "logical",
+    "abstract": true,
+    "type": "MetastraSocialHistory",
+    "snapshot": {
+      "element": [
+        {
+          "id": "MetastraSocialHistory",
+          "path": "MetastraSocialHistory",
+          "definition": "MetastraSocialHistory definition",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "MetastraSocialHistory.smoking",
+          "path": "MetastraSocialHistory.smoking",
+          "definition": "Information about the patient’s smoking habits, including current and past usage",
+          "min": 0,
+          "max": 1,
+          "type": [
+            {
+              "code": "integer"
+            }
+          ]
+        },
+        {
+          "id": "MetastraSocialHistory.alcohol",
+          "path": "MetastraSocialHistory.alcohol",
+          "definition": "Information about the patient’s alcohol consumption habits",
+          "min": 0,
+          "max": 1,
+          "type": [
+            {
+              "code": "integer"
+            }
+          ]
+        },
+        {
+          "id": "MetastraSocialHistory.drugs",
+          "path": "MetastraSocialHistory.drugs",
+          "definition": "Information about any recreational drug use by the patient",
+          "min": 0,
+          "max": 1,
+          "type": [
+            {
+              "code": "integer"
+            }
+          ]
+        }
+      ]
+    }
+  }
+  

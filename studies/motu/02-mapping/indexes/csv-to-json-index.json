@@ -1,7 +1,7 @@
 [
-    { "name": "knee", "file_path": "studies/motu/01-refinement/clean/knee.clean.csv", "resourceType": "MotuKnee" },
-    { "name": "patient", "file_path": "studies/motu/01-refinement/clean/patient.clean.csv", "resourceType": "MotuPatient" },
-    { "name": "hospital_stay", "file_path": "studies/motu/01-refinement/clean/hospital_stay.clean.csv", "resourceType": "MotuHospitalStay" },
-    { "name": "fall", "file_path": "studies/motu/01-refinement/clean/fall.clean.csv", "resourceType": "MotuFall" },
-    { "name": "drug", "file_path": "studies/motu/01-refinement/clean/drug.clean.csv", "resourceType": "MotuDrug" }
+    { "name": "knee", "file_path": "studies/motu/01-refinement/clean/knee.clean.csv", "resourceType": "MotuKnee", "columns_with_list": ["kneeModelString"] },
+    { "name": "patient", "file_path": "studies/motu/01-refinement/clean/patient.clean.csv", "resourceType": "MotuPatient", "columns_with_list": [] },
+    { "name": "hospital_stay", "file_path": "studies/motu/01-refinement/clean/hospital_stay.clean.csv", "resourceType": "MotuHospitalStay", "columns_with_list": [] },
+    { "name": "fall", "file_path": "studies/motu/01-refinement/clean/fall.clean.csv", "resourceType": "MotuFall", "columns_with_list": [] },
+    { "name": "drug", "file_path": "studies/motu/01-refinement/clean/drug.clean.csv", "resourceType": "MotuDrug", "columns_with_list": [] }
 ]

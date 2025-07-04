@@ -1,0 +1,393 @@
+map "http://ahdbservices.it/fhir/StructureMap/MetastraFirstOverviewToBundle" = "MetastraFirstOverviewToBundle"
+
+uses "http://hl7.org/fhir/StructureDefinition/MetastraFirstOverview" alias MetastraFirstOverview as source
+uses "http://hl7.org/fhir/StructureDefinition/Bundle" alias Bundle as target
+uses "http://ahdbservices.it/fhir/StructureDefinition/MetastraPatient" alias MetastraPatient as source
+uses "http://ahdbservices.it/fhir/StructureDefinition/MetastraSpinalSurgery" alias MetastraSpinalSurgery as source
+uses "http://ahdbservices.it/fhir/StructureDefinition/DemographicObs" alias DemographicObs as source
+uses "http://ahdbservices.it/fhir/StructureDefinition/MetastraSocialHistory" alias MetastraSocialHistory as source
+
+group main(source met : MetastraFirstOverview, target bundle : Bundle) { 
+    met.patient as pt then {
+        pt.id as ptid -> 
+            bundle.type = 'transaction',
+            bundle.entry as e,
+            e.request = create('BackboneElement') as req,
+            req.method = 'POST',
+            req.ifNoneExist = append('identifier=http://terminology.hl7.org/CodeSystem/v2-0203%7C', ptid),
+            req.url = 'Patient',
+            e.resource = create('Patient') as patient,
+            patient.id = uuid() as uuid,
+            e.fullUrl = append('urn:uuid:', uuid) as pt_uri then {
+                pt then MetastraPtToPatient(pt, patient) "Metastra to Patient";
+
+                met.encounter_fo as efo -> 
+                    bundle.entry as e,
+                    e.request = create('BackboneElement') as req,
+                    req.url = 'Encounter',
+                    req.method = 'POST',
+                    e.resource = create('Encounter') as encounter,
+                    encounter.id = uuid() as uuid,
+                    e.fullUrl = append('urn:uuid:', uuid),
+                    encounter.period = create('Period') as period,
+                    period.start = efo,
+                    encounter.subject = create('Reference') as er,
+                    er.reference = pt_uri;
+
+                met.proc_surg as proc_surg ->
+                    bundle.entry as e,
+                    e.request = create('BackboneElement') as req,
+                    req.url = 'Procedure',
+                    req.method = 'POST',
+                    e.resource = create('Procedure') as procedure,
+                    procedure.id = uuid() as uuid,
+                    e.fullUrl = append('urn:uuid:', uuid),
+
+                    bundle.entry as e2,
+                    e2.request = create('BackboneElement') as req2,
+                    req2.url = 'Encounter',
+                    req2.method = 'POST',
+                    e2.resource = create('Encounter') as encounter,
+                    encounter.id = uuid() as uuid2,
+                    e2.fullUrl = append('urn:uuid:', uuid2),
+
+                    procedure.encounter = create('Reference') as pr,
+                    pr.reference = append('urn:uuid:', uuid2)
+
+                    then MetastraSpinalSurgeryToProcedure(proc_surg, patient, procedure, encounter) "Metastra to Spinal Surgery";
+
+                met.obs_demographic as obs_dem -> 
+                    bundle.entry as e,
+                    e.request = create('BackboneElement') as req,
+                    req.url = 'Observation',
+                    req.method = 'POST',
+                    e.resource = create('Observation') as observation,
+                    observation.id = uuid() as uuid,
+                    e.fullUrl = append('urn:uuid:', uuid) 
+                    then MetastraDemographicToObservation(obs_dem, patient, observation);
+
+                met.obs_social_history as obs_sh-> 
+                    bundle.entry as e,
+                    e.request = create('BackboneElement') as req,
+                    req.url = 'Observation',
+                    req.method = 'POST',
+                    e.resource = create('Observation') as observation,
+                    observation.id = uuid() as uuid,
+                    e.fullUrl = append('urn:uuid:', uuid) 
+                    then MetastraSocialHistoryToObservation(obs_sh, patient, observation);
+            };
+    };
+}
+
+group MetastraPtToPatient(
+    source pt : MetastraPatient,
+    target patient : Patient
+) {
+    pt.gender as s where $this = 1 -> patient.gender = 'male';
+    pt.gender as s where $this = 0 -> patient.gender = 'female';
+    pt.birthdate as bd -> patient.birthDate = bd;
+    pt.id as ptid ->
+        patient.identifier as i,
+        i.value = ptid,
+        i.system = "http://terminology.hl7.org/CodeSystem/v2-0203";
+}
+
+group MetastraSpinalSurgeryToProcedure(
+    source mss : MetastraSpinalSurgery,
+    source patient : Patient,
+    target procedure : Procedure,
+    target encounter : Encounter
+) {
+    mss.encounter as ep ->
+        encounter.period = create('Period') as period,
+        period.start = ep;
+        
+    patient.id as p_id -> 
+        encounter.subject = create('Reference') as er,
+        procedure.subject = create('Reference') as pr,
+        er.reference = append("urn:uuid:", p_id),
+        pr.reference = append("urn:uuid:", p_id);
+
+    mss.yn as yn where $this = false -> procedure.status = "not-done";
+    mss.yn as yn where $this = true -> procedure.status = "completed";
+
+    mss.reason as rs -> 
+        procedure.reasonCode as cd,
+        cd.coding as coding,  
+        coding.system = "http://snomed.info/sct",
+        coding.code = "94602001",
+        coding.display = "Secondary malignant neoplasm of vertebral column";
+
+    mss.loc as l where $this=1 -> 
+        procedure.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "14806007",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Bone structure of atlas (body structure)";
+
+    mss.loc as l where $this=2 -> 
+        procedure.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "731673003",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Entire bone of axis (body structure)";
+
+        mss.loc as l where $this=3 -> 
+        procedure.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "731721006",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Entire bone of C3 (body structure)";
+
+    mss.loc as l where $this=4 -> 
+        procedure.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "731650006",
+        coding.system = "http://snomed.info/sct",
+        coding.display = " Entire bone of C4 (body structure)";
+
+    mss.loc as l where $this=5 -> 
+        procedure.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "731670000",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Entire bone of C5 (body structure)";
+
+    mss.loc as l where $this=6 -> 
+        procedure.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "731668009",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Entire bone of C6 (body structure)";
+
+    mss.loc as l where $this=7 -> 
+        procedure.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "731715007",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Entire bone of C7 (body structure)";
+
+    mss.loc as l where $this=8 -> 
+        procedure.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "731692001",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Entire bone of T1 (body structure)";
+
+    mss.loc as l where $this=9 -> 
+        procedure.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "731683004",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Entire bone of T2 (body structure)";
+
+    mss.loc as l where $this=10 -> 
+        procedure.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "731648003",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Entire bone of T3 (body structure)";
+
+    mss.loc as l where $this=11 -> 
+        procedure.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "731700006",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Entire bone of T4 (body structure)";
+
+    mss.loc as l where $this=12 -> 
+        procedure.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "731685006",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Entire bone of T5 (body structure)";
+
+    mss.loc as l where $this=13 -> 
+        procedure.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "731676006",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Entire bone of T6 (body structure)";
+
+    mss.loc as l where $this=14 -> 
+        procedure.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "731689000",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Entire bone of T7 (body structure)";
+
+    mss.loc as l where $this=15 -> 
+        procedure.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "731654002",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Entire bone of T8 (body structure)";
+
+    mss.loc as l where $this=16 -> 
+        procedure.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "731711003",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Entire bone of T9 (body structure)";
+
+    mss.loc as l where $this=17 -> 
+        procedure.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "731652003",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Entire bone of T10 (body structure)";
+
+    mss.loc as l where $this=18 -> 
+        procedure.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "731656000",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Entire bone of T11 (body structure)";
+
+    mss.loc as l where $this=19 -> 
+        procedure.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "731662005",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Entire bone of T12 (body structure)";
+
+    mss.loc as l where $this=20 -> 
+        procedure.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "731695004",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Entire bone of L1 (body structure)";
+
+    mss.loc as l where $this=21 -> 
+        procedure.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "731657009",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Entire bone of L2 (body structure)";
+
+    mss.loc as l where $this=22 -> 
+        procedure.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "731669001",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Entire bone of L3 (body structure)";
+
+    mss.loc as l where $this=23 -> 
+        procedure.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "731655001",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Entire bone of L4 (body structure)";
+
+    mss.loc as l where $this=24 -> 
+        procedure.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "731680001",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Entire bone of L5 (body structure)";
+}
+
+group MetastraDemographicToObservation(
+    source do : DemographicObs,
+    source patient : Patient,
+    target observation : Observation
+) {
+    do -> observation.status = "registered" "Observation status";
+
+    do -> observation.category = create('CodeableConcept') as cc,
+        cc.text = "Vital Signs",
+        cc.coding = create('Coding') as coding,
+        coding.code = "vital-signs",
+        coding.system = "http://terminology.hl7.org/CodeSystem/observation-category",
+        coding.display = "Vital Signs" "Vital signs mapping";
+
+    do.weight as w ->
+        observation.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "29463-7",
+        coding.system = "http://loinc.org",
+        coding.display = "Body weight",
+        
+        oc.value = create('Quantity') as q,
+        q.value = w,
+        q.system = "http://unitsofmeasure.org",
+        q.code = "/kg",
+        q.unit = "per kilogram"; 
+
+    do.height as h -> 
+        observation.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "8302-2",
+        coding.system = "http://loinc.org",
+        coding.display = "Body height",
+        
+        oc.value = create('Quantity') as q,
+        q.value = h,
+        q.system = "http://unitsofmeasure.org",
+        q.code = "cm",
+        q.unit = "centimeter";
+
+    do.bmi as bmi -> 
+        observation.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "39156-5",
+        coding.system = "http://loinc.org",
+        coding.display = "Body mass index (BMI) [Ratio]",
+        
+        oc.value = create('Quantity') as q,
+        q.value = bmi,
+        q.system = "http://unitsofmeasure.org",
+        q.code = "kg/m2",
+        q.unit = "kg/m2";
+
+    patient.id as p_id -> 
+        observation.subject = create('Reference') as er,
+        er.reference = append("urn:uuid:", p_id);
+}
+
+
+group MetastraSocialHistoryToObservation(
+    source msh : MetastraSocialHistory,
+    source patient : Patient,
+    target observation : Observation
+) {
+    msh -> observation.status = "registered" "Observation status";
+
+    msh -> observation.category = create('CodeableConcept') as cc,
+        cc.text = "Social History",
+        cc.coding = create('Coding') as coding,
+        coding.code = "social-history",
+        coding.system = "http://terminology.hl7.org/CodeSystem/observation-category",
+        coding.display = "Social History" "Social history mapping";
+
+    // msh.smoking as l where $this="-1" -> 
+    //     observation.component as oc,
+    //     oc.code = create('CodeableConcept') as cc,
+    //     cc.coding as coding,
+    //     coding.code = "",
+    //     coding.system = "http://loinc.org",
+    //     coding.display = "";
+
+    // msh.alcohol as l where $this=1 -> 
+    //     observation.component as oc,
+    //     oc.code = create('CodeableConcept') as cc,
+    //     cc.coding as coding,
+    //     coding.code = "",
+    //     coding.system = "http://loinc.org",
+    //     coding.display = "";
+
+    // msh.drugs as l where $this="1" -> 
+    //     observation.component as oc,
+    //     oc.code = create('CodeableConcept') as cc,
+    //     cc.coding as coding,
+    //     coding.code = "",
+    //     coding.system = "http://loinc.org",
+    //     coding.display = "";
+
+    patient.id as p_id -> 
+        observation.subject = create('Reference') as er,
+        er.reference = append("urn:uuid:", p_id);
+}

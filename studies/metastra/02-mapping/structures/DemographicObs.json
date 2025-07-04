@@ -1,0 +1,59 @@
+{
+    "resourceType": "StructureDefinition",
+    "id": "DemographicObs",
+    "url": "http://ahdbservices.it/fhir/StructureDefinition/DemographicObs",
+    "name": "DemographicObs",
+    "status": "draft",
+    "fhirVersion": "4.0.1",
+    "kind": "logical",
+    "abstract": true,
+    "type": "DemographicObs",
+    "snapshot": {
+      "element": [
+        {
+          "id": "DemographicObs",
+          "path": "DemographicObs",
+          "definition": "DemographicObs definition",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "DemographicObs.weight",
+          "path": "DemographicObs.weight",
+          "definition": "The weight of the patient in kilograms",
+          "min": 0,
+          "max": 1,
+          "type": [
+            {
+              "code": "decimal"
+            }
+          ]
+        },
+        {
+          "id": "DemographicObs.height",
+          "path": "DemographicObs.height",
+          "definition": "The height of the patient in centimeters or meters",
+          "min": 0,
+          "max": 1,
+          "type": [
+            {
+              "code": "decimal"
+            }
+          ]
+        },
+        {
+          "id": "DemographicObs.bmi",
+          "path": "DemographicObs.bmi",
+          "definition": "The Body Mass Index (BMI) calculated using weight and height data",
+          "min": 0,
+          "max": 1,
+          "type": [
+            {
+              "code": "decimal"
+            }
+          ]
+        }
+      ]
+    }
+  }
+  

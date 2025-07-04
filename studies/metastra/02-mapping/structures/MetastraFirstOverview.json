@@ -1,0 +1,229 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "MetastraFirstOverview",
+  "url": "http://hl7.org/fhir/StructureDefinition/MetastraFirstOverview",
+  "name": "MetastraFirstOverview",
+  "status": "draft",
+  "fhirVersion": "4.0.1",
+  "kind": "logical",
+  "abstract": true,
+  "type": "MetastraFirstOverview",
+  "extension": [{
+    "url": "http://hl7.org/fhir/StructureDefinition/elementdefinition-namespace",
+    "valueUri": "http://ahdbservices.it/fhir"
+  }],
+  "snapshot": {
+    "element": [
+      {
+        "id": "MetastraFirstOverview",
+        "path": "MetastraFirstOverview",
+        "definition": "MetastraFirstOverview definition",
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "MetastraFirstOverview.encounter_fo",
+        "path": "MetastraFirstOverview.encounter_fo",
+        "definition": "MetastraFirstOverview first hospital visit",
+        "min": 1,
+        "max": 1,
+        "type": [
+          {
+            "code": "date"
+          }
+        ]
+      },
+      {
+        "id": "MetastraFirstOverview.quest_frankel",
+        "path": "MetastraFirstOverview.quest_frankel",
+        "definition": "MetastraFirstOverview quest_frankel",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "MetastraFirstOverview.charlson_calculated",
+        "path": "MetastraFirstOverview.charlson_calculated",
+        "definition": "MetastraFirstOverview charlson_calculated",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "boolean"
+          }
+        ]
+      },
+      {
+        "id": "MetastraFirstOverview.charlson_value",
+        "path": "MetastraFirstOverview.charlson_value",
+        "definition": "MetastraFirstOverview charlson_value",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "MetastraFirstOverview.cond_neurobladder_imp_yn",
+        "path": "MetastraFirstOverview.cond_neurobladder_imp_yn",
+        "definition": "MetastraFirstOverview cond_neurobladder_imp_yn",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "MetastraFirstOverview.cond_neurobowel_imp_yn",
+        "path": "MetastraFirstOverview.cond_neurobowel_imp_yn",
+        "definition": "MetastraFirstOverview cond_neurobowel_imp_yn",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "MetastraFirstOverview.karn",
+        "path": "MetastraFirstOverview.karn",
+        "definition": "MetastraFirstOverview karn",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "MetastraFirstOverview.quest_kps",
+        "path": "MetastraFirstOverview.quest_kps",
+        "definition": "MetastraFirstOverview quest_kps",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "MetastraFirstOverview.quest_kps_intervals",
+        "path": "MetastraFirstOverview.quest_kps_intervals",
+        "definition": "MetastraFirstOverview quest_kps_intervals",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "MetastraFirstOverview.cond_ambulation",
+        "path": "MetastraFirstOverview.cond_ambulation",
+        "definition": "MetastraFirstOverview cond_ambulation",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "MetastraFirstOverview.obs_dexa_intervals",
+        "path": "MetastraFirstOverview.obs_dexa_intervals",
+        "definition": "MetastraFirstOverview obs_dexa_intervals",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "MetastraFirstOverview.cond_osteoporosis_yn",
+        "path": "MetastraFirstOverview.cond_osteoporosis_yn",
+        "definition": "MetastraFirstOverview cond_osteoporosis_yn",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "MetastraFirstOverview.cond_osteopenia_yn",
+        "path": "MetastraFirstOverview.cond_osteopenia_yn",
+        "definition": "MetastraFirstOverview cond_osteopenia_yn",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "MetastraFirstOverview.patient",
+        "path": "MetastraFirstOverview.patient",
+        "definition": "MetastraFirstOverview patient",
+        "min": 1,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/MetastraPatient"
+          }
+        ]
+      },
+      {
+        "id": "MetastraFirstOverview.proc_surg",
+        "path": "MetastraFirstOverview.proc_surg",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/MetastraSpinalSurgery"
+          }
+        ]
+      },
+      {
+        "id": "MetastraFirstOverview.obs_demographic",
+        "path": "MetastraFirstOverview.obs_demographic",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/DemographicObs"
+          }
+        ]
+      },
+      {
+        "id": "MetastraFirstOverview.obs_social_history",
+        "path": "MetastraFirstOverview.obs_social_history",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/MetastraSocialHistory"
+          }
+        ]
+      }
+    ]
+  }
+}
+
+

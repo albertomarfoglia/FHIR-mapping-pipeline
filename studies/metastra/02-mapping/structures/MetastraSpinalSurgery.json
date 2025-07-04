@@ -1,0 +1,67 @@
+{
+    "resourceType": "StructureDefinition",
+    "id": "MetastraSpinalSurgery",
+    "url": "http://ahdbservices.it/fhir/StructureDefinition/MetastraSpinalSurgery",
+    "name": "MetastraSpinalSurgery",
+    "status": "draft",
+    "fhirVersion": "4.0.1",
+    "kind": "logical",
+    "abstract": true,
+    "type": "MetastraSpinalSurgery",
+    "snapshot": {
+      "element": [
+        {
+          "id": "MetastraSpinalSurgery",
+          "path": "MetastraSpinalSurgery",
+          "definition": "MetastraSpinalSurgery definition",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "id": "MetastraSpinalSurgery.yn",
+          "path": "MetastraSpinalSurgery.yn",
+          "min": 0,
+          "max": 1,
+          "type": [
+            {
+              "code": "boolean"
+            }
+          ]
+        },
+        {
+          "id": "MetastraSpinalSurgery.reason",
+          "path": "MetastraSpinalSurgery.reason",
+          "min": 0,
+          "max": 1,
+          "type": [
+            {
+              "code": "string"
+            }
+          ]
+        },
+        {
+          "id": "MetastraSpinalSurgery.encounter",
+          "path": "MetastraSpinalSurgery.encounter",
+          "min": 0,
+          "max": 1,
+          "type": [
+            {
+              "code": "string"
+            }
+          ]
+        },
+        {
+          "id": "MetastraSpinalSurgery.loc",
+          "path": "MetastraSpinalSurgery.loc",
+          "min": 0,
+          "max": 1,
+          "type": [
+            {
+              "code": "string"
+            }
+          ]
+        }
+      ]
+    }
+  }
+  
