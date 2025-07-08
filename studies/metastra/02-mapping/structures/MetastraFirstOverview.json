@@ -136,6 +136,18 @@
             "code": "http://ahdbservices.it/fhir/StructureDefinition/MedicalTherapy"
           }
         ]
+      },
+      {
+        "id": "MetastraFirstOverview.obs_bloodt",
+        "path": "MetastraFirstOverview.obs_bloodt",
+        "definition": "Blod test field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/BloodTest"
+          }
+        ]
       }
     ]
   }

@@ -6,7 +6,7 @@ uses "http://ahdbservices.it/fhir/StructureDefinition/MetastraPatient" alias Met
 uses "http://ahdbservices.it/fhir/StructureDefinition/MetastraSpinalSurgery" alias MetastraSpinalSurgery as source
 uses "http://ahdbservices.it/fhir/StructureDefinition/DemographicObs" alias DemographicObs as source
 uses "http://ahdbservices.it/fhir/StructureDefinition/MetastraSocialHistory" alias MetastraSocialHistory as source
-
+uses "http://ahdbservices.it/fhir/StructureDefinition/BloodTest" alias BloodTest as source
 
 imports "http://ahdbservices.it/fhir/StructureMap/CharlsonToQuestionnaireResponse"
 imports "http://ahdbservices.it/fhir/StructureMap/MedicalTherapyToCarePlan"
@@ -131,6 +131,19 @@ group main(source met : MetastraFirstOverview, target bundle : Bundle) {
                     cr.id = uuid() as uuid,
                     e.fullUrl = append('urn:uuid:', uuid)
                     then MedicalTherapyToCarePlan(mm, patient, cr, bundle) "Medical Therapy rule";
+
+                met.obs_bloodt as obs_blood then {
+                    obs_blood.yn where $this=true ->
+                        bundle.entry as e,
+                        e.request = create('BackboneElement') as req,
+                        req.method = 'POST',
+                        req.url = 'Observation',
+                        e.resource = create('Observation') as obs,
+                        obs.id = uuid() as uuid,
+                        e.fullUrl = append('urn:uuid:', uuid)
+                        then BloodTestToObservation(obs_blood, patient, obs) "Blood test mapping rule";
+                } "Check Blood test presence";
+                   
             };
     };
 }
@@ -515,4 +528,193 @@ group SocialHistoryDrugsMap(
                 vc.display = "Recreational drug user (finding)", 
                 vc.code = "424848002" "recreational drug user";
         } "Social History Drugs Map";
+}
+
+group BloodTestToObservation(
+  source bt : BloodTest,
+  source patient : Patient,
+  target observation : Observation
+) {
+    bt -> observation.status = "registered" "Observation status";
+
+    bt -> observation.category = create('CodeableConcept') as cc,
+        cc.text = "Laboratory",
+        cc.coding = create('Coding') as coding,
+        coding.code = "laboratory",
+        coding.system = "http://terminology.hl7.org/CodeSystem/observation-category",
+        coding.display = "Laboratory" "init Blood test observation";
+
+    // Hemoglobin
+    bt.hb_text as val ->
+        observation.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "718-7",
+        coding.system = "http://loinc.org",
+        coding.display = "Hemoglobin",
+        oc.value = create('Quantity') as q,
+        q.value = val,
+        q.system = "http://unitsofmeasure.org" then {
+            bt.hb_spec as spec where $this="1" -> q.unit = "g/dL", q.code = "g/dL" "hb_text unit 1";
+            bt.hb_spec as spec where $this="2" -> q.unit = "g/L", q.code = "g/L" "hb_text unit 2";
+            bt.hb_spec as spec where $this="3" -> q.unit = "mmol/L", q.code = "mmol/L" "hb_text unit 3";
+        } "Hemoglibin rule";
+
+    // ESR
+    bt.esr_text as val ->
+        observation.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding = create('Coding') as coding,
+        coding.code = "4537-7",
+        coding.system = "http://loinc.org",
+        coding.display = "ESR",
+        oc.value = create('Quantity') as q,
+        q.value = val,
+        q.system = "http://unitsofmeasure.org" then {
+            bt.esr_spec as spec where $this = "1" -> q.unit = "mm/h", q.code = "mm/h" "esr_text unit 1";
+        } "ESR rule";
+
+    // CRP
+    bt.crp_text as val ->
+        observation.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding = create('Coding') as coding,
+        coding.code = "1988-5",
+        coding.system = "http://loinc.org",
+        coding.display = "C-reactive protein",
+        oc.value = create('Quantity') as q,
+        q.value = val,
+        q.system = "http://unitsofmeasure.org" then {
+            bt.crp_spec as spec where $this = "1" -> q.unit = "mg/dL", q.code = "mg/dL" "crp_text unit 1";
+            bt.crp_spec as spec where $this = "2" -> q.unit = "mg/L", q.code = "mg/L" "crp_text unit 2";
+        } "CRP rule";
+
+    // Hematocrit
+    bt.hct_text as val ->
+        observation.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding = create('Coding') as coding,
+        coding.code = "20570-8",
+        coding.system = "http://loinc.org",
+        coding.display = "Hematocrit",
+        oc.value = create('Quantity') as q,
+        q.value = val,
+        q.system = "http://unitsofmeasure.org" then {
+            bt.hct_spec as spec where $this = "1" -> q.unit = "%", q.code = "%" "hct_text unit 1";
+            bt.hct_spec as spec where $this = "2" -> q.unit = "L/L", q.code = "L/L" "hct_text unit 2";
+        } "Hematocrit rule";
+
+    // Lymphocytes
+    bt.lymphocytes_text as val ->
+        observation.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding = create('Coding') as coding,
+        coding.code = "731-0",
+        coding.system = "http://loinc.org",
+        coding.display = "Lymphocytes",
+        oc.value = create('Quantity') as q,
+        q.value = val,
+        q.system = "http://unitsofmeasure.org" then {
+            bt.lymphocites_spec as spec where $this = "1" -> q.unit = "10^9/L", q.code = "10*9/L" "lymph_text unit 1";
+            bt.lymphocites_spec as spec where $this = "2" -> q.unit = "%", q.code = "%" "lymph_text unit 2";
+            bt.lymphocites_spec as spec where $this = "3" -> q.unit = "G/L", q.code = "G/L" "lymph_text unit 3";
+        } "Lymphocytes rule";
+
+    // Monocytes
+    bt.monocytes_text as val ->
+        observation.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding = create('Coding') as coding,
+        coding.code = "5905-5",
+        coding.system = "http://loinc.org",
+        coding.display = "Monocytes",
+        oc.value = create('Quantity') as q,
+        q.value = val,
+        q.system = "http://unitsofmeasure.org" then {
+            bt.monocytes_spec as spec where $this = "1" -> q.unit = "10^9/L", q.code = "10*9/L" "mono_text unit 1";
+            bt.monocytes_spec as spec where $this = "2" -> q.unit = "%", q.code = "%" "mono_text unit 2";
+            bt.monocytes_spec as spec where $this = "3" -> q.unit = "G/L", q.code = "G/L" "mono_text unit 3";
+        } "Monocytes rule";
+
+    // Platelets
+    bt.plateletes_text as val ->
+        observation.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding = create('Coding') as coding,
+        coding.code = "26515-7",
+        coding.system = "http://loinc.org",
+        coding.display = "Platelets",
+        oc.value = create('Quantity') as q,
+        q.value = val,
+        q.system = "http://unitsofmeasure.org" then {
+            bt.platelets_spec as spec where $this = "1" -> q.unit = "10^9/L", q.code = "10*9/L" "platelet_text unit 1";
+            bt.platelets_spec as spec where $this = "2" -> q.unit = "/nL", q.code = "/nL" "platelet_text unit 2";
+            bt.platelets_spec as spec where $this = "3" -> q.unit = "G/L", q.code = "G/L" "platelet_text unit 3";
+        } "Platelets rule";
+
+    // Neutrophils
+    bt.neutrophilis_text as val ->
+        observation.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding = create('Coding') as coding,
+        coding.code = "770-8",
+        coding.system = "http://loinc.org",
+        coding.display = "Neutrophils",
+        oc.value = create('Quantity') as q,
+        q.value = val,
+        q.system = "http://unitsofmeasure.org" then {
+            bt.neutrophilis_spec as spec where $this = "1" -> q.unit = "10^9/L", q.code = "10*9/L" "neutro_text unit 1";
+            bt.neutrophilis_spec as spec where $this = "2" -> q.unit = "/nL", q.code = "/nL" "neutro_text unit 2";
+            bt.neutrophilis_spec as spec where $this = "3" -> q.unit = "G/L", q.code = "G/L" "neutro_text unit 3";
+        } "Neutrophils rule";
+
+    // Albumin
+    bt.albumin_text as val ->
+        observation.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding = create('Coding') as coding,
+        coding.code = "1751-7",
+        coding.system = "http://loinc.org",
+        coding.display = "Albumin",
+        oc.value = create('Quantity') as q,
+        q.value = val,
+        q.system = "http://unitsofmeasure.org" then {
+            bt.albumin_spec as spec where $this = "1" -> q.unit = "g/dL", q.code = "g/dL" "albumin_text unit 1";
+            bt.albumin_spec as spec where $this = "2" -> q.unit = "g/L", q.code = "g/L" "albumin_text unit 2";
+        } "Albumin rule";
+
+    // Protein
+    bt.protein_text as val ->
+        observation.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding = create('Coding') as coding,
+        coding.code = "2885-2",
+        coding.system = "http://loinc.org",
+        coding.display = "Total protein",
+        oc.value = create('Quantity') as q,
+        q.value = val,
+        q.system = "http://unitsofmeasure.org" then {
+            bt.protein_spec as spec where $this = "1" -> q.unit = "g/dL", q.code = "g/dL" "protein_text unit 1";
+            bt.protein_spec as spec where $this = "2" -> q.unit = "g/L", q.code = "g/L" "protein_text unit 2";
+        } "Protein rule";
+
+    // LDH
+    bt.ldh_text as val ->
+        observation.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding = create('Coding') as coding,
+        coding.code = "14804-9",
+        coding.system = "http://loinc.org",
+        coding.display = "LDH",
+        oc.value = create('Quantity') as q,
+        q.value = val,
+        q.system = "http://unitsofmeasure.org" then {
+            bt.ldh_spec as spec where $this = "1" -> q.unit = "mU/mL", q.code = "mU/mL" "ldh_text unit 1";
+            bt.ldh_spec as spec where $this = "2" -> q.unit = "U/L", q.code = "U/L" "ldh_text unit 2";
+        } "LDH rule";
+
+    // Patient reference
+    patient.id as pid ->
+        observation.subject = create('Reference') as ref,
+        ref.reference = append("urn:uuid:", pid);
 }

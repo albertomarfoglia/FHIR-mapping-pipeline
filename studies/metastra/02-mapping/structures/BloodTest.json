@@ -1,0 +1,298 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "BloodTest",
+  "url": "http://ahdbservices.it/fhir/StructureDefinition/BloodTest",
+  "name": "BloodTest",
+  "status": "draft",
+  "fhirVersion": "4.0.1",
+  "kind": "logical",
+  "abstract": true,
+  "type": "BloodTest",
+  "snapshot": {
+    "element": [
+      {
+        "id": "BloodTest",
+        "path": "BloodTest",
+        "definition": "BloodTest definition",
+        "min": 0,
+        "max": 1
+      },
+      {
+        "id": "BloodTest.yn",
+        "path": "BloodTest.yn",
+        "definition": "yn field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "boolean"
+          }
+        ]
+      },
+      {
+        "id": "BloodTest.hb_text",
+        "path": "BloodTest.hb_text",
+        "definition": "hb_text field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "BloodTest.hb_spec",
+        "path": "BloodTest.hb_spec",
+        "definition": "hb_spec field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "BloodTest.esr_text",
+        "path": "BloodTest.esr_text",
+        "definition": "esr_text field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "BloodTest.esr_spec",
+        "path": "BloodTest.esr_spec",
+        "definition": "esr_spec field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "BloodTest.crp_text",
+        "path": "BloodTest.crp_text",
+        "definition": "crp_text field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "BloodTest.crp_spec",
+        "path": "BloodTest.crp_spec",
+        "definition": "crp_spec field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "BloodTest.hct_text",
+        "path": "BloodTest.hct_text",
+        "definition": "hct_text field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "BloodTest.hct_spec",
+        "path": "BloodTest.hct_spec",
+        "definition": "hct_spec field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "BloodTest.lymphocytes_text",
+        "path": "BloodTest.lymphocytes_text",
+        "definition": "lymphocytes_text field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "BloodTest.lymphocites_spec",
+        "path": "BloodTest.lymphocites_spec",
+        "definition": "lymphocites_spec field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "BloodTest.monocytes_text",
+        "path": "BloodTest.monocytes_text",
+        "definition": "monocytes_text field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "BloodTest.monocytes_spec",
+        "path": "BloodTest.monocytes_spec",
+        "definition": "monocytes_spec field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "BloodTest.plateletes_text",
+        "path": "BloodTest.plateletes_text",
+        "definition": "plateletes_text field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "BloodTest.platelets_spec",
+        "path": "BloodTest.platelets_spec",
+        "definition": "platelets_spec field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "BloodTest.neutrophilis_text",
+        "path": "BloodTest.neutrophilis_text",
+        "definition": "neutrophilis_text field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "BloodTest.neutrophilis_spec",
+        "path": "BloodTest.neutrophilis_spec",
+        "definition": "neutrophilis_spec field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "BloodTest.albumin_text",
+        "path": "BloodTest.albumin_text",
+        "definition": "albumin_text field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "BloodTest.albumin_spec",
+        "path": "BloodTest.albumin_spec",
+        "definition": "albumin_spec field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "BloodTest.protein_text",
+        "path": "BloodTest.protein_text",
+        "definition": "protein_text field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "BloodTest.protein_spec",
+        "path": "BloodTest.protein_spec",
+        "definition": "protein_spec field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "BloodTest.ldh_text",
+        "path": "BloodTest.ldh_text",
+        "definition": "ldh_text field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "BloodTest.ldh_spec",
+        "path": "BloodTest.ldh_spec",
+        "definition": "ldh_spec field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      }
+    ]
+  }
+}
