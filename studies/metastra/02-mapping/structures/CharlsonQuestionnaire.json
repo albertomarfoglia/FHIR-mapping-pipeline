@@ -1,0 +1,250 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "CharlsonQuestionnaire",
+  "url": "http://ahdbservices.it/fhir/StructureDefinition/CharlsonQuestionnaire",
+  "name": "CharlsonQuestionnaire",
+  "status": "draft",
+  "fhirVersion": "4.0.1",
+  "kind": "logical",
+  "abstract": true,
+  "type": "CharlsonQuestionnaire",
+  "snapshot": {
+    "element": [
+      {
+        "id": "CharlsonQuestionnaire",
+        "path": "CharlsonQuestionnaire",
+        "definition": "CharlsonQuestionnaire definition",
+        "min": 0,
+        "max": 1
+      },
+      {
+        "id": "CharlsonQuestionnaire.calculated",
+        "path": "CharlsonQuestionnaire.calculated",
+        "definition": "calculated field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "boolean"
+          }
+        ]
+      },
+      {
+        "id": "CharlsonQuestionnaire.value",
+        "path": "CharlsonQuestionnaire.value",
+        "definition": "value field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "CharlsonQuestionnaire.mci",
+        "path": "CharlsonQuestionnaire.mci",
+        "definition": "mci field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "CharlsonQuestionnaire.chf",
+        "path": "CharlsonQuestionnaire.chf",
+        "definition": "chf field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "CharlsonQuestionnaire.pvd",
+        "path": "CharlsonQuestionnaire.pvd",
+        "definition": "pvd field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "CharlsonQuestionnaire.cva",
+        "path": "CharlsonQuestionnaire.cva",
+        "definition": "cva field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "CharlsonQuestionnaire.dementia",
+        "path": "CharlsonQuestionnaire.dementia",
+        "definition": "dementia field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "CharlsonQuestionnaire.copd",
+        "path": "CharlsonQuestionnaire.copd",
+        "definition": "copd field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "CharlsonQuestionnaire.ctd",
+        "path": "CharlsonQuestionnaire.ctd",
+        "definition": "ctd field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "CharlsonQuestionnaire.pud",
+        "path": "CharlsonQuestionnaire.pud",
+        "definition": "pud field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "CharlsonQuestionnaire.liverd",
+        "path": "CharlsonQuestionnaire.liverd",
+        "definition": "liverd field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "CharlsonQuestionnaire.diabm",
+        "path": "CharlsonQuestionnaire.diabm",
+        "definition": "diabm field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "CharlsonQuestionnaire.hemiplegia",
+        "path": "CharlsonQuestionnaire.hemiplegia",
+        "definition": "hemiplegia field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "CharlsonQuestionnaire.ckd",
+        "path": "CharlsonQuestionnaire.ckd",
+        "definition": "ckd field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "CharlsonQuestionnaire.solidtumor",
+        "path": "CharlsonQuestionnaire.solidtumor",
+        "definition": "solidtumor field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "CharlsonQuestionnaire.leukemia",
+        "path": "CharlsonQuestionnaire.leukemia",
+        "definition": "leukemia field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "CharlsonQuestionnaire.lymphoma",
+        "path": "CharlsonQuestionnaire.lymphoma",
+        "definition": "lymphoma field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "CharlsonQuestionnaire.aids",
+        "path": "CharlsonQuestionnaire.aids",
+        "definition": "aids field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "CharlsonQuestionnaire.globscore",
+        "path": "CharlsonQuestionnaire.globscore",
+        "definition": "globscore field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      }
+    ]
+  }
+}

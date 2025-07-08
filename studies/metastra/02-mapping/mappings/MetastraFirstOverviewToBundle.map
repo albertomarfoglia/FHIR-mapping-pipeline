@@ -7,6 +7,10 @@ uses "http://ahdbservices.it/fhir/StructureDefinition/MetastraSpinalSurgery" ali
 uses "http://ahdbservices.it/fhir/StructureDefinition/DemographicObs" alias DemographicObs as source
 uses "http://ahdbservices.it/fhir/StructureDefinition/MetastraSocialHistory" alias MetastraSocialHistory as source
 
+
+imports "http://ahdbservices.it/fhir/StructureMap/CharlsonToQuestionnaireResponse"
+imports "http://ahdbservices.it/fhir/StructureMap/MedicalTherapyToCarePlan"
+
 group main(source met : MetastraFirstOverview, target bundle : Bundle) { 
     met.patient as pt then {
         pt.id as ptid -> 
@@ -66,7 +70,7 @@ group main(source met : MetastraFirstOverview, target bundle : Bundle) {
                     e.fullUrl = append('urn:uuid:', uuid) 
                     then MetastraDemographicToObservation(obs_dem, patient, observation);
 
-                met.obs_social_history as obs_sh-> 
+                met.obs_social_history as obs_sh -> 
                     bundle.entry as e,
                     e.request = create('BackboneElement') as req,
                     req.url = 'Observation',
@@ -75,6 +79,58 @@ group main(source met : MetastraFirstOverview, target bundle : Bundle) {
                     observation.id = uuid() as uuid,
                     e.fullUrl = append('urn:uuid:', uuid) 
                     then MetastraSocialHistoryToObservation(obs_sh, patient, observation);
+
+                met.quest_charlson as quest_c ->
+                    bundle.entry as e,
+                    e.request = create('BackboneElement') as req,
+                    req.method = 'POST',
+                    req.url = 'QuestionnaireResponse',
+                    e.resource = create('QuestionnaireResponse') as qr,
+                    qr.id = uuid() as uuid,
+                    e.fullUrl = append('urn:uuid:', uuid) 
+                    then CharlsonToQuestionnaireResponse(quest_c, patient, qr);
+
+                met.obs_dexa_intervals as obs_dex_in ->
+                    bundle.entry as e,
+                    e.request = create('BackboneElement') as req,
+                    req.method = 'POST',
+                    req.url = 'Observation',
+                    e.resource = create('Observation') as obs,
+                    obs.id = uuid() as uuid,
+                    e.fullUrl = append('urn:uuid:', uuid),
+                    
+                    obs.status = "registered",
+                    obs.category = create('CodeableConcept') as cc,
+                    cc.coding = create('Coding') as coding,
+                    coding.code = "440035002",
+                    coding.system = "http://snomed.info/sct",
+                    coding.display = "Dual energy X-ray photon absorptiometry scan T score (observable entity)",
+                    obs.value = create('CodeableConcept') as ccv,
+                    ccv.coding as vc,
+                    vc.system = "http://snomed.info/sct" then {
+                        obs_dex_in where $this="1" -> 
+                            vc.display = "T-score > -1",
+                            vc.code = "A" "obs_dex_in response 1";
+                        obs_dex_in where $this="2" -> 
+                            vc.display = "T-score > -2.5 < -1",
+                            vc.code = "B" "obs_dex_in response 2";
+                        obs_dex_in where $this="3" ->
+                            vc.display = "T-score < -2.5",
+                            vc.code = "C" "obs_dex_in response 3";
+                        obs_dex_in where $this="-1" ->
+                            vc.display = "T-score unknown",
+                            vc.code = "D" "obs_dex_in response -1";
+                    } "T-score map";
+
+                met.med as mm -> 
+                    bundle.entry as e,
+                    e.request = create('BackboneElement') as req,
+                    req.method = 'POST',
+                    req.url = 'CarePlan',
+                    e.resource = create('CarePlan') as cr,
+                    cr.id = uuid() as uuid,
+                    e.fullUrl = append('urn:uuid:', uuid)
+                    then MedicalTherapyToCarePlan(mm, patient, cr, bundle) "Medical Therapy rule";
             };
     };
 }
@@ -354,40 +410,109 @@ group MetastraSocialHistoryToObservation(
     source patient : Patient,
     target observation : Observation
 ) {
-    msh -> observation.status = "registered" "Observation status";
-
-    msh -> observation.category = create('CodeableConcept') as cc,
+    msh -> 
+        observation.status = "registered",
+        observation.category = create('CodeableConcept') as cc,
         cc.text = "Social History",
         cc.coding = create('Coding') as coding,
         coding.code = "social-history",
         coding.system = "http://terminology.hl7.org/CodeSystem/observation-category",
-        coding.display = "Social History" "Social history mapping";
-
-    // msh.smoking as l where $this="-1" -> 
-    //     observation.component as oc,
-    //     oc.code = create('CodeableConcept') as cc,
-    //     cc.coding as coding,
-    //     coding.code = "",
-    //     coding.system = "http://loinc.org",
-    //     coding.display = "";
-
-    // msh.alcohol as l where $this=1 -> 
-    //     observation.component as oc,
-    //     oc.code = create('CodeableConcept') as cc,
-    //     cc.coding as coding,
-    //     coding.code = "",
-    //     coding.system = "http://loinc.org",
-    //     coding.display = "";
-
-    // msh.drugs as l where $this="1" -> 
-    //     observation.component as oc,
-    //     oc.code = create('CodeableConcept') as cc,
-    //     cc.coding as coding,
-    //     coding.code = "",
-    //     coding.system = "http://loinc.org",
-    //     coding.display = "";
+        coding.display = "Social History" "Social History Observation";
+    
+    msh.smoking as s -> observation.component as oc then SocialHistorySmokingMap(s, oc) "Smoking map";
+    msh.alcohol as s -> observation.component as oc then SocialHistoryAlcoholMap(s, oc) "Alcohol map";
+    msh.drugs as s -> observation.component as oc then SocialHistoryDrugsMap(s, oc) "Drugs map";
 
     patient.id as p_id -> 
         observation.subject = create('Reference') as er,
-        er.reference = append("urn:uuid:", p_id);
+        er.reference = append("urn:uuid:", p_id) "Social History patient reference";
+}
+
+group SocialHistorySmokingMap(
+    source smoking : integer,
+    target component : BackboneElement
+) {
+    smoking as s ->
+        component.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Finding of tobacco use and exposure (finding)", 
+        coding.code = "365980008",
+        component.value = create('CodeableConcept') as ccv,
+        ccv.coding as vc then {
+            s where $this="-1" ->
+                vc.system = "http://snomed.info/sct",
+                vc.display = "Tobacco consumption unknown (finding)", 
+                vc.code = "160614008" "unknown smoker";
+            s where $this="0" ->
+                vc.system = "http://snomed.info/sct",
+                vc.display = "Non-smoker (finding)", 
+                vc.code = "8392000" "no smoker";
+            s where $this="1" ->
+                vc.system = "http://snomed.info/sct",
+                vc.display = "Current smoker (finding)", 
+                vc.code = "77176002" "current smoker";
+            s where $this="3" -> 
+                vc.system = "http://snomed.info/sct",
+                vc.display = "Ex-smoker (finding)", 
+                vc.code = "8517006" "ex smoker";
+        } "Social History Smoking Map";
+}
+
+group SocialHistoryAlcoholMap(
+    source alcohol : integer,
+    target component : BackboneElement
+) {
+    alcohol as a ->
+        component.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Finding relating to alcohol drinking behavior (finding)", 
+        coding.code = "228273003",
+        component.value = create('CodeableConcept') as ccv,
+        ccv.coding as vc then {
+            a where $this="-1" -> 
+                vc.system = "http://snomed.info/sct",
+                vc.display = "Alcohol consumption unknown (finding)", 
+                vc.code = "160580001" "unknown alcohol consumption";
+            a where $this="0" -> 
+                vc.system = "http://snomed.info/sct",
+                vc.display = "Current non-drinker of alcohol (finding)", 
+                vc.code = "105542008" "no drinker";
+            a where $this="1" -> 
+                vc.system = "http://snomed.info/sct",
+                vc.display = "Current drinker of alcohol (finding)", 
+                vc.code = "219006" "current drinker";
+            a where $this="3" -> 
+                vc.system = "http://snomed.info/sct",
+                vc.display = "Occasional drinker (finding)", 
+                vc.code = "228276006" "occasional drinker";
+        } "Social History Alcohol Map";
+}
+
+group SocialHistoryDrugsMap(
+    source drugs : integer,
+    target component : BackboneElement
+) {
+    drugs as d ->
+        component.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Finding relating to drug misuse behavior (finding)", 
+        coding.code = "228366006",
+        component.value = create('CodeableConcept') as ccv,
+        ccv.coding as vc then {
+            d where $this="-1" ->
+                vc.system = "http://snomed.info/sct",
+                vc.display = "Drug treatment unknown (finding)", 
+                vc.code = "182904002" "drug user unknown";
+            d where $this="0" -> 
+                vc.system = "http://snomed.info/sct",
+                vc.display = "Patient denies drug use (finding)", 
+                vc.code = "707848009" "no drug user";
+            d where $this="1" -> 
+                vc.system = "http://snomed.info/sct",
+                vc.display = "Recreational drug user (finding)", 
+                vc.code = "424848002" "recreational drug user";
+        } "Social History Drugs Map";
 }

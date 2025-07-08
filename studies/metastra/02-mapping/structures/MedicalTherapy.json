@@ -1,0 +1,142 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "MedicalTherapy",
+  "url": "http://ahdbservices.it/fhir/StructureDefinition/MedicalTherapy",
+  "name": "MedicalTherapy",
+  "status": "draft",
+  "fhirVersion": "4.0.1",
+  "kind": "logical",
+  "abstract": true,
+  "type": "MedicalTherapy",
+  "snapshot": {
+    "element": [
+      {
+        "id": "MedicalTherapy",
+        "path": "MedicalTherapy",
+        "definition": "MedicalTherapy definition",
+        "min": 0,
+        "max": 1
+      },
+      {
+        "id": "MedicalTherapy.therapy_yn",
+        "path": "MedicalTherapy.therapy_yn",
+        "definition": "therapy_yn field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "MedicalTherapy.corticosteroids",
+        "path": "MedicalTherapy.corticosteroids",
+        "definition": "corticosteroids field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "MedicalTherapy.nsaids",
+        "path": "MedicalTherapy.nsaids",
+        "definition": "nsaids field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "MedicalTherapy.narcotic",
+        "path": "MedicalTherapy.narcotic",
+        "definition": "narcotic field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "MedicalTherapy.epiduralsteroidinj",
+        "path": "MedicalTherapy.epiduralsteroidinj",
+        "definition": "epiduralsteroidinj field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "MedicalTherapy.musclerelaxant",
+        "path": "MedicalTherapy.musclerelaxant",
+        "definition": "musclerelaxant field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "MedicalTherapy.antidepressive",
+        "path": "MedicalTherapy.antidepressive",
+        "definition": "antidepressive field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "MedicalTherapy.neuroleptics",
+        "path": "MedicalTherapy.neuroleptics",
+        "definition": "neuroleptics field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "MedicalTherapy.biphosphonates_choice",
+        "path": "MedicalTherapy.biphosphonates_choice",
+        "definition": "biphosphonates_choice field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "MedicalTherapy.biphosphonates_spec",
+        "path": "MedicalTherapy.biphosphonates_spec",
+        "definition": "biphosphonates_spec field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      }
+    ]
+  }
+}

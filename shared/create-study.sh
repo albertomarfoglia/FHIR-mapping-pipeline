@@ -24,6 +24,8 @@ for SUBDIR in 00-input 01-refinement/clean 01-refinement/json 03-publishing/bund
   echo -e "*\n!.gitignore" > "$STUDY_DIR/$SUBDIR/.gitignore"
 done
 
+echo -e "generated/*" > "$STUDY_DIR/02-mapping/structures/.gitignore"
+
 # Create placeholder files
 touch "$STUDY_DIR/01-refinement/scripts/data_cleaning.ipynb"
 touch "$STUDY_DIR/01-refinement/scripts/data_cleaning.types.json"
@@ -39,6 +41,7 @@ cat <<EOF > "$STUDY_DIR/.gitignore"
 /01-refinement/data_cleaning.out.html
 /03-publishing/bundles/*
 /04-validation/output/*
+/02-mapping/structures/generated/*
 EOF
 
 # Minimal valid placeholder content
@@ -77,5 +80,7 @@ cat <<EOF > "$STUDY_DIR/01-refinement/scripts/data_cleaning.ipynb"
  "nbformat_minor": 5
 }
 EOF
+
+python shared/generate-structuredefs.py $STUDY_NAME
 
 echo "Study '$STUDY_NAME' has been scaffolded successfully under $STUDY_DIR."

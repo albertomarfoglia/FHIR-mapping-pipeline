@@ -34,150 +34,6 @@
         ]
       },
       {
-        "id": "MetastraFirstOverview.quest_frankel",
-        "path": "MetastraFirstOverview.quest_frankel",
-        "definition": "MetastraFirstOverview quest_frankel",
-        "min": 0,
-        "max": 1,
-        "type": [
-          {
-            "code": "integer"
-          }
-        ]
-      },
-      {
-        "id": "MetastraFirstOverview.charlson_calculated",
-        "path": "MetastraFirstOverview.charlson_calculated",
-        "definition": "MetastraFirstOverview charlson_calculated",
-        "min": 0,
-        "max": 1,
-        "type": [
-          {
-            "code": "boolean"
-          }
-        ]
-      },
-      {
-        "id": "MetastraFirstOverview.charlson_value",
-        "path": "MetastraFirstOverview.charlson_value",
-        "definition": "MetastraFirstOverview charlson_value",
-        "min": 0,
-        "max": 1,
-        "type": [
-          {
-            "code": "decimal"
-          }
-        ]
-      },
-      {
-        "id": "MetastraFirstOverview.cond_neurobladder_imp_yn",
-        "path": "MetastraFirstOverview.cond_neurobladder_imp_yn",
-        "definition": "MetastraFirstOverview cond_neurobladder_imp_yn",
-        "min": 0,
-        "max": 1,
-        "type": [
-          {
-            "code": "integer"
-          }
-        ]
-      },
-      {
-        "id": "MetastraFirstOverview.cond_neurobowel_imp_yn",
-        "path": "MetastraFirstOverview.cond_neurobowel_imp_yn",
-        "definition": "MetastraFirstOverview cond_neurobowel_imp_yn",
-        "min": 0,
-        "max": 1,
-        "type": [
-          {
-            "code": "integer"
-          }
-        ]
-      },
-      {
-        "id": "MetastraFirstOverview.karn",
-        "path": "MetastraFirstOverview.karn",
-        "definition": "MetastraFirstOverview karn",
-        "min": 0,
-        "max": 1,
-        "type": [
-          {
-            "code": "integer"
-          }
-        ]
-      },
-      {
-        "id": "MetastraFirstOverview.quest_kps",
-        "path": "MetastraFirstOverview.quest_kps",
-        "definition": "MetastraFirstOverview quest_kps",
-        "min": 0,
-        "max": 1,
-        "type": [
-          {
-            "code": "integer"
-          }
-        ]
-      },
-      {
-        "id": "MetastraFirstOverview.quest_kps_intervals",
-        "path": "MetastraFirstOverview.quest_kps_intervals",
-        "definition": "MetastraFirstOverview quest_kps_intervals",
-        "min": 0,
-        "max": 1,
-        "type": [
-          {
-            "code": "integer"
-          }
-        ]
-      },
-      {
-        "id": "MetastraFirstOverview.cond_ambulation",
-        "path": "MetastraFirstOverview.cond_ambulation",
-        "definition": "MetastraFirstOverview cond_ambulation",
-        "min": 0,
-        "max": 1,
-        "type": [
-          {
-            "code": "integer"
-          }
-        ]
-      },
-      {
-        "id": "MetastraFirstOverview.obs_dexa_intervals",
-        "path": "MetastraFirstOverview.obs_dexa_intervals",
-        "definition": "MetastraFirstOverview obs_dexa_intervals",
-        "min": 0,
-        "max": 1,
-        "type": [
-          {
-            "code": "integer"
-          }
-        ]
-      },
-      {
-        "id": "MetastraFirstOverview.cond_osteoporosis_yn",
-        "path": "MetastraFirstOverview.cond_osteoporosis_yn",
-        "definition": "MetastraFirstOverview cond_osteoporosis_yn",
-        "min": 0,
-        "max": 1,
-        "type": [
-          {
-            "code": "integer"
-          }
-        ]
-      },
-      {
-        "id": "MetastraFirstOverview.cond_osteopenia_yn",
-        "path": "MetastraFirstOverview.cond_osteopenia_yn",
-        "definition": "MetastraFirstOverview cond_osteopenia_yn",
-        "min": 0,
-        "max": 1,
-        "type": [
-          {
-            "code": "integer"
-          }
-        ]
-      },
-      {
         "id": "MetastraFirstOverview.patient",
         "path": "MetastraFirstOverview.patient",
         "definition": "MetastraFirstOverview patient",
@@ -221,9 +77,66 @@
             "code": "http://ahdbservices.it/fhir/StructureDefinition/MetastraSocialHistory"
           }
         ]
+      },
+      {
+        "id": "MetastraFirstOverview.quest_charlson",
+        "path": "MetastraFirstOverview.quest_charlson",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/CharlsonQuestionnaire"
+          }
+        ]
+      },
+      {
+        "id": "MetastraFirstOverview.obs_dexa_intervals",
+        "path": "MetastraFirstOverview.obs_dexa_intervals",
+        "definition": "obs_dexa_intervals field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "MetastraFirstOverview.cond_osteoporosis_yn",
+        "path": "MetastraFirstOverview.cond_osteoporosis_yn",
+        "definition": "cond_osteoporosis_yn field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "MetastraFirstOverview.cond_osteopenia_yn",
+        "path": "MetastraFirstOverview.cond_osteopenia_yn",
+        "definition": "cond_osteopenia_yn field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "MetastraFirstOverview.med",
+        "path": "MetastraFirstOverview.med",
+        "definition": "med field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/MedicalTherapy"
+          }
+        ]
       }
     ]
   }
 }
-
-

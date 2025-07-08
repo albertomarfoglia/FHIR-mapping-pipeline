@@ -1,0 +1,124 @@
+{
+  "resourceType": "Questionnaire",
+  "id": "Charlson",
+  "name": "Charlson",
+  "title": "Charlson Comorbidity Index Questionnaire",
+  "status": "active",
+  "subjectType": ["Patient"],
+  "item": [
+    {
+      "linkId": "1.1",
+      "text": "Has Charlson Comorbidity Index already been calculated?",
+      "type": "display",
+      "description": "Indicates whether the Charlson Comorbidity Index has been previously calculated."
+    },
+    {
+      "linkId": "1.2",
+      "text": "Specify the Charlson Comorbidity Index (only numerical value)",
+      "type": "display",
+      "description": "The numeric value of the Charlson Comorbidity Index"
+    },
+    {
+      "linkId": "1.3",
+      "text": "Myocardial infarction",
+      "type": "display",
+      "description": "History of myocardial infarction (heart attack) in the patient"
+    },
+    {
+      "linkId": "1.4",
+      "text": "CHF",
+      "type": "display",
+      "description": "History of congestive heart failure (CHF)"
+    },
+    {
+      "linkId": "1.5",
+      "text": "Peripheral vascular disease",
+      "type": "display",
+      "description": "History of peripheral vascular disease in the patient"
+    },
+    {
+      "linkId": "1.6",
+      "text": "CVA or TIA",
+      "type": "display",
+      "description": "History of cerebrovascular accident (CVA) or transient ischemic attack (TIA)"
+    },
+    {
+      "linkId": "1.7",
+      "text": "Dementia",
+      "type": "display",
+      "description": "History of dementia or cognitive decline"
+    },
+    {
+      "linkId": "1.8",
+      "text": "COPD",
+      "type": "display",
+      "description": "History of chronic obstructive pulmonary disease (COPD)"
+    },
+    {
+      "linkId": "1.9",
+      "text": "Connective tissue disease",
+      "type": "display",
+      "description": "Presence of any connective tissue diseases in the patient"
+    },
+    {
+      "linkId": "1.10",
+      "text": "Peptic ulcer disease",
+      "type": "display",
+      "description": "History of peptic ulcer disease in the patient"
+    },
+    {
+      "linkId": "1.11",
+      "text": "Liver disease",
+      "type": "display",
+      "description": "History of liver disease in the patient"
+    },
+    {
+      "linkId": "1.12",
+      "text": "Diabetes mellitus",
+      "type": "display",
+      "description": "Presence of diabetes mellitus in the patient"
+    },
+    {
+      "linkId": "1.13",
+      "text": "Hemiplegia",
+      "type": "display",
+      "description": "History of hemiplegia (paralysis on one side of the body)"
+    },
+    {
+      "linkId": "1.14",
+      "text": "Moderate to severe CKD",
+      "type": "display",
+      "description": "Presence of moderate to severe chronic kidney disease (CKD)"
+    },
+    {
+      "linkId": "1.15",
+      "text": "Solid tumor",
+      "type": "display",
+      "description": "History of solid tumors or cancers"
+    },
+    {
+      "linkId": "1.16",
+      "text": "Leukemia",
+      "type": "display",
+      "description": "History of leukemia in the patient"
+    },
+    {
+      "linkId": "1.17",
+      "text": "Lymphoma",
+      "type": "display",
+      "description": "History of lymphoma in the patient"
+    },
+    {
+      "linkId": "1.18",
+      "text": "AIDS",
+      "type": "display",
+      "description": "History of AIDS (Acquired Immunodeficiency Syndrome) in the patient"
+    },
+    {
+      "linkId": "1.19",
+      "text": "Global Score",
+      "type": "display",
+      "description": "Global Score of the Charlson Comorbidity Index"
+    }
+  ]
+}

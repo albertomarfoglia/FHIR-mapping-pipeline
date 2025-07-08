@@ -1,0 +1,237 @@
+map "http://ahdbservices.it/fhir/StructureMap/CharlsonToQuestionnaireResponse" = "CharlsonToQuestionnaireResponse"
+
+uses "http://hl7.org/fhir/StructureDefinition/Patient" alias Patient as target
+uses "http://hl7.org/fhir/StructureDefinition/QuestionnaireResponse" alias QuestionnaireResponse as target
+uses "http://ahdbservices.it/fhir/StructureDefinition/CharlsonQuestionnaire" alias CharlsonQuestionnaire as source
+
+group CharlsonToQuestionnaireResponse(
+    source rer : CharlsonQuestionnaire,
+    source patient : Patient,
+    target qr : QuestionnaireResponse
+) {
+    rer -> qr.status = 'completed' "Charlson Questionnaire status";
+    rer -> qr.questionnaire = "Questionnaire?name=Charlson" "CharlsonQuestionnaire Questionnaire uri";
+
+    patient -> qr.source = create('Reference') as r then {
+        patient.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
+    } "CharlsonQuestionnaire Questionnaire source";
+
+    rer.calculated as r ->
+        qr.item as i,
+        i.linkId = "1.1",
+        i.answer as a,
+        a.value = create("Coding") as vc,
+        vc.system = "http://snomed.info/sct"
+        then {
+            r where $this="0" -> vc.code = "373067005" "calculated response 0";
+            r where $this="1" -> vc.code = "373066001" "calculated response 1";
+        } "CharlsonQuestionnaire calculated response";
+
+    rer.value as r ->
+        qr.item as i,
+        i.linkId = "1.1",
+        i.answer as a,
+        a.value = create("Coding") as vc,
+        vc.system = "http://snomed.info/sct"
+        then {
+            r where $this="-1" -> vc.code = "261665006" "value response -1";
+            r where $this="0"  -> vc.code = "373067005" "value response 0";
+            r where $this="1"  -> vc.code = "373066001" "value response 1";
+        } "CharlsonQuestionnaire value response";
+
+    rer.mci as r ->
+        qr.item as i,
+        i.linkId = "1.3",
+        i.answer as a,
+        a.value = create("Coding") as vc,
+        vc.system = "http://snomed.info/sct"
+        then {
+            r where $this="-1" -> vc.code = "" "mci response -1";
+            r where $this="0"  -> vc.code = "23232" "mci response 0";
+            r where $this="1"  -> vc.code = "" "mci response 1";
+        } "CharlsonQuestionnaire mci response";
+
+    rer.chf as r ->
+        qr.item as i,
+        i.linkId = "1.4",
+        i.answer as a,
+        a.value = create("Coding") as vc,
+        vc.system = "http://snomed.info/sct"
+        then {
+            r where $this="-1" -> vc.code = "261665006" "chf response -1";
+            r where $this="0"  -> vc.code = "373067005" "chf response 0";
+            r where $this="1"  -> vc.code = "373066001" "chf response 1";
+        } "CharlsonQuestionnaire chf response";
+
+    rer.pvd as r ->
+        qr.item as i,
+        i.linkId = "1.5",
+        i.answer as a,
+        a.value = create("Coding") as vc,
+        vc.system = "http://snomed.info/sct"
+        then {
+            r where $this="-1" -> vc.code = "261665006" "pvd response -1";
+            r where $this="0"  -> vc.code = "373067005" "pvd response 0";
+            r where $this="1"  -> vc.code = "373066001" "pvd response 1";
+        } "CharlsonQuestionnaire pvd response";
+
+    rer.cva as r ->
+        qr.item as i,
+        i.linkId = "1.6",
+        i.answer as a,
+        a.value = create("Coding") as vc,
+        vc.system = "http://snomed.info/sct"
+        then {
+            r where $this="-1" -> vc.code = "261665006" "cva response -1";
+            r where $this="0"  -> vc.code = "373067005" "cva response 0";
+            r where $this="1"  -> vc.code = "373066001" "cva response 1";
+        } "CharlsonQuestionnaire cva response";
+
+    rer.dementia as r ->
+        qr.item as i,
+        i.linkId = "1.7",
+        i.answer as a,
+        a.value = create("Coding") as vc,
+        vc.system = "http://snomed.info/sct"
+        then {
+            r where $this="-1" -> vc.code = "261665006" "dementia response -1";
+            r where $this="0"  -> vc.code = "373067005" "dementia response 0";
+            r where $this="1"  -> vc.code = "373066001" "dementia response 1";
+        } "CharlsonQuestionnaire dementia response";
+
+    rer.copd as r ->
+        qr.item as i,
+        i.linkId = "1.8",
+        i.answer as a,
+        a.value = create("Coding") as vc,
+        vc.system = "http://snomed.info/sct"
+        then {
+            r where $this="-1" -> vc.code = "261665006" "copd response -1";
+            r where $this="0"  -> vc.code = "373067005" "copd response 0";
+            r where $this="1"  -> vc.code = "373066001" "copd response 1";
+        } "CharlsonQuestionnaire copd response";
+
+    rer.ctd as r ->
+        qr.item as i,
+        i.linkId = "1.9",
+        i.answer as a,
+        a.value = create("Coding") as vc,
+        vc.system = "http://snomed.info/sct"
+        then {
+            r where $this="-1" -> vc.code = "261665006" "ctd response -1";
+            r where $this="0"  -> vc.code = "373067005" "ctd response 0";
+            r where $this="1"  -> vc.code = "373066001" "ctd response 1";
+        } "CharlsonQuestionnaire ctd response";
+
+    rer.pud as r ->
+        qr.item as i,
+        i.linkId = "1.10",
+        i.answer as a,
+        a.value = create("Coding") as vc,
+        vc.system = "http://snomed.info/sct"
+        then {
+            r where $this="-1" -> vc.code = "261665006" "pud response -1";
+            r where $this="0"  -> vc.code = "373067005" "pud response 0";
+            r where $this="1"  -> vc.code = "373066001" "pud response 1";
+        } "CharlsonQuestionnaire pud response";
+
+    rer.liverd as r ->
+        qr.item as i,
+        i.linkId = "1.11",
+        i.answer as a,
+        a.value = create("Coding") as vc,
+        vc.system = "http://snomed.info/sct"
+        then {
+            r where $this="-1" -> vc.code = "261665006" "liverd response -1";
+            r where $this="0"  -> vc.code = "255604002" "liverd response 0";
+            r where $this="1"  -> vc.code = "255604002" "liverd response 1";
+            r where $this="3"  -> vc.code = "371924009" "liverd response 3";
+        } "CharlsonQuestionnaire liverd response";
+
+    rer.diabm as r ->
+        qr.item as i,
+        i.linkId = "1.12",
+        i.answer as a,
+        a.value = create("Coding") as vc,
+        vc.system = "http://snomed.info/sct"
+        then {
+            r where $this="-1" -> vc.code = "261665006" "diabm response -1";
+            r where $this="0"  -> vc.code = "170745003" "diabm response 0";
+            r where $this="1"  -> vc.code = "263914008" "diabm response 1";
+            r where $this="2"  -> vc.code = "74627003" "diabm response 2";
+        } "CharlsonQuestionnaire diabm response";
+
+    rer.hemiplegia as r ->
+        qr.item as i,
+        i.linkId = "1.13",
+        i.answer as a,
+        a.value = create("Coding") as vc,
+        vc.system = "http://snomed.info/sct"
+        then {
+            r where $this="-1" -> vc.code = "261665006" "hemiplegia response -1";
+            r where $this="0"  -> vc.code = "373067005" "hemiplegia response 0";
+            r where $this="1"  -> vc.code = "373066001" "hemiplegia response 1";
+        } "CharlsonQuestionnaire hemiplegia response";
+
+    rer.ckd as r ->
+        qr.item as i,
+        i.linkId = "1.14",
+        i.answer as a,
+        a.value = create("Coding") as vc,
+        vc.system = "http://snomed.info/sct"
+        then {
+            r where $this="-1" -> vc.code = "261665006" "ckd response -1";
+            r where $this="0"  -> vc.code = "373067005" "ckd response 0";
+            r where $this="1"  -> vc.code = "373066001" "ckd response 1";
+        } "CharlsonQuestionnaire ckd response";
+
+    rer.solidtumor as r ->
+        qr.item as i,
+        i.linkId = "1.15",
+        i.answer as a,
+        a.value = create("Coding") as vc,
+        vc.system = "http://snomed.info/sct"
+        then {
+            r where $this="-1" -> vc.code = "261665006" "solidtumor response -1";
+            r where $this="0"  -> vc.code = "373067005" "solidtumor response 0";
+            r where $this="2"  -> vc.code = "255471002" "solidtumor response 2";
+            r where $this="6"  -> vc.code = "14799000"  "solidtumor response 6";
+        } "CharlsonQuestionnaire solidtumor response";
+
+    rer.leukemia as r ->
+        qr.item as i,
+        i.linkId = "1.16",
+        i.answer as a,
+        a.value = create("Coding") as vc,
+        vc.system = "http://snomed.info/sct"
+        then {
+            r where $this="-1" -> vc.code = "261665006" "leukemia response -1";
+            r where $this="0"  -> vc.code = "373067005" "leukemia response 0";
+            r where $this="2"  -> vc.code = "373066001" "leukemia response 2";
+        } "CharlsonQuestionnaire leukemia response";
+
+    rer.lymphoma as r ->
+        qr.item as i,
+        i.linkId = "1.17",
+        i.answer as a,
+        a.value = create("Coding") as vc,
+        vc.system = "http://snomed.info/sct"
+        then {
+            r where $this="-1" -> vc.code = "261665006" "lymphoma response -1";
+            r where $this="0"  -> vc.code = "373067005" "lymphoma response 0";
+            r where $this="2"  -> vc.code = "373066001" "lymphoma response 2";
+        } "CharlsonQuestionnaire lymphoma response";
+
+    rer.aids as r ->
+        qr.item as i,
+        i.linkId = "1.18",
+        i.answer as a,
+        a.value = create("Coding") as vc,
+        vc.system = "http://snomed.info/sct"
+        then {
+            r where $this="-1" -> vc.code = "261665006" "aids response -1";
+            r where $this="0"  -> vc.code = "373067005" "aids response 0";
+            r where $this="6"  -> vc.code = "373066001" "aids response 6";
+        } "CharlsonQuestionnaire aids response";
+
+}

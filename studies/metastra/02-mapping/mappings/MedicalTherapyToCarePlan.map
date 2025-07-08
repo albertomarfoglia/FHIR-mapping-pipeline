@@ -1,0 +1,143 @@
+map "http://ahdbservices.it/fhir/StructureMap/MedicalTherapyToCarePlan" = "MedicalTherapyToCarePlan"
+
+uses "http://hl7.org/fhir/StructureDefinition/Patient" alias Patient as source
+uses "http://ahdbservices.it/fhir/StructureDefinition/MedicalTherapy" alias MedicalTherapy as source
+uses "http://hl7.org/fhir/StructureDefinition/CarePlan" alias CarePlan as target
+uses "http://hl7.org/fhir/StructureDefinition/Bundle" alias Bundle as target
+uses "http://hl7.org/fhir/StructureDefinition/MedicationRequest" alias MedicationRequest as target
+
+group MedicalTherapyToCarePlan(
+    source mt : MedicalTherapy,
+    source pt : Patient,
+    target cr : CarePlan,
+    target bu : Bundle,
+) {
+    mt -> 
+        cr.status = "completed",
+        cr.intent = "order" "CarePlan initialization";
+        
+    mt.corticosteroids as choice -> 
+        create("CodeableConcept") as cc,
+        cc.text = "Corticosteroids",
+        cc.coding = create('Coding') as coding,
+        coding.code = "91521001",
+        coding.system = "http://snomed.info/sct"
+        then MetastraToMedicationRequest(choice, cc, pt, cr, bu) "Corticosteroids therapy";
+
+    // NSAIDs
+    mt.nsaids as choice ->
+        create("CodeableConcept") as cc,
+        cc.text = "NSAIDs",
+        cc.coding = create('Coding') as coding,
+        coding.code = "16403005",
+        coding.system = "http://snomed.info/sct"
+        then MetastraToMedicationRequest(choice, cc, pt, cr, bu) "NSAID therapy";
+
+    // Narcotic pain medication
+    mt.narcotic as choice ->
+        create("CodeableConcept") as cc,
+        cc.text = "Narcotic pain medication",
+        cc.coding = create('Coding') as coding,
+        coding.code = "302748001",
+        coding.system = "http://snomed.info/sct"
+        then MetastraToMedicationRequest(choice, cc, pt, cr, bu) "Narcotic pain management";
+
+    // Epidural Steroid Injection
+    mt.epiduralsteroidinj as choice ->
+        create("CodeableConcept") as cc,
+        cc.text = "Epidural Steroid Injection",
+        cc.coding = create('Coding') as coding,
+        coding.code = "303611006",
+        coding.system = "http://snomed.info/sct"
+        then MetastraToMedicationRequest(choice, cc, pt, cr, bu) "Epidural steroid therapy";
+
+    // Muscle relaxant (choose Skeletal muscle relaxant)
+    mt.musclerelaxant as choice ->
+        create("CodeableConcept") as cc,
+        cc.text = "Muscle relaxant",
+        cc.coding = create('Coding') as coding,
+        coding.code = "17893001",
+        coding.system = "http://snomed.info/sct"
+        then MetastraToMedicationRequest(choice, cc, pt, cr, bu) "Muscle relaxant therapy";
+
+    // Antidepressive drugs
+    mt.antidepressive as choice ->
+        create("CodeableConcept") as cc,
+        cc.text = "Antidepressive drugs",
+        cc.coding = create('Coding') as coding,
+        coding.code = "372720008",
+        coding.system = "http://snomed.info/sct"
+        then MetastraToMedicationRequest(choice, cc, pt, cr, bu) "Antidepressive therapy";
+
+    // Neuroleptics
+    mt.neuroleptics as choice ->
+        create("CodeableConcept") as cc,
+        cc.text = "Neuroleptics",
+        cc.coding = create('Coding') as coding,
+        coding.code = "372482001",
+        coding.system = "http://snomed.info/sct"
+        then MetastraToMedicationRequest(choice, cc, pt, cr, bu) "Neuroleptic therapy";
+
+    // Biphosphonates / anti-resorptive drugs
+    mt.biphosphonates_choice as choice ->
+        create("CodeableConcept") as cc,
+        cc.text = "Bisphosphonates and related drugs",
+        cc.coding = create('Coding') as coding,
+        coding.code = "372907000",
+        coding.system = "http://snomed.info/sct"
+        then MetastraToMedicationRequest(choice, cc, pt, cr, bu) "Bisphosphonate therapy";
+
+    mt.biphosphonates_spec as choice ->
+        bu.entry as e,
+        e.request = create('BackboneElement') as req,
+        req.url = 'MedicationRequest',
+        req.method = 'POST',
+        e.resource = create('MedicationRequest') as mr,
+        mr.id = uuid() as uuid,
+        e.fullUrl = append('urn:uuid:', uuid) as mr_url,
+        cr.activity = create("BackboneElement") as act,
+        act.reference = create('Reference') as r,
+        r.reference = mr_url,
+        mr.status = "active",
+        mr.intent = "plan",
+        mr.medication = code,
+        mr.subject = create('Reference') as r,
+        act.detail as ad,
+        ad.status = "unknown" then {
+            pt.id as p_id -> r.reference = append("urn:uuid:", p_id);
+        } "link activity detail";
+
+    pt -> cr.subject = create('Reference') as r then {
+        pt.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
+    } "CarePlan subject";
+}
+
+group MetastraToMedicationRequest(
+    source choice : integer,
+    source code : CodeableConcept,
+    source pt : Patient,
+    target cr : CarePlan,
+    target bu : Bundle
+) {
+    choice as c where $this != "0" -> 
+        bu.entry as e,
+        e.request = create('BackboneElement') as req,
+        req.url = 'MedicationRequest',
+        req.method = 'POST',
+        e.resource = create('MedicationRequest') as mr,
+        mr.id = uuid() as uuid,
+        e.fullUrl = append('urn:uuid:', uuid) as mr_url,
+        cr.activity = create("BackboneElement") as act,
+        act.reference = create('Reference') as r,
+        r.reference = mr_url,
+        mr.status = "active",
+        mr.intent = "plan",
+        mr.medication = code,
+        mr.subject = create('Reference') as r,
+        act.detail as ad then {
+            choice where $this="1" -> ad.status = "in-progress" "activity in progress";
+            choice where $this="2" -> ad.status = "completed" "activity in completed";
+            choice where $this="-1" -> ad.status = "unknown" "activity unknown";
+            pt.id as p_id -> r.reference = append("urn:uuid:", p_id);
+        } "link activity detail";
+}
