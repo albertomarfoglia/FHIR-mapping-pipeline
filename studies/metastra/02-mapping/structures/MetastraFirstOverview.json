@@ -148,6 +148,18 @@
             "code": "http://ahdbservices.it/fhir/StructureDefinition/BloodTest"
           }
         ]
+      },
+      {
+        "id": "MetastraFirstOverview.obs_pain",
+        "path": "MetastraFirstOverview.obs_pain",
+        "definition": "Pain scale observed",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/Pain"
+          }
+        ]
       }
     ]
   }

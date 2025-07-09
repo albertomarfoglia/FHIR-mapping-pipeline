@@ -7,6 +7,7 @@ uses "http://ahdbservices.it/fhir/StructureDefinition/MetastraSpinalSurgery" ali
 uses "http://ahdbservices.it/fhir/StructureDefinition/DemographicObs" alias DemographicObs as source
 uses "http://ahdbservices.it/fhir/StructureDefinition/MetastraSocialHistory" alias MetastraSocialHistory as source
 uses "http://ahdbservices.it/fhir/StructureDefinition/BloodTest" alias BloodTest as source
+uses "http://ahdbservices.it/fhir/StructureDefinition/Pain" alias Pain as source
 
 imports "http://ahdbservices.it/fhir/StructureMap/CharlsonToQuestionnaireResponse"
 imports "http://ahdbservices.it/fhir/StructureMap/MedicalTherapyToCarePlan"
@@ -57,7 +58,6 @@ group main(source met : MetastraFirstOverview, target bundle : Bundle) {
 
                     procedure.encounter = create('Reference') as pr,
                     pr.reference = append('urn:uuid:', uuid2)
-
                     then MetastraSpinalSurgeryToProcedure(proc_surg, patient, procedure, encounter) "Metastra to Spinal Surgery";
 
                 met.obs_demographic as obs_dem -> 
@@ -143,7 +143,27 @@ group main(source met : MetastraFirstOverview, target bundle : Bundle) {
                         e.fullUrl = append('urn:uuid:', uuid)
                         then BloodTestToObservation(obs_blood, patient, obs) "Blood test mapping rule";
                 } "Check Blood test presence";
-                   
+
+
+                met.obs_pain as opain where $this!="-1" ->
+                    bundle.entry as e,
+                    e.request = create('BackboneElement') as req,
+                    req.method = 'POST',
+                    req.url = 'Observation',
+                    e.resource = create('Observation') as obs,
+                    obs.id = uuid() as uuid,
+                    e.fullUrl = append('urn:uuid:', uuid)
+                    then AxialPainToObservation(opain, patient, obs) "Axial Pain observation rule";
+
+                met.obs_pain as opain where $this!="-1" ->
+                    bundle.entry as e,
+                    e.request = create('BackboneElement') as req,
+                    req.method = 'POST',
+                    req.url = 'Observation',
+                    e.resource = create('Observation') as obs,
+                    obs.id = uuid() as uuid,
+                    e.fullUrl = append('urn:uuid:', uuid)
+                    then ReferredPainToObservation(opain, patient, obs) "Referred Pain observation rule";
             };
     };
 }
@@ -712,6 +732,143 @@ group BloodTestToObservation(
             bt.ldh_spec as spec where $this = "1" -> q.unit = "mU/mL", q.code = "mU/mL" "ldh_text unit 1";
             bt.ldh_spec as spec where $this = "2" -> q.unit = "U/L", q.code = "U/L" "ldh_text unit 2";
         } "LDH rule";
+
+    // Patient reference
+    patient.id as pid ->
+        observation.subject = create('Reference') as ref,
+        ref.reference = append("urn:uuid:", pid);
+}
+
+
+
+group AxialPainToObservation(
+  source bt : Pain,
+  source patient : Patient,
+  target observation : Observation
+) {
+    bt -> observation.status = "registered" "Observation status";
+
+    bt -> 
+        observation.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "279039007",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Low back pain (finding)" "Low back pain snomed code";
+
+    bt.axial_intervals as axial_v ->
+        observation.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "405161002",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Pain level",
+        oc.value = create('CodeableConcept') as cc2,
+        cc2.coding as c2,
+        c2.system = "http://snomed.info/sct" then {
+            axial_v where $this="0" -> c2.code = "373067005", c2.display = "No" "axial interval 0";
+            axial_v where $this="1" -> c2.code = "62482003", c2.display = "Low" "axial interval 1";
+            axial_v where $this="2" -> c2.code = "255508009", c2.display = "Medium" "axial interval 2";
+            axial_v where $this="3" -> c2.code = "75540009", c2.display = "High" "axial interval 3";
+            axial_v where $this="-1" -> c2.code = "261665006", c2.display = "Unknown" "axial interval -1";
+        } "Back pain axial interval rule";
+
+    bt.axial_nrs as axial_v ->
+        observation.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "405161002",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Pain level",
+        oc.value = create('Quantity') as q,
+        q.value = axial_v,
+        oc.interpretation = create('CodeableConcept') as cc2,
+        cc2.coding as coding2,
+        coding2.code = "1284852002",
+        coding2.system = "http://snomed.info/sct",
+        coding2.display = "Numeric Pain Rating Scale" "NRS (if available) axial rule";
+
+
+    bt.axial_vas as axial_v ->
+        observation.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "405161002",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Pain level",
+        oc.value = axial_v,
+        oc.interpretation = create('CodeableConcept') as cc2,
+        cc2.coding as coding2,
+        coding2.code = "273904000",
+        coding2.system = "http://snomed.info/sct",
+        coding2.display = "Visual analogue pain scale" "VAS (if available) axial rule";
+
+    // Patient reference
+    patient.id as pid ->
+        observation.subject = create('Reference') as ref,
+        ref.reference = append("urn:uuid:", pid);
+}
+
+
+group ReferredPainToObservation(
+  source bt : Pain,
+  source patient : Patient,
+  target observation : Observation
+) {
+    bt -> observation.status = "registered" "Observation status";
+
+    bt -> 
+        observation.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "6617009",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Referred pain" "Referred pain snomed code";
+
+    bt.referred_intervals as axial_v ->
+        observation.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "405161002",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Pain level",
+        oc.value = create('CodeableConcept') as cc2,
+        cc2.coding as c2,
+        c2.system = "http://snomed.info/sct" then {
+            axial_v where $this="0" -> c2.code = "373067005", c2.display = "No" "axial interval 0";
+            axial_v where $this="1" -> c2.code = "62482003", c2.display = "Low" "axial interval 1";
+            axial_v where $this="2" -> c2.code = "255508009", c2.display = "Medium" "axial interval 2";
+            axial_v where $this="3" -> c2.code = "75540009", c2.display = "High" "axial interval 3";
+            axial_v where $this="-1" -> c2.code = "261665006", c2.display = "Unknown" "axial interval -1";
+        } "Back pain axial interval rule";
+
+    bt.referred_nrs as axial_v ->
+        observation.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "405161002",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Pain level",
+        oc.value = create('Quantity') as q,
+        q.value = axial_v,
+        oc.interpretation = create('CodeableConcept') as cc2,
+        cc2.coding as coding2,
+        coding2.code = "1284852002",
+        coding2.system = "http://snomed.info/sct",
+        coding2.display = "Numeric Pain Rating Scale" "Referred NRS (if available) axial rule";
+
+
+    bt.referred_vas as axial_v ->
+        observation.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding as coding,
+        coding.code = "405161002",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Pain level",
+        oc.value = axial_v,
+        oc.interpretation = create('CodeableConcept') as cc2,
+        cc2.coding as coding2,
+        coding2.code = "273904000",
+        coding2.system = "http://snomed.info/sct",
+        coding2.display = "Visual analogue pain scale" "Referred VAS (if available) axial rule";
 
     // Patient reference
     patient.id as pid ->

@@ -1,0 +1,106 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "Pain",
+  "url": "http://ahdbservices.it/fhir/StructureDefinition/Pain",
+  "name": "Pain",
+  "status": "draft",
+  "fhirVersion": "4.0.1",
+  "kind": "logical",
+  "abstract": true,
+  "type": "Pain",
+  "snapshot": {
+    "element": [
+      {
+        "id": "Pain",
+        "path": "Pain",
+        "definition": "Pain definition",
+        "min": 0,
+        "max": 1
+      },
+      {
+        "id": "Pain.type",
+        "path": "Pain.type",
+        "definition": "type field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "Pain.axial_intervals",
+        "path": "Pain.axial_intervals",
+        "definition": "axial_intervals field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "Pain.axial_nrs",
+        "path": "Pain.axial_nrs",
+        "definition": "axial_nrs field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "Pain.axial_vas",
+        "path": "Pain.axial_vas",
+        "definition": "axial_vas field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "Pain.referred_intervals",
+        "path": "Pain.referred_intervals",
+        "definition": "referred_intervals field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "Pain.referred_nrs",
+        "path": "Pain.referred_nrs",
+        "definition": "referred_nrs field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "Pain.referred_vas",
+        "path": "Pain.referred_vas",
+        "definition": "referred_vas field",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      }
+    ]
+  }
+}
