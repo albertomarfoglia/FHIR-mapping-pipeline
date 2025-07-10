@@ -1,0 +1,50 @@
+{
+  "resourceType": "Questionnaire",
+  "id": "FrankelScore",
+  "name": "FrankelScore",
+  "title": "Frankel Score Questionnaire",
+  "status": "active",
+  "subjectType": ["Patient"],
+  "item": [{
+    "linkId": "1.1",
+    "text": "Has Frankel Score Comorbidity Index already been calculated?",
+    "type": "choice",
+    "description": "The Frankel score, used to assess neurological recovery and function",
+    "code": {
+      "code": "273460004",
+      "system": "http://snomed.info/sct",
+      "display": "Frankel scale"
+    },
+    "answerOption": [
+    {
+      "valueCoding": {
+        "code": "A",
+        "display": "Complete injury"
+      }
+    },
+    {
+      "valueCoding": {
+        "code": "B",
+        "display": "Preserved sensation only"
+      }
+    },
+    {
+      "valueCoding": {
+        "code": "C",
+        "display": "Preserved motor non-functional"
+      }
+    },
+    {
+      "valueCoding": {
+        "code": "D",
+        "display": "Preserved motor function"
+      }
+    },
+    {
+      "valueCoding": {
+        "code": "E",
+        "display": "No clinically detected abnormality"
+      }
+    }]
+  }]
+}

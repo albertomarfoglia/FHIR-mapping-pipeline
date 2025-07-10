@@ -160,6 +160,72 @@
             "code": "http://ahdbservices.it/fhir/StructureDefinition/Pain"
           }
         ]
+      },
+      {
+        "id": "MetastraFirstOverview.quest_frankel",
+        "path": "MetastraFirstOverview.quest_frankel",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "MetastraFirstOverview.cond_neurobladder_imp_yn",
+        "path": "MetastraFirstOverview.cond_neurobladder_imp_yn",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "MetastraFirstOverview.cond_neurobowel_imp_yn",
+        "path": "MetastraFirstOverview.cond_neurobowel_imp_yn",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "MetastraFirstOverview.quest_kps",
+        "path": "MetastraFirstOverview.quest_kps",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "MetastraFirstOverview.quest_kps_intervals",
+        "path": "MetastraFirstOverview.quest_kps_intervals",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "MetastraFirstOverview.cond_ambulation",
+        "path": "MetastraFirstOverview.cond_ambulation",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
       }
     ]
   }

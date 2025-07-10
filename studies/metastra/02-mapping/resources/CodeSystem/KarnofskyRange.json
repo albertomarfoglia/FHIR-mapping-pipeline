@@ -1,0 +1,35 @@
+{
+    "resourceType": "CodeSystem",
+    "name": "KarnofskyRange",
+    "id": "karnofsky-range",
+    "title": "Prosthetic Knee Properties",
+    "status": "active",
+    "identifier": [{
+      "system": "http://ahdbservices.it",
+      "value": "karnofsky-range"
+    }],
+    "content": "complete",
+    "concept": [
+      {
+        "code": "100",
+        "display": "Mild",
+        "definition": "Able to carry on normal activity and to work; no special care needed"
+      },
+      {
+        "code": "70",
+        "display": "Moderate",
+        "definition": "Unable to work; able to live at home and care for most personal needs"
+      },
+      {
+        "code": "40",
+        "display": "Severe",
+        "definition": "Unable to care for self; needs institutional care"
+      },
+      {
+        "code": "0",
+        "display": "Death",
+        "definition": "Patient is deceased"
+      }
+    ]
+  }
+  

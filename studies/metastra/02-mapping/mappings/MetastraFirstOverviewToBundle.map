@@ -164,6 +164,204 @@ group main(source met : MetastraFirstOverview, target bundle : Bundle) {
                     obs.id = uuid() as uuid,
                     e.fullUrl = append('urn:uuid:', uuid)
                     then ReferredPainToObservation(opain, patient, obs) "Referred Pain observation rule";
+                
+                met.cond_osteoporosis_yn as osteoporosis where $this!="0" ->
+                    bundle.entry as e,
+                    e.request = create('BackboneElement') as req,
+                    req.method = 'POST',
+                    req.url = 'Condition',
+                    e.resource = create('Condition') as cond,
+                    cond.id = uuid() as uuid,
+                    e.fullUrl = append('urn:uuid:', uuid),
+
+                    cond.code = create('CodeableConcept') as cc,
+                    cc.coding = create('Coding') as coding,
+                    coding.code = "64859006",
+                    coding.system = "http://snomed.info/sct",
+                    coding.display = "Osteoporosis",
+
+                    patient.id as pt_id,
+                    cond.subject = create('Reference') as r,
+                    r.reference = append("urn:uuid:", pt_id),
+
+                    cond.verificationStatus = create('CodeableConcept') as cc,
+                    cc.coding = create('Coding') as coding,
+                    coding.system = "http://terminology.hl7.org/CodeSystem/condition-ver-status"
+                    then {
+                        osteoporosis where $this="1" -> coding.code = "confirmed", coding.display = "Confirmed" "Osteoporosis confirmed";
+                        osteoporosis where $this="-1" -> coding.code = "unconfirmed", coding.display = "Unconfirmed" "Osteoporosis unconfirmed";
+                    } "Osteoporosis verificationStatus";
+
+                met.cond_osteopenia_yn as osteopenia where $this!="0" ->
+                    bundle.entry as e,
+                    e.request = create('BackboneElement') as req,
+                    req.method = 'POST',
+                    req.url = 'Condition',
+                    e.resource = create('Condition') as cond,
+                    cond.id = uuid() as uuid,
+                    e.fullUrl = append('urn:uuid:', uuid),
+
+                    cond.code = create('CodeableConcept') as cc,
+                    cc.coding = create('Coding') as coding,
+                    coding.code = "312894000",
+                    coding.system = "http://snomed.info/sct",
+                    coding.display = "Osteopenia",
+
+                    patient.id as pt_id,
+                    cond.subject = create('Reference') as r,
+                    r.reference = append("urn:uuid:", pt_id),
+
+                    cond.verificationStatus = create('CodeableConcept') as cc,
+                    cc.coding = create('Coding') as coding,
+                    coding.system = "http://terminology.hl7.org/CodeSystem/condition-ver-status"
+                    then {
+                        osteopenia where $this="1" -> coding.code = "confirmed", coding.display = "Confirmed" "Osteoporosis confirmed";
+                        osteopenia where $this="-1" -> coding.code = "unconfirmed", coding.display = "Unconfirmed" "Osteoporosis unconfirmed";
+                    } "Osteopenia verificationStatus";   
+                    
+                met.quest_frankel as quest_f where $this!="-1"->
+                    bundle.entry as e,
+                    e.request = create('BackboneElement') as req,
+                    req.method = 'POST',
+                    req.url = 'QuestionnaireResponse',
+                    e.resource = create('QuestionnaireResponse') as qr,
+                    qr.id = uuid() as uuid,
+                    e.fullUrl = append('urn:uuid:', uuid),
+                    qr.source = create('Reference') as r,
+                    patient.id as pt_id,
+                    r.reference = append("urn:uuid:", pt_id),
+
+                    qr.status = 'completed',
+                    qr.questionnaire = "Questionnaire?name=FrankelScore",
+
+                    qr.item as i,
+                    i.linkId = "1.1",
+                    i.answer as a,
+                    a.value = create("Coding") as vc then {
+                        quest_f where $this="0" -> vc.code = "A" "frankel score response A";
+                        quest_f where $this="1" -> vc.code = "B" "frankel score response B";
+                        quest_f where $this="2" -> vc.code = "C" "frankel score response C";
+                        quest_f where $this="3" -> vc.code = "D" "frankel score response D";
+                        quest_f where $this="4" -> vc.code = "E" "frankel score response E";
+                    } "FrankelQuestionnaire score response";
+
+                met.cond_neurobladder_imp_yn as bladder where $this!="0" ->
+                    bundle.entry as e,
+                    e.request = create('BackboneElement') as req,
+                    req.method = 'POST',
+                    req.url = 'Condition',
+                    e.resource = create('Condition') as cond,
+                    cond.id = uuid() as uuid,
+                    e.fullUrl = append('urn:uuid:', uuid),
+
+                    cond.code = create('CodeableConcept') as cc,
+                    cc.coding = create('Coding') as coding,
+                    coding.code = "398064005",
+                    coding.system = "http://snomed.info/sct",
+                    coding.display = "Neurogenic urinary bladder",
+
+                    patient.id as pt_id,
+                    cond.subject = create('Reference') as r,
+                    r.reference = append("urn:uuid:", pt_id),
+
+                    cond.verificationStatus = create('CodeableConcept') as cc,
+                    cc.coding = create('Coding') as coding,
+                    coding.system = "http://terminology.hl7.org/CodeSystem/condition-ver-status"
+                    then {
+                        bladder where $this="1" -> coding.code = "confirmed", coding.display = "Confirmed" "Neurogenic urinary bladder confirmed";
+                        bladder where $this="-1" -> coding.code = "unconfirmed", coding.display = "Unconfirmed" "Neurogenic urinary bladder unconfirmed";
+                    } "Neurogenic urinary bladder verificationStatus";
+                    
+                met.cond_neurobowel_imp_yn as neurobowel where $this!="0" -> 
+                    bundle.entry as e,
+                    e.request = create('BackboneElement') as req,
+                    req.method = 'POST',
+                    req.url = 'Condition',
+                    e.resource = create('Condition') as cond,
+                    cond.id = uuid() as uuid,
+                    e.fullUrl = append('urn:uuid:', uuid),
+
+                    cond.code = create('CodeableConcept') as cc,
+                    cc.coding = create('Coding') as coding,
+                    coding.code = "425671009",
+                    coding.system = "http://snomed.info/sct",
+                    coding.display = "Neurogenic bowel (disorder)",
+
+                    patient.id as pt_id,
+                    cond.subject = create('Reference') as r,
+                    r.reference = append("urn:uuid:", pt_id),
+
+                    cond.verificationStatus = create('CodeableConcept') as cc,
+                    cc.coding = create('Coding') as coding,
+                    coding.system = "http://terminology.hl7.org/CodeSystem/condition-ver-status"
+                    then {
+                        neurobowel where $this="1" -> coding.code = "confirmed", coding.display = "Confirmed" "Neurogenic bowel (disorder) confirmed";
+                        neurobowel where $this="-1" -> coding.code = "unconfirmed", coding.display = "Unconfirmed" "Neurogenic bowel (disorder) unconfirmed";
+                    } "Neurogenic bowel (disorder) verificationStatus";
+
+                
+                met.quest_kps as kps ->   
+                    bundle.entry as e,
+                    e.request = create('BackboneElement') as req,
+                    req.method = 'POST',
+                    req.url = 'Observation',
+                    e.resource = create('Observation') as obs,
+                    obs.id = uuid() as uuid,
+                    e.fullUrl = append('urn:uuid:', uuid),
+
+                    obs.status = "registered",
+                    obs.code = create('CodeableConcept') as cc,
+                    cc.coding as coding,
+                    coding.code = "761869008",
+                    coding.system = "http://snomed.info/sct",
+                    coding.display = "Karnofsky Performance Status",
+                    obs.value = kps then {
+                        met.quest_kps_intervals as kps_interval -> 
+                            obs.interpretation = create('CodeableConcept') as cc2,
+                            cc2.coding as coding2,
+                            coding2.code = kps_interval,
+                            coding2.system = "CodeSystem?name=KarnofskyRange" "Karnofsky scale";
+                    } "kps interval";
+
+                met.cond_ambulation as cond_a ->
+                    bundle.entry as e,
+                    e.request = create('BackboneElement') as req,
+                    req.method = 'POST',
+                    req.url = 'Observation',
+                    e.resource = create('Observation') as obs,
+                    obs.id = uuid() as uuid,
+                    e.fullUrl = append('urn:uuid:', uuid),
+
+                    obs.status = "registered",
+                    obs.code = create('CodeableConcept') as cc,
+                    cc.coding as coding,
+                    coding.code = "282097004",
+                    coding.system = "http://snomed.info/sct",
+                    coding.display = "Ability to walk (observable entity)",
+
+                    obs.value = create('CodeableConcept') as cc2,
+                    cc2.coding as vc then {
+                        cond_a where $this="0" ->
+                            vc.system = "http://snomed.info/sct",
+                            vc.display = "No aid for walking (finding)", 
+                            vc.code = "165252001" "No aid for walking rule";
+                        cond_a where $this="1" ->
+                            vc.system = "http://snomed.info/sct",
+                            vc.display = "Uses two crutches for walking (finding)", 
+                            vc.code = "443663000" "Uses two crutches for walking rule";
+                        cond_a where $this="2" ->
+                            vc.system = "http://snomed.info/sct",
+                            vc.display = "Using wheelchair (observable entity)", 
+                            vc.code = "129015001" "Using wheelchair rule";
+                        cond_a where $this="3" -> 
+                            vc.system = "http://snomed.info/sct",
+                            vc.display = "Bed-ridden (finding)", 
+                            vc.code = "160685001" "Bed-ridden";
+                        cond_a where $this="-1" -> 
+                            vc.system = "http://snomed.info/sct",
+                            vc.display = "Unknown", 
+                            vc.code = "261665006" "Bed-ridden";
+                    } "Ambulation Map";
             };
     };
 }
