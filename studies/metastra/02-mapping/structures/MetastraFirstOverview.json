@@ -226,6 +226,18 @@
             "code": "integer"
           }
         ]
+      },
+      {
+        "id": "MetastraFirstOverview.cond_primt",
+        "path": "MetastraFirstOverview.cond_primt",
+        "definition": "Oncological assessment - Primary tumor",
+        "min": 0,
+        "max": 1,
+        "type": [
+          {
+            "code": "http://ahdbservices.it/fhir/StructureDefinition/PrimaryTumor"
+          }
+        ]
       }
     ]
   }

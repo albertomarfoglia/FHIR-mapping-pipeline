@@ -8,6 +8,7 @@ uses "http://ahdbservices.it/fhir/StructureDefinition/DemographicObs" alias Demo
 uses "http://ahdbservices.it/fhir/StructureDefinition/MetastraSocialHistory" alias MetastraSocialHistory as source
 uses "http://ahdbservices.it/fhir/StructureDefinition/BloodTest" alias BloodTest as source
 uses "http://ahdbservices.it/fhir/StructureDefinition/Pain" alias Pain as source
+uses "http://ahdbservices.it/fhir/StructureDefinition/PrimaryTumor" alias PrimaryTumor as source
 
 imports "http://ahdbservices.it/fhir/StructureMap/CharlsonToQuestionnaireResponse"
 imports "http://ahdbservices.it/fhir/StructureMap/MedicalTherapyToCarePlan"
@@ -33,32 +34,29 @@ group main(source met : MetastraFirstOverview, target bundle : Bundle) {
                     req.method = 'POST',
                     e.resource = create('Encounter') as encounter,
                     encounter.id = uuid() as uuid,
-                    e.fullUrl = append('urn:uuid:', uuid),
                     encounter.period = create('Period') as period,
                     period.start = efo,
-                    encounter.subject = create('Reference') as er,
-                    er.reference = pt_uri;
-
-                met.proc_surg as proc_surg ->
-                    bundle.entry as e,
-                    e.request = create('BackboneElement') as req,
-                    req.url = 'Procedure',
-                    req.method = 'POST',
-                    e.resource = create('Procedure') as procedure,
-                    procedure.id = uuid() as uuid,
-                    e.fullUrl = append('urn:uuid:', uuid),
-
-                    bundle.entry as e2,
-                    e2.request = create('BackboneElement') as req2,
-                    req2.url = 'Encounter',
-                    req2.method = 'POST',
-                    e2.resource = create('Encounter') as encounter,
-                    encounter.id = uuid() as uuid2,
-                    e2.fullUrl = append('urn:uuid:', uuid2),
-
-                    procedure.encounter = create('Reference') as pr,
-                    pr.reference = append('urn:uuid:', uuid2)
-                    then MetastraSpinalSurgeryToProcedure(proc_surg, patient, procedure, encounter) "Metastra to Spinal Surgery";
+                    encounter.status = "finished",
+                    encounter.type = create('CodeableConcept') as cc,
+                    cc.coding = create('Coding') as coding,
+                    coding.code = "308335008",
+                    coding.system = "http://snomed.info/sct",
+                    coding.display = " Patient encounter procedure (procedure)",
+                    encounter.subject = create('Reference') as subject,
+                    subject.reference = pt_uri,
+                    e.fullUrl = append('urn:uuid:', uuid) as enc_uri then {
+                        met.proc_surg as proc_surg ->
+                            bundle.entry as proc_e,
+                            proc_e.request = create('BackboneElement') as proc_req,
+                            proc_req.url = 'Procedure',
+                            proc_req.method = 'POST',
+                            proc_e.resource = create('Procedure') as procedure,
+                            procedure.id = uuid() as proc_uuid,
+                            proc_e.fullUrl = append('urn:uuid:', proc_uuid),
+                            procedure.encounter = create('Reference') as reff,
+                            reff.reference = enc_uri
+                            then MetastraSpinalSurgeryToProcedure(proc_surg, patient, procedure) "Metastra to Spinal Surgery";
+                    } "...";
 
                 met.obs_demographic as obs_dem -> 
                     bundle.entry as e,
@@ -362,6 +360,20 @@ group main(source met : MetastraFirstOverview, target bundle : Bundle) {
                             vc.display = "Unknown", 
                             vc.code = "261665006" "Bed-ridden";
                     } "Ambulation Map";
+
+                met.cond_primt as primary_tumor ->
+                    bundle.entry as e,
+                    e.request = create('BackboneElement') as req,
+                    req.method = 'POST',
+                    req.url = 'Condition',
+                    e.resource = create('Condition') as cond,
+                    cond.id = uuid() as uuid,
+                    cond.code = create('CodeableConcept') as cc,
+                    cc.coding = create('Coding') as coding,
+                    coding.code = "363346000",
+                    coding.system = "http://snomed.info/sct",
+                    coding.display = "Malignant neoplastic disease",
+                    e.fullUrl = append('urn:uuid:', uuid) then PrimaryTumorToCondition(primary_tumor, patient, cond) "Primary Tumor to Condition"; 
             };
     };
 }
@@ -382,17 +394,10 @@ group MetastraPtToPatient(
 group MetastraSpinalSurgeryToProcedure(
     source mss : MetastraSpinalSurgery,
     source patient : Patient,
-    target procedure : Procedure,
-    target encounter : Encounter
+    target procedure : Procedure
 ) {
-    mss.encounter as ep ->
-        encounter.period = create('Period') as period,
-        period.start = ep;
-        
     patient.id as p_id -> 
-        encounter.subject = create('Reference') as er,
         procedure.subject = create('Reference') as pr,
-        er.reference = append("urn:uuid:", p_id),
         pr.reference = append("urn:uuid:", p_id);
 
     mss.yn as yn where $this = false -> procedure.status = "not-done";
@@ -620,8 +625,8 @@ group MetastraDemographicToObservation(
         observation.component as oc,
         oc.code = create('CodeableConcept') as cc,
         cc.coding as coding,
-        coding.code = "39156-5",
-        coding.system = "http://loinc.org",
+        coding.code = "60621009",
+        coding.system = "http://snomed.info/sct",
         coding.display = "Body mass index (BMI) [Ratio]",
         
         oc.value = create('Quantity') as q,
@@ -631,8 +636,8 @@ group MetastraDemographicToObservation(
         q.unit = "kg/m2";
 
     patient.id as p_id -> 
-        observation.subject = create('Reference') as er,
-        er.reference = append("urn:uuid:", p_id);
+        observation.subject = create('Reference') as subject,
+        subject.reference = append("urn:uuid:", p_id);
 }
 
 
@@ -655,8 +660,8 @@ group MetastraSocialHistoryToObservation(
     msh.drugs as s -> observation.component as oc then SocialHistoryDrugsMap(s, oc) "Drugs map";
 
     patient.id as p_id -> 
-        observation.subject = create('Reference') as er,
-        er.reference = append("urn:uuid:", p_id) "Social History patient reference";
+        observation.subject = create('Reference') as subject,
+        subject.reference = append("urn:uuid:", p_id) "Social History patient reference";
 }
 
 group SocialHistorySmokingMap(
@@ -1072,4 +1077,112 @@ group ReferredPainToObservation(
     patient.id as pid ->
         observation.subject = create('Reference') as ref,
         ref.reference = append("urn:uuid:", pid);
+}
+
+group PrimaryTumorToCondition(
+  source bt : PrimaryTumor,
+  source patient : Patient,
+  target condition : Condition
+) {
+    bt.bodysite_primtumor as l where $this=1 -> 
+        condition.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "254837009",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Breast (body structure)";
+
+    bt.bodysite_primtumor as l where $this=2 -> 
+        condition.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "93880001",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Lung structure (body structure)";
+
+    bt.bodysite_primtumor as l where $this=3 -> 
+        condition.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "41216001",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Prostate (body structure)";
+
+    bt.bodysite_primtumor as l where $this=4 -> 
+        condition.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "363518003",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Kidney structure (body structure)";
+
+    bt.bodysite_primtumor as l where $this=5 -> 
+        condition.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "109989006",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Myeloma (disorder)";
+
+    bt.bodysite_primtumor as l where $this=6 -> 
+        condition.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "385388004",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Lymphoma (disorder)";
+
+    bt.bodysite_primtumor as l where $this=7 -> 
+        condition.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "1286877004",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Colorectal structure (body structure)";
+
+    bt.bodysite_primtumor as l where $this=8 -> 
+        condition.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "363478007",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Thyroid gland structure (body structure)";
+
+    bt.bodysite_primtumor as l where $this=9 -> 
+        condition.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "372244006",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Melanoma (disorder)";
+
+    bt.bodysite_primtumor as l where $this=10 -> 
+        condition.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "363443007",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Ovary or uterus structure (body structure)";
+
+    bt.bodysite_primtumor as l where $this=11 -> 
+        condition.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "93870000",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Liver structure (body structure)";
+
+    bt.bodysite_primtumor as l where $this=12 -> 
+        condition.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "399326009",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Bladder structure (body structure)";
+
+    bt.bodysite_primtumor as l where $this="-1" -> 
+        condition.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "261665006",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Unknown (body structure)";
+
+    bt.bodysite_primtumor as l where $this="-2" -> 
+        condition.bodySite as bs,
+        bs.coding as coding,    
+        coding.code = "74964007",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Other (body structure)";
+
+    patient.id as p_id -> 
+        condition.subject = create('Reference') as pr,
+        pr.reference = append("urn:uuid:", p_id);
 }

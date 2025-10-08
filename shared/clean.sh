@@ -8,6 +8,6 @@ echo "Cleaning generated files in $STUDY_NAME"
 rm -f $STUDY_DIR/01-refinement/clean/*
 rm -f $STUDY_DIR/01-refinement/json/*
 rm -f $STUDY_DIR/01-refinement/data_cleaning.out.html
-rm -f $STUDY_DIR/03-publishing/bundles/*
+rm -f $STUDY_DIR/03-publishing/bundles/*.json
 rm -f $STUDY_DIR/03-publishing/export/*
 rm -f $STUDY_DIR/02-mapping/structures/generated/*
