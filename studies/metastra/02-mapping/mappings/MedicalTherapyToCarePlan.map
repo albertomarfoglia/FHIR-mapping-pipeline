@@ -87,25 +87,25 @@ group MedicalTherapyToCarePlan(
         coding.system = "http://snomed.info/sct"
         then MetastraToMedicationRequest(choice, cc, pt, cr, bu) "Bisphosphonate therapy";
 
-    mt.biphosphonates_spec as choice ->
-        bu.entry as e,
-        e.request = create('BackboneElement') as req,
-        req.url = 'MedicationRequest',
-        req.method = 'POST',
-        e.resource = create('MedicationRequest') as mr,
-        mr.id = uuid() as uuid,
-        e.fullUrl = append('urn:uuid:', uuid) as mr_url,
-        cr.activity = create("BackboneElement") as act,
-        act.reference = create('Reference') as r,
-        r.reference = mr_url,
-        mr.status = "active",
-        mr.intent = "plan",
-        mr.medication = code,
-        mr.subject = create('Reference') as r,
-        act.detail as ad,
-        ad.status = "unknown" then {
-            pt.id as p_id -> r.reference = append("urn:uuid:", p_id);
-        } "link activity detail";
+    // mt.biphosphonates_spec as choice ->
+    //     bu.entry as e,
+    //     e.request = create('BackboneElement') as req,
+    //     req.url = 'MedicationRequest',
+    //     req.method = 'POST',
+    //     e.resource = create('MedicationRequest') as mr,
+    //     mr.id = uuid() as uuid,
+    //     e.fullUrl = append('urn:uuid:', uuid) as mr_url,
+    //     cr.activity = create("BackboneElement") as act,
+    //     act.reference = create('Reference') as r,
+    //     r.reference = mr_url,
+    //     mr.status = "active",
+    //     mr.intent = "plan",
+    //     mr.medication = code,
+    //     mr.subject = create('Reference') as r,
+    //     act.detail as ad,
+    //     ad.status = "unknown" then {
+    //         pt.id as p_id -> r.reference = append("urn:uuid:", p_id);
+    //     } "link activity detail";
 
     pt -> cr.subject = create('Reference') as r then {
         pt.id as p_id -> r.reference = append("urn:uuid:", p_id) "reference";
