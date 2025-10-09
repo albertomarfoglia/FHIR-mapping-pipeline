@@ -46,9 +46,9 @@ group CharlsonToQuestionnaireResponse(
         a.value = create("Coding") as vc,
         vc.system = "http://snomed.info/sct"
         then {
-            r where $this="-1" -> vc.code = "" "mci response -1";
-            r where $this="0"  -> vc.code = "23232" "mci response 0";
-            r where $this="1"  -> vc.code = "" "mci response 1";
+            r where $this="-1" -> vc.code = "261665006" "mci response -1";
+            r where $this="0"  -> vc.code = "373067005" "mci response 0";
+            r where $this="1"  -> vc.code = "373066001" "mci response 1";
         } "CharlsonQuestionnaire mci response";
 
     rer.chf as r ->
