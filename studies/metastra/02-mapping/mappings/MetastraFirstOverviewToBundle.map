@@ -597,8 +597,8 @@ group MetastraDemographicToObservation(
         observation.component as oc,
         oc.code = create('CodeableConcept') as cc,
         cc.coding as coding,
-        coding.code = "29463-7",
-        coding.system = "http://loinc.org",
+        coding.code = "27113001",
+        coding.system = "http://snomed.info/sct",
         coding.display = "Body weight",
         
         oc.value = create('Quantity') as q,
@@ -611,8 +611,8 @@ group MetastraDemographicToObservation(
         observation.component as oc,
         oc.code = create('CodeableConcept') as cc,
         cc.coding as coding,
-        coding.code = "8302-2",
-        coding.system = "http://loinc.org",
+        coding.code = "1153637007",
+        coding.system = "http://snomed.info/sct",
         coding.display = "Body height",
         
         oc.value = create('Quantity') as q,
@@ -772,8 +772,8 @@ group BloodTestToObservation(
         observation.component as oc,
         oc.code = create('CodeableConcept') as cc,
         cc.coding as coding,
-        coding.code = "718-7",
-        coding.system = "http://loinc.org",
+        coding.code = "38082009",
+        coding.system = "http://snomed.info/sct",
         coding.display = "Hemoglobin",
         oc.value = create('Quantity') as q,
         q.value = val,
@@ -788,8 +788,8 @@ group BloodTestToObservation(
         observation.component as oc,
         oc.code = create('CodeableConcept') as cc,
         cc.coding = create('Coding') as coding,
-        coding.code = "4537-7",
-        coding.system = "http://loinc.org",
+        coding.code = "365649001",
+        coding.system = "http://snomed.info/sct",
         coding.display = "ESR",
         oc.value = create('Quantity') as q,
         q.value = val,
@@ -797,28 +797,13 @@ group BloodTestToObservation(
             bt.esr_spec as spec where $this = "1" -> q.unit = "mm/h", q.code = "mm/h" "esr_text unit 1";
         } "ESR rule";
 
-    // CRP
-    bt.crp_text as val ->
-        observation.component as oc,
-        oc.code = create('CodeableConcept') as cc,
-        cc.coding = create('Coding') as coding,
-        coding.code = "1988-5",
-        coding.system = "http://loinc.org",
-        coding.display = "C-reactive protein",
-        oc.value = create('Quantity') as q,
-        q.value = val,
-        q.system = "http://unitsofmeasure.org" then {
-            bt.crp_spec as spec where $this = "1" -> q.unit = "mg/dL", q.code = "mg/dL" "crp_text unit 1";
-            bt.crp_spec as spec where $this = "2" -> q.unit = "mg/L", q.code = "mg/L" "crp_text unit 2";
-        } "CRP rule";
-
     // Hematocrit
     bt.hct_text as val ->
         observation.component as oc,
         oc.code = create('CodeableConcept') as cc,
         cc.coding = create('Coding') as coding,
-        coding.code = "20570-8",
-        coding.system = "http://loinc.org",
+        coding.code = "28317006",
+        coding.system = "http://snomed.info/sct",
         coding.display = "Hematocrit",
         oc.value = create('Quantity') as q,
         q.value = val,
@@ -832,8 +817,8 @@ group BloodTestToObservation(
         observation.component as oc,
         oc.code = create('CodeableConcept') as cc,
         cc.coding = create('Coding') as coding,
-        coding.code = "731-0",
-        coding.system = "http://loinc.org",
+        coding.code = "165540007",
+        coding.system = "http://snomed.info/sct",
         coding.display = "Lymphocytes",
         oc.value = create('Quantity') as q,
         q.value = val,
@@ -843,29 +828,14 @@ group BloodTestToObservation(
             bt.lymphocites_spec as spec where $this = "3" -> q.unit = "G/L", q.code = "G/L" "lymph_text unit 3";
         } "Lymphocytes rule";
 
-    // Monocytes
-    bt.monocytes_text as val ->
-        observation.component as oc,
-        oc.code = create('CodeableConcept') as cc,
-        cc.coding = create('Coding') as coding,
-        coding.code = "5905-5",
-        coding.system = "http://loinc.org",
-        coding.display = "Monocytes",
-        oc.value = create('Quantity') as q,
-        q.value = val,
-        q.system = "http://unitsofmeasure.org" then {
-            bt.monocytes_spec as spec where $this = "1" -> q.unit = "10^9/L", q.code = "10*9/L" "mono_text unit 1";
-            bt.monocytes_spec as spec where $this = "2" -> q.unit = "%", q.code = "%" "mono_text unit 2";
-            bt.monocytes_spec as spec where $this = "3" -> q.unit = "G/L", q.code = "G/L" "mono_text unit 3";
-        } "Monocytes rule";
 
     // Platelets
     bt.plateletes_text as val ->
         observation.component as oc,
         oc.code = create('CodeableConcept') as cc,
         cc.coding = create('Coding') as coding,
-        coding.code = "26515-7",
-        coding.system = "http://loinc.org",
+        coding.code = "16378004",
+        coding.system = "http://snomed.info/sct",
         coding.display = "Platelets",
         oc.value = create('Quantity') as q,
         q.value = val,
@@ -875,29 +845,13 @@ group BloodTestToObservation(
             bt.platelets_spec as spec where $this = "3" -> q.unit = "G/L", q.code = "G/L" "platelet_text unit 3";
         } "Platelets rule";
 
-    // Neutrophils
-    bt.neutrophilis_text as val ->
-        observation.component as oc,
-        oc.code = create('CodeableConcept') as cc,
-        cc.coding = create('Coding') as coding,
-        coding.code = "770-8",
-        coding.system = "http://loinc.org",
-        coding.display = "Neutrophils",
-        oc.value = create('Quantity') as q,
-        q.value = val,
-        q.system = "http://unitsofmeasure.org" then {
-            bt.neutrophilis_spec as spec where $this = "1" -> q.unit = "10^9/L", q.code = "10*9/L" "neutro_text unit 1";
-            bt.neutrophilis_spec as spec where $this = "2" -> q.unit = "/nL", q.code = "/nL" "neutro_text unit 2";
-            bt.neutrophilis_spec as spec where $this = "3" -> q.unit = "G/L", q.code = "G/L" "neutro_text unit 3";
-        } "Neutrophils rule";
-
     // Albumin
     bt.albumin_text as val ->
         observation.component as oc,
         oc.code = create('CodeableConcept') as cc,
         cc.coding = create('Coding') as coding,
-        coding.code = "1751-7",
-        coding.system = "http://loinc.org",
+        coding.code = "52454007",
+        coding.system = "http://snomed.info/sct",
         coding.display = "Albumin",
         oc.value = create('Quantity') as q,
         q.value = val,
@@ -911,8 +865,8 @@ group BloodTestToObservation(
         observation.component as oc,
         oc.code = create('CodeableConcept') as cc,
         cc.coding = create('Coding') as coding,
-        coding.code = "2885-2",
-        coding.system = "http://loinc.org",
+        coding.code = "304383000",
+        coding.system = "http://snomed.info/sct",
         coding.display = "Total protein",
         oc.value = create('Quantity') as q,
         q.value = val,
@@ -921,13 +875,61 @@ group BloodTestToObservation(
             bt.protein_spec as spec where $this = "2" -> q.unit = "g/L", q.code = "g/L" "protein_text unit 2";
         } "Protein rule";
 
+
+    // Monocytes
+    bt.monocytes_text as val ->
+        observation.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding = create('Coding') as coding,
+        coding.code = "165540007",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Monocytes",
+        oc.value = create('Quantity') as q,
+        q.value = val,
+        q.system = "http://unitsofmeasure.org" then {
+            bt.monocytes_spec as spec where $this = "1" -> q.unit = "10^9/L", q.code = "10*9/L" "mono_text unit 1";
+            bt.monocytes_spec as spec where $this = "2" -> q.unit = "%", q.code = "%" "mono_text unit 2";
+            bt.monocytes_spec as spec where $this = "3" -> q.unit = "G/L", q.code = "G/L" "mono_text unit 3";
+        } "Monocytes rule";
+    
+    // CRP
+    bt.crp_text as val ->
+        observation.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding = create('Coding') as coding,
+        coding.code = "55235003",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "C-reactive protein",
+        oc.value = create('Quantity') as q,
+        q.value = val,
+        q.system = "http://unitsofmeasure.org" then {
+            bt.crp_spec as spec where $this = "1" -> q.unit = "mg/dL", q.code = "mg/dL" "crp_text unit 1";
+            bt.crp_spec as spec where $this = "2" -> q.unit = "mg/L", q.code = "mg/L" "crp_text unit 2";
+        } "CRP rule";
+    
+    // Neutrophils
+    bt.neutrophilis_text as val ->
+        observation.component as oc,
+        oc.code = create('CodeableConcept') as cc,
+        cc.coding = create('Coding') as coding,
+        coding.code = "30630007",
+        coding.system = "http://snomed.info/sct",
+        coding.display = "Neutrophils",
+        oc.value = create('Quantity') as q,
+        q.value = val,
+        q.system = "http://unitsofmeasure.org" then {
+            bt.neutrophilis_spec as spec where $this = "1" -> q.unit = "10^9/L", q.code = "10*9/L" "neutro_text unit 1";
+            bt.neutrophilis_spec as spec where $this = "2" -> q.unit = "/nL", q.code = "/nL" "neutro_text unit 2";
+            bt.neutrophilis_spec as spec where $this = "3" -> q.unit = "G/L", q.code = "G/L" "neutro_text unit 3";
+        } "Neutrophils rule";
+
     // LDH
     bt.ldh_text as val ->
         observation.component as oc,
         oc.code = create('CodeableConcept') as cc,
         cc.coding = create('Coding') as coding,
-        coding.code = "14804-9",
-        coding.system = "http://loinc.org",
+        coding.code = "11274001",
+        coding.system = "http://snomed.info/sct",
         coding.display = "LDH",
         oc.value = create('Quantity') as q,
         q.value = val,
